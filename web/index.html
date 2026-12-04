@@ -154,6 +154,39 @@ details[open]>summary{margin-bottom:10px}
 #toast.bad{background:#A32117}
 .sticky{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:26px 0 14px;display:flex;gap:10px;align-items:center;justify-content:flex-end}
 code.cmd{display:block;background:var(--soft);border-radius:9px;padding:9px 11px;font:12.5px/1.5 ui-monospace,Menlo,monospace;word-break:break-word}
+.lk-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.lk-tools input{flex:1;min-width:200px}
+.lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:max-content;align-content:start;gap:10px;max-height:560px;overflow:auto;padding:4px}
+.lk{border:2px solid transparent;border-radius:12px;background:#fff;cursor:pointer;padding:0;text-align:left;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08);font:inherit}
+.lk img{width:100%;height:auto;display:block;background:#222}.lk img.v{aspect-ratio:9/16;object-fit:cover}.lk .ph{display:block;width:100%;aspect-ratio:16/9;background:#2a2d36}.lk div{padding:6px 8px;font-size:12.5px;line-height:1.3}.lk small{display:block;color:var(--mut);font-size:11px}
+.lk.on{border-color:var(--ac,#e2342b);box-shadow:0 0 0 3px rgba(226,52,43,.18)}.lk.dis{opacity:.45;cursor:not-allowed}
+/* thư viện phong cách (v2) — lọc theo loại kiểu LumReels */
+.gtools{display:grid;gap:10px;margin:0 0 18px}
+.gtools .srow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.gtools .srow input[type=search]{flex:1;min-width:220px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:10px 16px;outline:none}
+.gtools .srow select{width:auto;border-radius:999px;padding:9px 14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.chips .lbl{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;min-width:92px}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;font-size:14px;color:var(--ink);white-space:nowrap}
+.chip:hover{border-color:var(--mut)}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip small{font-weight:500;opacity:.65;margin-left:5px}
+.chips.sub .chip{min-height:32px;padding:0 12px;font-size:13px;font-weight:550}.chips.sub .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:14px}
+.st{position:relative;background:var(--panel);border:2px solid transparent;border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;padding:0;box-shadow:var(--sh);transition:transform .12s,border-color .12s;font:inherit;color:inherit;display:flex;flex-direction:column}
+.st:hover{transform:translateY(-2px);border-color:var(--line)}.st.cur{border-color:var(--yd);box-shadow:0 0 0 3px rgba(244,216,28,.35)}.st.pick{border-color:var(--navy);box-shadow:0 0 0 3px rgba(16,58,122,.25)}
+.st.off{cursor:not-allowed}.st.off .th,.st.off .mt{opacity:.4;filter:grayscale(.8)}.st.off:hover{transform:none}
+.st .th{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#1d2028}.st .th.wide{object-fit:contain}.st .th.ph{display:grid;place-items:center;color:#9aa0ad;font-size:12px}
+.st .src{position:absolute;top:8px;left:8px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:rgba(10,12,18,.72);color:#fff;border-radius:6px;padding:2px 7px}
+.st .src.xp{background:var(--y);color:#141826}.st .src.mine{background:#15884B}
+.st .ord{position:absolute;top:8px;right:8px;min-width:28px;height:28px;border-radius:999px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}
+.st .mt{padding:8px 10px 10px;display:grid;gap:4px}.st .mt b{font-size:13.5px;line-height:1.25}.st .mt small{color:var(--mut);font-size:11.5px;line-height:1.3}
+.bdg{display:flex;flex-wrap:wrap;gap:4px}.bdg span{font-size:10.5px;font-weight:650;border-radius:5px;padding:1px 6px;background:var(--soft);color:var(--mut)}
+.bdg .fast{background:#DDF5E7;color:#0E6B3A}.bdg .slow{background:#FFF1D6;color:#7A4A00}.bdg .warn{background:#FDE4E1;color:#8E1B12}
+@media (prefers-color-scheme:dark){.bdg .fast{background:#10381F;color:#9BE8BC}.bdg .slow{background:#3D2C08;color:#FFD591}.bdg .warn{background:#4A1712;color:#FFB4AB}}
+#sd{position:fixed;inset:0;background:rgba(8,10,16,.6);display:none;z-index:40;padding:24px;overflow:auto}
+#sd .box{max-width:880px;margin:30px auto;background:var(--panel);border-radius:18px;padding:22px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#sd .box img{width:100%;border-radius:12px;background:#1d2028}@media (max-width:760px){#sd .box{grid-template-columns:1fr}}
+#sd ul{margin:4px 0 0;padding-left:18px;font-size:13.5px}#sd .k{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.trybar{position:sticky;bottom:12px;z-index:15;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.trybar input{flex:1;min-width:240px}
+.tryg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.tryg video{width:100%;aspect-ratio:9/16;background:#000;border-radius:12px;object-fit:contain}.tryg video.wide{aspect-ratio:16/9}
+.stylecard{display:flex;gap:14px;align-items:center}.stylecard img{width:72px;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:#1d2028;flex:none}
 </style>
 </head>
 <body>
@@ -165,6 +198,7 @@ code.cmd{display:block;background:var(--soft);border-radius:9px;padding:9px 11px
 <main id="app"></main>
 <div id="lb"><img alt=""></div>
 <div id="toast"></div>
+<div id="sd"></div>
 <script>
 'use strict';
 // ───────── tiện ích dựng DOM (mọi chữ đi qua textContent — không chèn HTML thô)
@@ -674,7 +708,7 @@ const socialCard = (S) => {
         h('li', {}, h('b', {}, 'Lưu ý: '), 'ứng dụng chưa được TikTok duyệt (audit) chỉ đăng thẳng được khi tài khoản TikTok để riêng tư và chọn "Chỉ mình tôi". Muốn công khai: chọn "Gửi vào hộp thư TikTok" rồi mở ứng dụng TikTok bấm Đăng (tối đa 5 video chờ / ngày), hoặc ', L('https://developers.tiktok.com/application/content-posting-api', 'gửi TikTok duyệt ứng dụng'), '. Mỗi tài khoản đăng tối đa khoảng 15 video / ngày qua API.')),
       redirect('tiktok'), appForm('tiktok', 'Client key', 'Client secret', S.appIds.tiktok)));
   box.append(h('div', { class: 'row' }, h('h2', { style: { margin: '10px 0 0' } }, 'Mạng xã hội'), h('span', { class: 'sp' }), h('a', { class: 'small', href: '#/lich-dang' }, 'Lịch đăng →')),
-    h('p', { class: 'mut', style: { margin: 0 } }, 'Kết nối Trang Facebook, Instagram, kênh YouTube, TikTok của bạn để đăng phim từ xưởng: chọn kênh, duyệt nội dung, đăng ngay hoặc hẹn giờ. Xưởng chỉ đăng khi bạn bấm hoặc đặt lịch. Khoá và token lưu ở ~/.config/xuong-phim/social.json trên máy này (không lên GitHub).'),
+    h('p', { class: 'mut', style: { margin: 0 } }, 'Kết nối Trang Facebook, Instagram, kênh YouTube, TikTok của bạn để đăng phim từ xưởng: chọn kênh, duyệt nội dung, đăng ngay hoặc hẹn giờ. Xưởng chỉ đăng khi bạn bấm hoặc đặt lịch. Khoá và token lưu ở ~/.config/xuong-phim-v2/social.json trên máy này (không lên GitHub).'),
     meta, yt, tt);
   return box;
 };
@@ -934,7 +968,151 @@ const home = async () => {
 
 // ───────── form đề bài
 const blankChar = (gender, i) => ({ name: gender === 'nu' ? ['Lan', 'Chị Thu', 'Mai', 'Hà'][i % 4] : ['Minh', 'Anh Quang', 'Nam', 'Tùng'][i % 4], gender, kind: 'misa', hair: gender === 'nu' ? 'buoc' : 'ngan', role: '' });
-const formView = async (slug) => {
+// ───────── thư viện phong cách (v2): Xưởng phim + Của tôi + LumReels + lemo — chọn phong cách TRƯỚC rồi mới điền đề bài
+let STYLES = null;
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,79}$/;
+const loadStyles = async (refresh) => (STYLES && !refresh ? STYLES : (STYLES = await api('GET', `/api/styles${refresh ? '?refresh=1' : ''}`)));
+const findSt = (engine, id) => STYLES?.items.find((x) => x.engine === engine && x.id === String(id)) ?? null;
+const GAL = { cat: '', look: '', topic: '', q: '', fmt: '', narr: false, noMat: false, multi: false, picks: [], tryText: '', tryAspect: '9:16' };
+const BUILD_SHORT = { nhanh: ['fast', 'Dựng nhanh'], vua: ['', 'Dựng 5–15 phút'], lau: ['slow', 'Dựng 15–25 phút'], 'rat-lau': ['slow', 'Dựng 30–60 phút'] };
+const SRC_TAG = { remotion: ['xp', 'Xưởng phim'], lumreels: ['', 'LumReels'], lemo: ['', 'lemo'] };
+const stBadges = (x) => h('div', { class: 'bdg' }, ...[
+  BUILD_SHORT[x.build] ? h('span', { class: BUILD_SHORT[x.build][0] }, BUILD_SHORT[x.build][1]) : null,
+  x.engine === 'lumreels' && x.narration ? h('span', {}, 'Hợp lời đọc') : null,
+  x.engine === 'lumreels' && x.difficulty >= 5 ? h('span', { class: 'slow' }, 'Khó dựng') : null,
+  x.engine === 'lemo' && !x.vertical ? h('span', {}, 'Thiết kế khung ngang') : null,
+  x.needsMaterial ? h('span', { class: 'warn' }, 'Cần tư liệu thật') : null,
+  x.needsImages ? h('span', { class: 'warn' }, 'Cần AI tạo ảnh') : null,
+].filter(Boolean));
+const stThumb = (x) => x.poster ? h('img', { class: `th ${x.engine === 'lemo' && x.cat !== 'cua-toi' ? 'wide' : ''}`, src: x.poster, loading: 'lazy', decoding: 'async', alt: '' }) : h('div', { class: 'th ph' }, 'chưa có ảnh');
+const useStyle = async (x, slug) => {
+  if (x.needsImages) return toast('Phong cách này cần AI tạo ảnh — xưởng không dùng.', true);
+  if (!slug) { location.hash = `#/new/${x.engine}/${encodeURIComponent(x.id)}`; return; }
+  try { const r = await api('PUT', `/api/series/${slug}/look`, { engine: x.engine, look: x.id }); toast(`Series dùng phong cách "${r.name}"${r.format ? ` · khung ${r.format}` : ''}.`); location.hash = `#/s/${slug}`; }
+  catch (e) { toast(e.message, true); }
+};
+const sd = document.getElementById('sd');
+sd.addEventListener('click', (e) => { if (e.target === sd) sd.style.display = 'none'; });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') sd.style.display = 'none'; });
+const openDetail = async (x, slug, onPick) => {
+  sd.replaceChildren(h('div', { class: 'box' }, h('div', { class: 'mut' }, 'Đang tải…')));
+  sd.style.display = 'block';
+  let d = x;
+  try { d = await api('GET', `/api/styles/detail/${x.engine}/${encodeURIComponent(x.id)}`); } catch {}
+  const L = STYLES.looks, T = STYLES.topics;
+  const list = (title, arr) => arr?.length ? h('div', {}, h('div', { class: 'k' }, title), h('ul', {}, arr.map((s) => h('li', {}, s)))) : null;
+  sd.replaceChildren(h('div', { class: 'box' },
+    h('div', { class: 'grid', style: { gap: '8px', alignContent: 'start' } }, d.poster ? h('img', { src: d.poster, alt: '', onclick: (ev) => zoom(ev.target.src), style: { cursor: 'zoom-in' } }) : null,
+      d.credit ? h('div', { class: 'mut', style: { fontSize: '11px' } }, d.credit) : null),
+    h('div', { class: 'grid', style: { gap: '12px', alignContent: 'start' } },
+      h('div', {}, h('div', { class: 'mut small' }, `${SRC_TAG[d.engine][1]} · ${STYLES.cats[d.cat] ?? ''}${d.group && d.group !== STYLES.cats[d.cat] ? ` · ${d.group}` : ''} · mã ${d.id}`), h('h2', { style: { fontSize: '22px', margin: '4px 0 6px' } }, d.name), h('p', { style: { margin: 0 } }, d.blurb)),
+      stBadges(d),
+      h('div', { class: 'small' }, h('b', {}, 'Chất liệu: '), (d.look ?? []).map((k) => L[k]).filter(Boolean).join(', ') || '—', h('br'), h('b', {}, 'Hợp làm phim về: '), (d.topics ?? []).map((k) => T[k]).filter(Boolean).join(', ') || '—', h('br'),
+        h('b', {}, 'Khung hình: '), (d.aspects ?? []).join(', '), d.engine === 'lemo' && !d.vertical ? ' (dọc làm được nhưng phong cách thiết kế cho khung ngang)' : '', h('br'), h('b', {}, 'Thời gian dựng: '), d.buildText ?? ''),
+      list('Hợp với', d.fits), list('Không hợp', d.avoid),
+      d.engine === 'lemo' ? h('div', { class: 'note small' }, 'Phong cách nghệ thuật: Claude tự đạo diễn và viết mã dựng từng tập theo bản mô tả phong cách — chậm và tốn nhiều lượt AI hơn LumReels. Giọng vẫn là VieNeu, phụ đề và thẻ MISA do xưởng ghép.') : null,
+      d.engine === 'lumreels' && !STYLES.lumAlive ? h('div', { class: 'note warn small' }, 'LumReels chưa chạy (http://127.0.0.1:4400) — chọn được, nhưng phải mở LumReels mới dựng / thử được.') : null,
+      h('div', { class: 'row' },
+        h('button', { class: 'btn pri', disabled: !!d.needsImages, onclick: () => { sd.style.display = 'none'; useStyle(d, slug); } }, slug ? 'Đổi series sang phong cách này' : 'Dùng phong cách này'),
+        d.engine === 'lumreels' ? h('button', { class: 'btn', onclick: () => { sd.style.display = 'none'; onPick?.(d); } }, GAL.picks.includes(d.id) ? 'Bỏ khỏi thử nhanh' : 'Thêm vào thử nhanh') : null,
+        h('span', { class: 'sp' }), h('button', { class: 'btn', onclick: () => (sd.style.display = 'none') }, 'Đóng')))));
+};
+const galleryView = async (slug) => {
+  VIEW = 'gallery';
+  const S = await loadStyles();
+  const cur = slug ? await api('GET', `/api/series/${slug}`) : null;
+  const curKey = cur ? `${cur.engine}:${cur.styleId}` : '';
+  const grid = h('div', { class: 'gal' }), count = h('span', { class: 'mut small' }), chipsBox = h('div', { class: 'grid', style: { gap: '10px' } });
+  const tryBox = h('div');
+  const match = (x, skip) => (skip === 'cat' || !GAL.cat || x.cat === GAL.cat) && (skip === 'look' || !GAL.look || (x.look ?? []).includes(GAL.look)) && (skip === 'topic' || !GAL.topic || (x.topics ?? []).includes(GAL.topic))
+    && (!GAL.fmt || (GAL.fmt === '9:16' ? x.vertical && x.aspects.includes('9:16') : x.aspects.includes(GAL.fmt))) && (!GAL.narr || x.narration) && (!GAL.noMat || (!x.needsMaterial && !x.needsImages))
+    && (!GAL.q || `${x.id} ${x.name} ${x.name_en ?? ''} ${x.blurb} ${x.group} ${(x.look ?? []).map((k) => S.looks[k]).join(' ')} ${(x.topics ?? []).map((k) => S.topics[k]).join(' ')} ${(x.uses ?? []).join(' ')}`.toLowerCase().includes(GAL.q.toLowerCase()));
+  const togglePick = (x) => {
+    if (x.engine !== 'lumreels') return toast('Thử nhanh chỉ có cho phong cách LumReels (Xưởng phim dựng nhanh, lemo quá lâu để thử).', true);
+    const i = GAL.picks.indexOf(x.id);
+    if (i >= 0) GAL.picks.splice(i, 1); else if (GAL.picks.length >= 4) return toast('Thử tối đa 4 phong cách một lần.', true); else GAL.picks.push(x.id);
+    GAL.multi = true; draw();
+  };
+  const card = (x) => {
+    const k = x.engine === 'lumreels' ? GAL.picks.indexOf(x.id) : -1;
+    return h('button', { type: 'button', class: `st ${x.key === curKey ? 'cur' : ''} ${k >= 0 ? 'pick' : ''} ${x.needsImages ? 'off' : ''}`, title: `${x.name}\n${x.blurb ?? ''}`,
+      onclick: () => (GAL.multi && x.engine === 'lumreels' ? togglePick(x) : openDetail(x, slug, togglePick)) },
+      stThumb(x), h('span', { class: `src ${SRC_TAG[x.engine][0]} ${x.cat === 'cua-toi' ? 'mine' : ''}` }, x.cat === 'cua-toi' ? 'Của tôi' : SRC_TAG[x.engine][1]),
+      k >= 0 ? h('span', { class: 'ord' }, k + 1) : null,
+      h('div', { class: 'mt' }, h('b', {}, x.name), h('small', {}, [x.key === curKey ? 'đang dùng' : '', x.group].filter(Boolean).join(' · ')), stBadges(x)));
+  };
+  const chipRow = (label, key, entries, sub) => {
+    const n = (v) => S.items.filter((x) => match(x, key) && (key === 'cat' ? x.cat === v : key === 'look' ? (x.look ?? []).includes(v) : (x.topics ?? []).includes(v))).length;
+    const all = S.items.filter((x) => match(x, key)).length;
+    return h('div', { class: `chips ${sub ? 'sub' : ''}`, role: 'radiogroup', 'aria-label': label }, h('span', { class: 'lbl' }, label),
+      h('button', { type: 'button', class: `chip ${!GAL[key] ? 'on' : ''}`, role: 'radio', 'aria-checked': String(!GAL[key]), onclick: () => { GAL[key] = ''; draw(); } }, 'Tất cả', h('small', {}, all)),
+      ...entries.map(([v, t]) => { const c = n(v); return c || GAL[key] === v ? h('button', { type: 'button', class: `chip ${GAL[key] === v ? 'on' : ''}`, role: 'radio', 'aria-checked': String(GAL[key] === v), onclick: () => { GAL[key] = GAL[key] === v ? '' : v; draw(); } }, t, h('small', {}, c)) : null; }).filter(Boolean));
+  };
+  const drawTry = () => {
+    if (!GAL.multi) return tryBox.replaceChildren();
+    const inp = h('input', { type: 'text', placeholder: 'Một câu nội dung để thử, vd: 3 dấu hiệu nhận biết tin nhắn giả danh ngân hàng', value: GAL.tryText, oninput: (e) => (GAL.tryText = e.target.value) });
+    const asp = h('select', { style: { width: 'auto' }, onchange: (e) => (GAL.tryAspect = e.target.value) }, ['9:16', '16:9'].map((a) => h('option', { value: a, selected: a === GAL.tryAspect }, a)));
+    const go = h('button', { class: 'btn pri', disabled: !GAL.picks.length, onclick: async () => {
+      go.disabled = true;
+      try { await api('POST', '/api/try', { content: GAL.tryText, ids: GAL.picks, aspect: GAL.tryAspect, seconds: 10 }); GAL.picks = []; GAL.multi = false; location.hash = slug ? `#/thu-nhanh?s=${slug}` : '#/thu-nhanh'; }
+      catch (e) { toast(e.message, true); go.disabled = false; }
+    } }, `Thử ${GAL.picks.length || ''} phong cách`);
+    tryBox.replaceChildren(h('div', { class: 'trybar' }, h('b', {}, 'Thử nhanh'), h('span', { class: 'mut small' }, GAL.picks.length ? GAL.picks.map((id) => findSt('lumreels', id)?.name ?? id).join(' · ') : 'Bấm tối đa 4 thẻ LumReels để chọn'), inp, asp, go,
+      h('button', { class: 'btn', onclick: () => { GAL.multi = false; GAL.picks = []; draw(); } }, 'Thôi')));
+  };
+  const draw = () => {
+    const list = S.items.filter((x) => match(x));
+    count.textContent = `${list.length} / ${S.items.length} phong cách`;
+    chipsBox.replaceChildren(
+      chipRow('Loại', 'cat', Object.entries(S.cats)),
+      chipRow('Chất liệu', 'look', Object.entries(S.looks), true),
+      chipRow('Làm phim về', 'topic', Object.entries(S.topics), true));
+    grid.replaceChildren(...(list.length ? list.map(card) : [h('div', { class: 'note' }, 'Không có phong cách nào khớp bộ lọc. ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); Object.assign(GAL, { cat: '', look: '', topic: '', q: '', fmt: '', narr: false, noMat: false }); q.value = ''; draw(); } }, 'Bỏ lọc'))]));
+    drawTry();
+  };
+  const q = h('input', { type: 'search', placeholder: 'Tìm phong cách: tên, chất liệu, chủ đề, mã…', value: GAL.q, oninput: (e) => { GAL.q = e.target.value; clearTimeout(draw.t); draw.t = setTimeout(draw, 180); } });
+  const fmtSel = h('select', { onchange: (e) => { GAL.fmt = e.target.value; draw(); } }, [['', 'Mọi khung hình'], ['9:16', 'Dọc 9:16'], ['16:9', 'Ngang 16:9']].map(([v, t]) => h('option', { value: v, selected: GAL.fmt === v }, t)));
+  const ck = (key, t) => h('label', { class: 'ck' }, h('input', { type: 'checkbox', checked: GAL[key], onchange: (e) => { GAL[key] = e.target.checked; draw(); } }), t);
+  draw();
+  app.replaceChildren(...[
+    h('div', { class: 'row' }, h('div', {}, h('h1', {}, slug ? `Đổi phong cách — ${cur.name}` : 'Chọn phong cách cho series mới'),
+      h('p', { class: 'lead', style: { marginBottom: '14px' } }, slug ? `Đang dùng: ${cur.styleName}. Tập đã dựng giữ nguyên; tập dựng sau dùng phong cách mới.` : 'Bước 1/2: chọn phong cách hình. Bấm một thẻ để xem chi tiết. Chọn xong mới điền thông tin series — giọng đọc luôn là VieNeu.')),
+      h('span', { class: 'sp' }), h('a', { class: 'btn', href: '#/thu-nhanh' }, 'Các lượt thử nhanh'), h('button', { class: `btn ${GAL.multi ? 'dark' : ''}`, onclick: () => { GAL.multi = !GAL.multi; if (!GAL.multi) GAL.picks = []; draw(); } }, GAL.multi ? 'Đang chọn để thử nhanh' : 'Thử nhanh nhiều phong cách')),
+    !S.tagged ? h('div', { class: 'note warn' }, 'Chưa có dữ liệu nhãn (data/phong-cach.json) — lọc theo chất liệu / chủ đề chưa dùng được.') : null,
+    !S.lumAlive ? h('div', { class: 'note warn', style: { marginBottom: '12px' } }, 'LumReels chưa chạy (http://127.0.0.1:4400): vẫn chọn được phong cách LumReels, nhưng phải mở LumReels mới thử nhanh / dựng được.') : null,
+    h('div', { class: 'gtools' }, h('div', { class: 'srow' }, q, fmtSel, ck('narr', 'Hợp lời đọc'), ck('noMat', 'Không cần tư liệu thật'), count), chipsBox),
+    grid, tryBox,
+    h('p', { class: 'mut', style: { fontSize: '11.5px', marginTop: '18px' } }, STYLES.credit, ' · Mẫu LumReels: lumtekvn/lumreels (MIT).')].filter(Boolean));
+};
+// lượt thử nhanh: clip của từng phong cách đặt cạnh nhau; tự cập nhật khi còn clip đang dựng
+const tryView = async (slug) => {
+  VIEW = 'try';
+  await loadStyles();
+  const { runs } = await api('GET', '/api/try');
+  const ST = { scheduled: ['run', 'chờ'], queued: ['run', 'đang xếp hàng'], generating: ['run', 'AI đang viết cảnh'], waiting_agent: ['run', 'chờ AI'], previewing: ['run', 'đang xem thử'], rendering: ['run', 'đang dựng'], done: ['ok', 'xong'], error: ['bad', 'lỗi'] };
+  const busyRun = runs.some((r) => r.jobs.some((j) => !['done', 'error'].includes(j.status)));
+  app.replaceChildren(
+    h('div', { class: 'row' }, h('div', {}, h('h1', {}, 'Thử nhanh phong cách'), h('p', { class: 'lead', style: { marginBottom: '14px' } }, 'Mỗi phong cách một clip 10 giây cùng nội dung, không lời — để so hình. Mỗi clip AI của LumReels vẽ riêng (vài phút/clip, chạy lần lượt).')),
+      h('span', { class: 'sp' }), h('a', { class: 'btn pri', href: slug ? `#/s/${slug}/phong-cach` : '#/new' }, '← Về thư viện phong cách')),
+    runs.length ? h('div', { class: 'grid' }, runs.map((r) => h('div', { class: 'card grid', style: { gap: '12px' } },
+      h('div', {}, h('b', {}, `"${r.content}"`), h('div', { class: 'mut small' }, `${new Date(r.at).toLocaleString('vi-VN')} · ${r.aspect} · ${r.seconds} giây`)),
+      h('div', { class: 'tryg' }, r.jobs.map((j) => { const st = findSt('lumreels', j.style); return h('div', { class: 'grid', style: { gap: '6px', alignContent: 'start' } },
+        j.video ? h('video', { controls: true, loop: true, preload: 'metadata', class: r.aspect === '16:9' ? 'wide' : '', src: j.video }) : st?.poster ? h('img', { src: st.poster, alt: '', style: { width: '100%', borderRadius: '12px', opacity: '.55' } }) : null,
+        h('div', { class: 'row', style: { gap: '6px' } }, h('b', { class: 'small' }, j.name), h('span', { class: `pill ${ST[j.status]?.[0] ?? ''}` }, ST[j.status]?.[1] ?? j.status ?? 'chưa rõ')),
+        j.error ? h('div', { class: 'note bad small' }, j.error) : j.status !== 'done' && j.note ? h('div', { class: 'mut', style: { fontSize: '11.5px' } }, j.note) : null,
+        st ? h('button', { class: 'btn sm pri', onclick: () => useStyle(st, slug) }, slug ? 'Đổi series sang phong cách này' : 'Dùng phong cách này') : null); })))))
+      : h('div', { class: 'card' }, h('p', { class: 'mut', style: { margin: 0 } }, 'Chưa có lượt thử nào. Ở thư viện phong cách, bấm "Thử nhanh nhiều phong cách", chọn tối đa 4 thẻ LumReels và gõ một câu nội dung.')));
+  // còn clip đang dựng → hỏi lại mỗi 8 giây, chỉ vẽ lại khi trạng thái đổi (không ngắt video đang xem)
+  const sig = (rs) => JSON.stringify(rs.map((r) => r.jobs.map((j) => j.status)));
+  const tick = async () => {
+    if (VIEW !== 'try' || !location.hash.startsWith('#/thu-nhanh')) return;
+    try { const n = await api('GET', '/api/try'); if (sig(n.runs) !== sig(runs)) return tryView(slug); } catch {}
+    setTimeout(tick, 8000);
+  };
+  if (busyRun) setTimeout(tick, 8000);
+};
+
+const formView = async (slug, preset) => {
   VIEW = 'form';
   let src = null;
   if (slug) { src = await api('GET', `/api/series/${slug}`); CUR = src; }
@@ -944,12 +1122,21 @@ const formView = async (slug) => {
     episodes: b.episodes ?? bible.episodes ?? 5, duration: b.duration ?? 60, format: b.format ?? bible.format ?? '9:16', theme: b.theme ?? bible.theme?.preset ?? 'misa-vang',
     style: b.style ?? 'tinh-huong', sets: b.sets ?? ['van-phong', 'nha'], tone: b.tone ?? '', music: b.music ?? bible.music?.mood ?? 'tension',
     characterMode: b.characterMode ?? bible.characterMode ?? 'dong-nhat', logo: b.logo ?? 'misa', cta: b.cta ?? '', notes: b.notes ?? '', driveAuto: b.driveAuto ?? false, driveFolder: b.driveFolder ?? '',
-    sourceMode: b.sourceMode ?? 'claude', materials: structuredClone(b.materials ?? []),
+    sourceMode: b.sourceMode ?? 'claude', materials: structuredClone(b.materials ?? []), engine: b.engine ?? bible.engine ?? 'remotion', look: b.look ?? bible.style ?? '',
+    brandCard: b.brandCard ?? bible.brandCard ?? 'outro', lumMusic: b.lumMusic ?? bible.lumMusic ?? 'auto', visualNotes: b.visualNotes ?? bible.visualNotes ?? '',
     characters: structuredClone(bible.characters ?? [{ ...blankChar('nam', 0), role: 'nhân viên MISA, người dẫn chuyện' }, { ...blankChar('nu', 0), role: 'đồng nghiệp, hay gặp tình huống' }]),
     narrator: b.narrator ?? bible.narrator ?? null,
     musicSource: bible.music?.source ?? 'tao', musicPath: bible.music?.path ?? '', musicVolume: bible.music?.volume ?? 0.12,
     watermark: { text: { ...META.wmDefault.text, ...(bible.watermark?.text ?? {}) }, logo: { ...META.wmDefault.logo, ...(bible.watermark?.logo ?? {}) } },
   };
+  await loadStyles();
+  if (preset) { F.engine = preset.engine; F.look = preset.look; }
+  if (F.engine === 'remotion') { if (!STYLE[F.look]) F.look = F.style; F.style = F.look; }
+  const ST0 = findSt(F.engine, F.look);
+  if (!slug && !ST0) { location.hash = '#/new'; return; } // series mới phải chọn phong cách trước
+  const XPS = F.engine === 'remotion'; // phong cách Xưởng phim: form đầy đủ (nhân vật vẽ, bối cảnh, bộ màu, watermark)
+  const fmts = (ST0?.aspects ?? META.formats).filter((f) => META.formats.includes(f));
+  if (!fmts.includes(F.format)) F.format = fmts[0];
   const ctx = () => ({ 'tên series': F.name, kênh: F.channel, 'ý tưởng': F.idea, 'khán giả': F.audience, 'giọng điệu': F.tone, 'nền tảng': F.platform, 'kiểu kể': STYLE[F.style]?.[0], 'thời lượng mỗi tập (giây)': F.duration, 'nhân vật': F.characterMode === 'khong' ? '' : F.characters.map((c) => `${c.name}${c.role ? ` (${c.role})` : ''}`).join('; ') });
   const sug = (field, key, el) => sugFor(field, el, (v) => (F[key] = v), ctx);
   if (src && !src.brief && bible.characterMode == null) F.characterMode = 'dong-nhat';
@@ -962,6 +1149,15 @@ const formView = async (slug) => {
     draw();
     return box;
   };
+  // ───── phong cách đã chọn ở thư viện (bước 1) — đổi thì quay lại thư viện
+  const styleBox = h('div', { class: 'stylecard' });
+  const drawStyle = () => {
+    const st = findSt(F.engine, F.look);
+    styleBox.replaceChildren(st?.poster ? h('img', { src: st.poster, alt: '' }) : null,
+      h('div', { class: 'grid', style: { gap: '4px', flex: 1 } }, h('b', {}, st?.name ?? F.look), h('span', { class: 'mut small' }, [...new Set([SRC_TAG[F.engine][1], st?.group, st?.buildText].filter(Boolean))].join(' · ')), st ? stBadges(st) : null),
+      h('a', { class: 'btn sm', href: slug ? `#/s/${slug}/phong-cach` : '#/new' }, 'Đổi phong cách'));
+  };
+  drawStyle();
   // nền tảng: chọn nhiều → chuỗi
   const plat = { list: PLATFORMS.filter((p) => F.platform.includes(p)) };
   const platBox = h('div', { class: 'seg' });
@@ -979,6 +1175,13 @@ const formView = async (slug) => {
     chBox.replaceChildren(...F.characters.map((c, i) => {
       const sel = (key, opts, on) => h('select', { onchange: (e) => { c[key] = e.target.value || undefined; on?.(); } }, opts.map(([v, t]) => h('option', { value: v, selected: (c[key] ?? '') === v }, t)));
       const voices = Object.entries(META.voices).filter(([, g]) => g === c.gender).map(([v]) => [v, v]);
+      if (!XPS) return h('div', { class: 'chr' }, // phong cách LumReels / lemo: nhân vật chỉ là giọng đọc (hình do phong cách vẽ)
+        h('div', { class: 'hd' }, h('div', { class: `av ${c.villain ? 'v' : ''}` }, (c.name || '?').trim().split(/\s+/).pop()[0]?.toUpperCase() ?? '?'),
+          h('input', { type: 'text', placeholder: 'Tên', value: c.name ?? '', style: { fontWeight: 700, maxWidth: '200px' }, oninput: (e) => { c.name = e.target.value; drawNar(); } }),
+          h('input', { type: 'text', placeholder: 'Vai trò (vd: người dẫn, chuyên gia, kẻ lừa đảo)', value: c.role ?? '', style: { flex: 2 }, oninput: (e) => (c.role = e.target.value) }),
+          h('div', { style: { width: '110px', flex: 'none' } }, sel('gender', [['nam', 'Nam'], ['nu', 'Nữ']], () => { delete c.voice; drawChars(); })),
+          h('div', { style: { width: '160px', flex: 'none' } }, sel('voice', [['', 'Giọng tự chọn'], ...voices])),
+          h('button', { type: 'button', class: 'btn sm danger', onclick: () => { F.characters.splice(i, 1); drawChars(); } }, 'Bỏ')));
       if (c.kind === 'mascot') return mascotCard(c, i, sel, voices);
       return h('div', { class: 'chr' },
         h('div', { class: 'hd' }, h('div', { class: `av ${c.villain ? 'v' : ''}` }, (c.name || '?').trim().split(/\s+/).pop()[0]?.toUpperCase() ?? '?'),
@@ -1027,9 +1230,9 @@ const formView = async (slug) => {
   const addChar = (g, extra = {}) => { if (F.characters.length >= 8) return toast('Tối đa 8 nhân vật.', true); F.characters.push({ ...blankChar(g, F.characters.filter((c) => c.gender === g).length), ...extra }); drawChars(); };
   drawChars();
   const charWrap = h('div', { class: 'grid' }, chBox,
-    h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn sm', onclick: () => addChar('nam') }, '+ Nhân vật nam'), h('button', { type: 'button', class: 'btn sm', onclick: () => addChar('nu') }, '+ Nhân vật nữ'),
-      h('button', { type: 'button', class: 'btn sm', onclick: () => addChar('nam', { name: 'Kẻ gian', kind: 'hoodie', hair: 'tia', villain: true, role: 'kẻ lừa đảo' }) }, '+ Vai phản diện'),
-      h('button', { type: 'button', class: 'btn sm', title: 'Linh vật (không bắt buộc, tuỳ phim)', onclick: () => { const k = Object.keys(META.mascots)[0] ?? 'anh'; addChar('nam', { name: META.mascots[k]?.label?.split(' ')[0] ?? 'Mascot', kind: 'mascot', mascot: k, hair: undefined, role: 'linh vật nhắc mẹo an toàn' }); } }, '+ Mascot')),
+    h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn sm', onclick: () => addChar('nam') }, XPS ? '+ Nhân vật nam' : '+ Giọng nam'), h('button', { type: 'button', class: 'btn sm', onclick: () => addChar('nu') }, XPS ? '+ Nhân vật nữ' : '+ Giọng nữ'),
+      XPS ? h('button', { type: 'button', class: 'btn sm', onclick: () => addChar('nam', { name: 'Kẻ gian', kind: 'hoodie', hair: 'tia', villain: true, role: 'kẻ lừa đảo' }) }, '+ Vai phản diện') : null,
+      XPS ? h('button', { type: 'button', class: 'btn sm', title: 'Linh vật (không bắt buộc, tuỳ phim)', onclick: () => { const k = Object.keys(META.mascots)[0] ?? 'anh'; addChar('nam', { name: META.mascots[k]?.label?.split(' ')[0] ?? 'Mascot', kind: 'mascot', mascot: k, hair: undefined, role: 'linh vật nhắc mẹo an toàn' }); } }, '+ Mascot') : null),
     lab('Người dẫn chuyện', 'giọng đọc lời dẫn ngoài cảnh', narSel));
   const modeSeg = seg('characterMode', Object.entries(MODE).map(([v, [t, s]]) => [v, t, s]));
   const syncMode = () => (charWrap.style.display = F.characterMode === 'khong' ? 'none' : '');
@@ -1184,6 +1387,9 @@ const formView = async (slug) => {
   const submit = async () => {
     err.style.display = 'none';
     if (!F.name.trim() || !F.idea.trim()) { err.textContent = 'Cần điền tên series và ý tưởng.'; err.style.display = ''; return window.scrollTo({ top: 0 }); }
+    if (XPS) F.look = F.style;
+    else if (!F.look) { err.textContent = 'Chưa chọn phong cách — bấm "Đổi phong cách" để chọn trong thư viện.'; err.style.display = ''; return window.scrollTo({ top: 0 }); }
+    if (!XPS) F.logo = F.brandCard === 'none' ? 'none' : 'misa';
     if (F.characterMode !== 'khong' && !F.characters.length) { err.textContent = 'Thêm ít nhất một nhân vật, hoặc chọn "Không dùng nhân vật".'; err.style.display = ''; return; }
     F.materials = F.materials.filter((m) => m.ref.trim());
     if (F.sourceMode === 'tu-lieu' && !F.materials.length && !files.server.length && !files.queued.length) { err.textContent = 'Đã chọn "Chỉ tư liệu của tôi" — thêm file, link Drive hoặc đường dẫn trên máy.'; err.style.display = ''; return window.scrollTo({ top: 0 }); }
@@ -1200,11 +1406,28 @@ const formView = async (slug) => {
       }
     } catch (e) { toast(e.message, true); }
   };
+  // số mục đánh lại sau khi vẽ (mục ẩn theo phong cách → không nhảy số)
   const sec = (n, title, desc, ...body) => h('div', { class: 'sec' }, h('div', {}, h('h2', {}, h('span', { class: 'n' }, n), title), h('p', {}, desc)), h('div', { class: 'grid' }, body));
+  const lumMusicSel = h('select', { onchange: (e) => (F.lumMusic = e.target.value) }, Object.entries(STYLES.music).map(([k, v]) => h('option', { value: k, selected: k === F.lumMusic }, v)));
+  const lookSection = XPS
+    ? sec(4, 'Hình và âm thanh', 'Cách kể, màu sắc, bối cảnh, nhạc, thương hiệu.',
+        lab('Kiểu kể', 'đổi nhanh giữa ba phong cách Xưởng phim', seg('style', Object.entries(STYLE).map(([v, [t, s]]) => [v, t, s]))),
+        lab('Bộ màu', 'dùng cho tiêu đề, bảng tổng kết, cảnh kết', seg('theme', META.themes.map((t) => [t.id, '', '', h('span', { class: 'sw' }, h('i', { style: { background: t.bg } }, h('u', { style: { background: t.fg } }), h('b', { style: { background: t.accent } })), THEME[t.id] ?? t.id)]))),
+        lab('Bối cảnh ưu tiên', 'chọn nhiều', seg('sets', Object.entries(META.sets ?? SETS), true)),
+        lab('Giọng điệu', null, sug('tone', 'tone', txt('tone', 'vd: gần gũi, hơi hài, không doạ dẫm'))),
+        lab('Nhạc nền', null, musicBox),
+        lab('Thương hiệu', null, seg('logo', [['misa', 'Có logo MISA', 'Trên áo đồng phục và cảnh kết'], ['none', 'Không gắn thương hiệu', 'Nhân vật mặc thường phục']])))
+    : sec(4, 'Hình và âm thanh', 'Hình do phong cách đã chọn vẽ; xưởng ghép giọng VieNeu, phụ đề, thẻ MISA.',
+        lab('Giọng điệu', null, sug('tone', 'tone', txt('tone', 'vd: gần gũi, hơi hài, không doạ dẫm'))),
+        lab('Ghi chú hình chung của series', 'gửi kèm mọi tập để các tập trông giống nhau: màu nhấn, tên kênh trên hình, thứ cần tránh…', area('visualNotes', 'vd: màu nhấn vàng MISA #F4D81C; góc trên ghi "Người MISA cảnh giác"; không dùng màu đỏ chói', 2)),
+        F.engine === 'lumreels' ? lab('Nhạc nền', 'LumReels soạn nhạc khớp chuyển động; tự hạ khi có lời. Đổi riêng từng tập được sau khi dựng', lumMusicSel)
+          : h('div', { class: 'note small' }, 'Nhạc nền và tiếng động do phong cách lemo tự soạn theo hình; xưởng tự hạ nhạc khi có lời.'),
+        lab('Thẻ MISA', 'logo MISA bản đầy đủ có khẩu hiệu, do xưởng ghép (AI vẽ hình không vẽ logo)', seg('brandCard', [['outro', 'Cuối phim', 'Logo + tên series + lời kêu gọi, 2,5 giây'], ['both', 'Đầu và cuối', 'Thêm 1,5 giây đầu — lùi câu mở đầu'], ['none', 'Không gắn', 'Không có thẻ thương hiệu']])));
   app.replaceChildren(
     h('h1', {}, slug ? `Sửa đề bài — ${bible.name}` : 'Series mới'),
-    h('p', { class: 'lead' }, slug ? 'Sửa xong bấm Lưu. Muốn kế hoạch theo đề bài mới thì bấm "Lập lại kế hoạch" ở trang series.' : 'Chỉ cần tên và ý tưởng là đủ để bắt đầu; các mục khác đã có sẵn lựa chọn mặc định.'),
+    h('p', { class: 'lead' }, slug ? 'Sửa xong bấm Lưu. Muốn kế hoạch theo đề bài mới thì bấm "Lập lại kế hoạch" ở trang series.' : 'Bước 2/2: thông tin series. Chỉ cần tên và ý tưởng là đủ để bắt đầu; các mục khác đã có sẵn lựa chọn mặc định.'),
     err,
+    h('div', { class: 'card', style: { marginBottom: '16px' } }, styleBox),
     h('div', { class: 'card' },
       sec(1, 'Ý tưởng', 'Series nói về điều gì, cho ai xem.',
         h('div', { class: 'fg' }, lab('Tên series *', null, sug('name', 'name', txt('name', 'vd: Người MISA cảnh giác'))), lab('Kênh', 'tuỳ chọn', sug('channel', 'channel', txt('channel', '@ten-kenh'))),
@@ -1214,19 +1437,14 @@ const formView = async (slug) => {
         lab('Nội dung và hình ảnh lấy từ đâu', null, srcSeg), matBox),
       sec(3, 'Quy mô', 'Số tập và độ dài mỗi tập.',
         h('div', { class: 'fg' }, lab('Số tập', '1–30', txt('episodes', '', { type: 'number', min: 1, max: 30 })), lab('Thời lượng mỗi tập (giây)', '20–300, tối đa 5 phút', txt('duration', '', { type: 'number', min: 20, max: 300 })),
-          lab('Khung hình', '9:16 hợp TikTok/Reels/Shorts; cảnh tình huống đẹp nhất ở 9:16', seg('format', META.formats.map((f) => [f, f])), 'w2'))),
-      sec(4, 'Phong cách', 'Cách kể, màu sắc, không khí.',
-        lab('Kiểu kể', null, seg('style', Object.entries(STYLE).map(([v, [t, s]]) => [v, t, s]))),
-        lab('Bộ màu', 'dùng cho tiêu đề, bảng tổng kết, cảnh kết', seg('theme', META.themes.map((t) => [t.id, '', '', h('span', { class: 'sw' }, h('i', { style: { background: t.bg } }, h('u', { style: { background: t.fg } }), h('b', { style: { background: t.accent } })), THEME[t.id] ?? t.id)]))),
-        lab('Bối cảnh ưu tiên', 'chọn nhiều', seg('sets', Object.entries(META.sets ?? SETS), true)),
-        lab('Giọng điệu', null, sug('tone', 'tone', txt('tone', 'vd: gần gũi, hơi hài, không doạ dẫm'))),
-        lab('Nhạc nền', null, musicBox),
-        lab('Thương hiệu', null, seg('logo', [['misa', 'Có logo MISA', 'Trên áo đồng phục và cảnh kết'], ['none', 'Không gắn thương hiệu', 'Nhân vật mặc thường phục']]))),
-      sec(5, 'Nhân vật', 'Nên có cả nam và nữ; mỗi người một giọng đúng giới tính.', lab('Cách dùng nhân vật', null, modeSeg), charWrap),
+          lab('Khung hình', fmts.length < META.formats.length ? `phong cách này dựng được: ${fmts.join(', ')}` : '9:16 hợp TikTok/Reels/Shorts; cảnh tình huống đẹp nhất ở 9:16', seg('format', fmts.map((f) => [f, f])), 'w2'),
+          ST0?.engine === 'lemo' && !ST0.vertical ? h('div', { class: 'note small w2' }, 'Phong cách này thiết kế cho khung ngang 16:9. Chọn 9:16 thì AI dựng lại bố cục cho khung dọc — làm được nhưng dễ kém đẹp hơn bản ngang.') : null)),
+      lookSection,
+      sec(5, XPS ? 'Nhân vật' : 'Giọng đọc', XPS ? 'Nên có cả nam và nữ; mỗi người một giọng đúng giới tính.' : 'Người đọc lời trong phim (giọng VieNeu). Nên có cả nam và nữ.', lab(XPS ? 'Cách dùng nhân vật' : 'Cách dùng giọng', null, modeSeg), charWrap),
       sec(6, 'Kết tập & ghi chú', 'Không bắt buộc.',
         lab('Lời kêu gọi cuối tập', null, sug('cta', 'cta', txt('cta', 'vd: Chia sẻ cho người thân cùng cảnh giác'))),
         lab('Ghi chú thêm cho AI', 'điều cần tránh, tình huống muốn có, số liệu có nguồn…', sug('notes', 'notes', area('notes', '', 3)))),
-      sec(7, 'Watermark', 'Chữ và/hoặc logo nằm cố định trên mọi tập — kéo trên khung xem trước để đặt vị trí.', wmBox),
+      XPS ? sec(7, 'Watermark', 'Chữ và/hoặc logo nằm cố định trên mọi tập — kéo trên khung xem trước để đặt vị trí.', wmBox) : null,
       sec(8, 'Xuất phim lên Google Drive', 'Phim thành phẩm (MP4 + phụ đề) tự đẩy vào Drive của bạn.',
         h('div', { class: `note ${DRIVE.connected ? '' : 'warn'}`, style: { display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' } },
           DRIVE.connected ? ['Đã kết nối Google Drive', DRIVE.account ? h('b', {}, ` ${DRIVE.account}`) : null] : DRIVE.configured ? 'Chưa kết nối Google Drive.' : 'Chưa thiết lập Google Drive (làm một lần cho máy này).',
@@ -1235,6 +1453,7 @@ const formView = async (slug) => {
         h('label', { class: 'ck' }, h('input', { type: 'checkbox', checked: F.driveAuto, onchange: (e) => (F.driveAuto = e.target.checked) }), 'Tự đẩy lên Google Drive mỗi khi dựng xong phim'),
         lab('Thư mục trên Drive', `trong thư mục "${DRIVE.root}"; để trống = tên series`, txt('driveFolder', F.name || 'tên series')))),
     h('div', { class: 'sticky' }, h('a', { class: 'btn', href: slug ? `#/s/${slug}` : '#/' }, 'Huỷ'), h('button', { class: 'btn pri', onclick: submit }, slug ? 'Lưu đề bài' : 'Tạo series')));
+  app.querySelectorAll('.sec .n').forEach((el, i) => (el.textContent = i + 1));
 };
 
 // ───────── Google Drive
@@ -1354,7 +1573,7 @@ const autoCard = async () => {
         draw();
       } }), 'Chạy ngay khi bật máy, chưa cần đăng nhập Windows'),
       h('p', { class: 'mut small', style: { margin: 0 } }, 'Dùng khi muốn bật nguồn là xưởng chạy, rồi điều khiển từ điện thoại (Telegram / mở từ xa bên dưới). Xưởng chạy bằng tài khoản Windows của bạn, không lưu mật khẩu. Tạo hoặc gỡ cần quyền quản trị: Windows hỏi một lần. Khi chưa đăng nhập, máy có thể không dùng được card đồ hoạ nên dựng phim chậm hơn một chút. Nên để máy không bao giờ ngủ (Settings → System → Power).'),
-      A.boot.on ? h('div', { class: 'row small' }, h('span', { class: 'pill ok' }, h('span', { class: 'dot' }), `tác vụ "Xuong phim": ${A.boot.state === 'Running' ? 'đang chạy' : A.boot.state === 'Ready' ? 'sẵn sàng' : A.boot.state}`), A.boot.here ? null : h('span', { class: 'pill bad' }, 'đang trỏ tới bản xưởng ở thư mục khác — tắt rồi bật lại để dùng bản này')) : null) : null].filter(Boolean));
+      A.boot.on ? h('div', { class: 'row small' }, h('span', { class: 'pill ok' }, h('span', { class: 'dot' }), `tác vụ "Xuong phim v2": ${A.boot.state === 'Running' ? 'đang chạy' : A.boot.state === 'Ready' ? 'sẵn sàng' : A.boot.state}`), A.boot.here ? null : h('span', { class: 'pill bad' }, 'đang trỏ tới bản xưởng ở thư mục khác — tắt rồi bật lại để dùng bản này')) : null) : null].filter(Boolean));
   draw();
   return box;
 };
@@ -1420,7 +1639,7 @@ const settingsView = async () => {
       step(4, 'Mở file JSON vừa tải, chép toàn bộ nội dung, dán vào ô dưới rồi bấm Lưu.')),
     jsonBox,
     h('div', { class: 'row' }, h('button', { class: 'btn pri', onclick: saveClient }, 'Lưu OAuth client'), D.configured ? h('button', { class: 'btn danger', onclick: async () => { if (!confirm('Xoá OAuth client và ngắt kết nối Google Drive trên máy này?')) return; DRIVE = await api('DELETE', '/api/drive/client'); settingsView(); } }, 'Xoá client') : null),
-    h('p', { class: 'mut small', style: { margin: 0 } }, 'Client và token lưu ở ~/.config/xuong-phim/google.json trên máy này (không nằm trong repo, không gửi lên GitHub). Mặc định xưởng chỉ xin quyền "drive.file" (chỉ thấy file do xưởng tạo). Quyền chỉ-đọc Drive chỉ xin khi bạn bấm "Cho phép đọc tư liệu trên Drive".'));
+    h('p', { class: 'mut small', style: { margin: 0 } }, 'Client và token lưu ở ~/.config/xuong-phim-v2/google.json trên máy này (không nằm trong repo, không gửi lên GitHub). Mặc định xưởng chỉ xin quyền "drive.file" (chỉ thấy file do xưởng tạo). Quyền chỉ-đọc Drive chỉ xin khi bạn bấm "Cho phép đọc tư liệu trên Drive".'));
   const connect = h('div', { class: 'card grid' },
     h('div', { class: 'row' }, h('h2', {}, D.connected ? 'Đã kết nối Google Drive' : 'Bước 2 — Kết nối tài khoản Google'), h('span', { class: 'sp' }), D.connected ? h('span', { class: 'pill ok' }, h('span', { class: 'dot' }), D.account ?? 'đã kết nối') : null),
     D.connected
@@ -1453,7 +1672,15 @@ const openSeries = async (slug, keepScroll) => {
   VIEW = 'series';
   const y = window.scrollY;
   const d = (CUR = await api('GET', `/api/series/${slug}`));
+  await loadStyles().catch(() => null);
   const eps = d.episodes;
+  // đổi nhạc nền một tập LumReels: LumReels trộn lại tiếng trên hình cũ (không vẽ lại), xưởng ghép lại giọng + phụ đề — khoảng 1 phút
+  const musicRow = (slug, e) => {
+    const cur = e.lumMusic ?? d.bible.lumMusic ?? 'auto';
+    const sel = h('select', { style: { width: 'auto' } }, Object.entries(STYLES.music).map(([k, v]) => h('option', { value: k, selected: k === cur }, v)));
+    return h('div', { class: 'row small' }, h('b', {}, 'Nhạc nền:'), sel,
+      h('button', { class: 'btn sm', 'data-job': 1, disabled: busy(), title: 'LumReels trộn lại nhạc trên hình đã vẽ (không vẽ lại), rồi xưởng ghép lại giọng VieNeu + phụ đề.', onclick: () => (sel.value === cur ? toast('Đang dùng kiểu nhạc này rồi.') : runJob(slug, 'music', e.number, undefined, { music: sel.value })) }, 'Đổi nhạc'));
+  };
   const nPlan = d.planned, nScript = eps.filter((e) => e.scenes).length, nFilm = eps.filter((e) => e.mp4).length;
   const pending = eps.filter((e) => !e.approved);
   const step = (n, title, sub, state) => h('div', { class: state }, h('b', {}, state === 'done' ? '✓' : n), h('div', {}, h('span', {}, title), h('small', {}, sub)));
@@ -1530,6 +1757,7 @@ const openSeries = async (slug, keepScroll) => {
           e.stale ? h('div', { class: 'note warn' }, staleWhy(e), ' — bấm "Dựng lại" để có bản mới (bản mới đè lên bản cũ).') : null,
           h('div', { class: 'row' }, h('a', { class: 'btn dark', href: file(`${base}/out/${e.id}.mp4`), download: `${slug}-${e.id}.mp4` }, 'Tải MP4'), e.srt && h('a', { class: 'btn', href: file(`${base}/out/${e.id}.srt`), download: `${slug}-${e.id}.srt` }, 'Phụ đề SRT'),
             renderBtn(slug, e, 'Dựng lại', ''), voiceFixBtn(slug, e)),
+          d.engine === 'lumreels' && STYLES ? musicRow(slug, e) : null,
           postBox(slug, e), socialBox(slug, e), exportRow(e), driveRow(e), links, linesEditor(e, base), fix)),
       board && h('details', {}, h('summary', {}, `Storyboard (${e.board.length} cảnh)`), board)];
     const sub = [e.duration ? `khoảng ${e.duration} giây` : '', e.batch ? `tập thêm · đợt ${batchNo(e.batch)}` : ''].filter(Boolean).join(' · ');
@@ -1563,7 +1791,7 @@ const openSeries = async (slug, keepScroll) => {
 
   const b = d.brief;
   app.replaceChildren(
-    h('div', { class: 'row' }, h('div', {}, h('h1', {}, d.name), h('div', { class: 'mut' }, [d.channel, `${d.total || eps.length} tập`, d.format, THEME[d.theme] ?? d.theme, `${d.characters} nhân vật`].filter(Boolean).join(' · '))), h('span', { class: 'sp' }), META.docker ? null : h('button', { class: 'btn', onclick: () => openOutput(slug), title: d.outputDir }, 'Mở thư mục phim'), h('a', { class: 'btn', href: `#/s/${slug}/clone`, title: 'Tạo series mới giữ nhân vật và cấu hình' }, 'Nhân bản'), h('a', { class: 'btn', href: `#/s/${slug}/edit` }, 'Sửa đề bài')),
+    h('div', { class: 'row' }, h('div', {}, h('h1', {}, d.name), h('div', { class: 'mut' }, [d.channel, `${d.total || eps.length} tập`, d.format, d.engine === 'remotion' ? THEME[d.theme] ?? d.theme : d.styleName, `${d.characters} ${d.engine === 'remotion' ? 'nhân vật' : 'giọng đọc'}`].filter(Boolean).join(' · '))), h('span', { class: 'sp' }), META.docker ? null : h('button', { class: 'btn', onclick: () => openOutput(slug), title: d.outputDir }, 'Mở thư mục phim'), h('a', { class: 'btn', href: `#/s/${slug}/clone`, title: 'Tạo series mới giữ nhân vật và cấu hình' }, 'Nhân bản'), h('a', { class: 'btn', href: `#/s/${slug}/edit` }, 'Sửa đề bài')),
     h('div', { class: 'steps' },
       step(1, 'Kế hoạch', nPlan ? `${nPlan} tập · ${nPlan - pending.length} đã duyệt` : 'chưa lập', nPlan && !pending.length ? 'done' : 'cur'),
       step(2, 'Kịch bản + storyboard', `${nScript} tập`, nScript && nScript >= nPlan ? 'done' : nPlan ? 'cur' : ''),
@@ -1580,12 +1808,15 @@ const openSeries = async (slug, keepScroll) => {
       h('div', { class: 'side' },
         h('div', { class: 'card', id: 'jobbox' }),
         h('div', { class: 'card', id: 'queuebox', style: { display: 'none' } }),
+        h('div', { class: 'card grid', style: { gap: '10px' } }, h('div', { class: 'row' }, h('h3', {}, 'Phong cách'), h('span', { class: 'sp' }), h('a', { class: 'btn sm', href: `#/s/${slug}/phong-cach` }, 'Đổi phong cách')),
+          h('div', { class: 'stylecard' }, h('img', { src: `/api/styles/poster/${d.engine}/${encodeURIComponent(d.styleId)}`, alt: '', onerror: (ev) => ev.target.remove() }),
+            h('div', { class: 'grid', style: { gap: '3px' } }, h('b', {}, d.styleName), h('span', { class: 'mut small' }, [SRC_TAG[d.engine]?.[1], findSt(d.engine, d.styleId)?.buildText].filter(Boolean).join(' · '))))),
         d.notes ? h('div', { class: 'card' }, h('h3', {}, 'Ghi chú của AI'), h('div', { class: 'sum small', style: { marginTop: '8px' } }, d.notes)) : null,
         d.characters ? h('div', { class: 'card grid', style: { gap: '12px' } }, h('div', { class: 'row' }, h('h3', {}, 'Nhân vật'), h('span', { class: 'sp' }), h('button', { class: 'btn sm', 'data-job': 1, disabled: busy(), onclick: () => runJob(slug, 'characters') }, d.charactersPng ? 'Vẽ lại' : 'Vẽ bảng nhân vật')),
           d.charactersPng ? h('img', { class: 'chars', src: file('characters.png', d.charactersPng), alt: 'Bảng nhân vật', onclick: (ev) => zoom(ev.target.src) }) : h('p', { class: 'mut small', style: { margin: 0 } }, 'Chưa có bảng nhân vật.'),
           h('div', { class: 'small mut' }, d.bible.characters.map((c) => `${c.name} (${c.gender === 'nu' ? 'nữ' : 'nam'}${c.villain ? ', phản diện' : ''})`).join(' · '))) : null,
         b ? matCard(b, d.materials) : null,
-        b ? h('div', { class: 'card' }, h('h3', {}, 'Đề bài'), h('p', { class: 'small', style: { margin: '8px 0 0' } }, b.idea), h('div', { class: 'small mut', style: { marginTop: '8px' } }, [STYLE[b.style]?.[0], `${b.duration} giây/tập`, b.audience, b.platform].filter(Boolean).join(' · '))) : null,
+        b ? h('div', { class: 'card' }, h('h3', {}, 'Đề bài'), h('p', { class: 'small', style: { margin: '8px 0 0' } }, b.idea), h('div', { class: 'small mut', style: { marginTop: '8px' } }, [d.styleName, `${b.duration} giây/tập`, b.audience, b.platform].filter(Boolean).join(' · '))) : null,
         h('details', { class: 'card' }, h('summary', {}, 'Làm trong Claude Code thay vì bấm nút'), h('div', { class: 'grid', style: { gap: '8px' } }, h('p', { class: 'small mut', style: { margin: 0 } }, 'Dán câu lệnh này vào Claude Code (mở ở thư mục xưởng). Đổi giai đoạn thành plan, script hoặc fix và thêm số tập.'), h('code', { class: 'cmd' }, cmdText(slug, 'plan')), h('div', {}, h('button', { class: 'btn sm', onclick: () => copy(cmdText(slug, 'plan')) }, 'Chép')))))));
   jobPanel(); queuePanel();
   if (keepScroll) window.scrollTo(0, y);
@@ -1611,13 +1842,16 @@ const route = async () => {
     [DRIVE, SOCIAL] = await Promise.all([api('GET', '/api/drive'), api('GET', '/api/social').catch(() => null)]);
     if (a === 'settings' || a === 'drive') { await settingsView(); if (qs.get('muc') === 'social' || qs.get('social') || qs.get('social_err')) setTimeout(() => document.getElementById('social')?.scrollIntoView({ block: 'start' }), 300); }
     else if (a === 'lich-dang') await scheduleView();
-    else if (a === 'new') await formView();
+    else if (a === 'new' && b && c) await formView(undefined, { engine: b, look: decodeURIComponent(c) });
+    else if (a === 'new') await galleryView();
+    else if (a === 'thu-nhanh') await tryView(SLUG_RE.test(qs.get('s') ?? '') ? qs.get('s') : undefined);
+    else if (a === 's' && b && c === 'phong-cach') await galleryView(b);
     else if (a === 's' && b && c === 'edit') await formView(b);
     else if (a === 's' && b && c === 'clone') await cloneView(b);
     else if (a === 's' && b && c === 'duyet') await reviewView(b);
     else if (a === 's' && b) await openSeries(b);
     else await home();
-    if (a !== 's' || c === 'edit' || c === 'clone' || c === 'duyet') window.scrollTo(0, 0);
+    if (a !== 's' || c === 'edit' || c === 'clone' || c === 'duyet' || c === 'phong-cach') window.scrollTo(0, 0);
   } catch (e) { app.replaceChildren(h('div', { class: 'card' }, h('h2', {}, 'Không tải được'), h('p', { class: 'mut' }, e.message), h('a', { class: 'btn', href: '#/' }, 'Về danh sách'))); }
 };
 addEventListener('hashchange', route);

@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $ROOT = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $ROOT
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$port = if ($env:PORT) { $env:PORT } else { '4710' }
+$port = if ($env:PORT) { $env:PORT } else { '4730' }
 $url = "http://localhost:$port"
 $modeFile = Join-Path $ROOT '.xuong-mode'
 function Say($m) { Write-Host ""; Write-Host "> $m" -ForegroundColor Yellow }

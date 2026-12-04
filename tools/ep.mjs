@@ -19,6 +19,7 @@ import { castVoices } from './voices.mjs';
 import { buildTiming } from './timing.mjs';
 import { SETS } from '../shared/catalog.mjs';
 import { ttsVi, which, spawnBin } from './platform.mjs';
+import * as engines from './engines.mjs';
 
 const [, , epArg, step = 'check', ...rest] = process.argv;
 if (!epArg) die('cách dùng: node tools/ep.mjs <thư-mục-tập> <check|script|storyboard|voice|timing|audio|render|all|voice-fix|studio>');
@@ -28,7 +29,8 @@ if (flags.has('--gemini')) process.env.SERIES_ENGINE = 'gemini';
 const ctx = loadEpisode(epArg);
 const { epDir, bible, episode } = ctx;
 const rel = (p) => path.relative(process.cwd(), p) || '.';
-const TEMPLATES = ['hook', 'title', 'bullets', 'stat', 'quote', 'compare', 'steps', 'icons', 'chart', 'kinetic', 'chat', 'phone', 'alert', 'figure', 'photo', 'character', 'talk', 'story', 'outro', 'custom'];
+const ENGINE = engines.engineOf(bible, episode); // remotion (Xưởng phim gốc) | lumreels | lemo
+const TEMPLATES = ENGINE === 'remotion' ? ['hook', 'title', 'bullets', 'stat', 'quote', 'compare', 'steps', 'icons', 'chart', 'kinetic', 'chat', 'phone', 'alert', 'figure', 'photo', 'character', 'talk', 'story', 'outro', 'custom'] : ['beat'];
 // giữ khớp với POSE_LIST / EXPR_LIST trong remotion/kit/Character.tsx
 const POSES = ['dung', 'chao', 'chi', 'tay-mo', 'giai-thich', 'nghi', 'vui', 'ngac-nhien', 'khoanh-tay', 'buon', 'dien-thoai', 'nghe-may', 'om-dau', 'chong-nanh', 'like', 'nhun-vai', 'di-bo', 'go-phim', 'dat-tay'];
 const EXPRS = ['binh-thuong', 'cuoi', 'vui', 'cuoi-lon', 'buon', 'khoc', 'gian', 'ngac-nhien', 'so', 'lo-lang', 'nghi', 'nghi-ngo', 'tu-tin', 'gian-xao'];
@@ -87,6 +89,10 @@ function check() {
     const n = l.text.split(/\s+/).length;
     if (n > 32) warns.push(`${l.id}: câu dài ${n} chữ — nên tách để phụ đề và hình bám nhịp tốt hơn`);
     if (l.speaker && !chars.has(l.speaker)) errs.push(`${l.id}: người nói "${l.speaker}" chưa khai báo`);
+  }
+  if (ENGINE !== 'remotion') {
+    const ec = engines.checkSync(bible, episode);
+    ec.errs.forEach((e) => errs.push(e)); ec.warns.forEach((w) => warns.push(w));
   }
   if (episode.target) {
     const r = buildTiming(epDir);
@@ -175,6 +181,7 @@ _Sinh tự động từ episode.json bằng \`pnpm ep ${rel(epDir)} script\` —
 
 async function storyboard() {
   check();
+  if (ENGINE !== 'remotion') { buildTiming(epDir); return engines.storyboard(epDir, { bible, episode, rel }); }
   const r = buildTiming(epDir);
   const { renderStoryboard } = await import('./render.mjs');
   const { props, files } = await renderStoryboard(epDir);
@@ -200,6 +207,12 @@ async function storyboard() {
 }
 
 async function render() {
+  if (ENGINE !== 'remotion') {
+    timing();
+    await engines.render(epDir, { bible, episode, preview: flags.has('--preview'), force: flags.has('--force-hinh'), reuse: flags.has('--reuse-hinh') });
+    if (!flags.has('--preview')) await exportOut();
+    return;
+  }
   const { renderVideo } = await import('./render.mjs');
   await renderVideo(epDir, { preview: flags.has('--preview') });
   if (flags.has('--preview')) return;
@@ -222,6 +235,7 @@ async function exportOut() {
 // Câu mới được đặt vào đúng chỗ (khung hình) của câu cũ: ngắn hơn → để lặng phần thừa; dài hơn tối đa FIT_FAST → nói nhanh lên (atempo, giữ cao độ).
 const FIT_FAST = 1.12, FIT_SLOW = 0.7;
 async function voiceFix() {
+  if (ENGINE !== 'remotion') { flags.add('--reuse-hinh'); check(); voice(); return render(); } // hình LumReels/lemo không đổi → dùng lại, chỉ ghép lại giọng
   const D = dirs();
   const b = (f) => path.join(epDir, D.build, f);
   const mp4 = path.join(epDir, 'out', `${episode.id}${D.out}.mp4`);
@@ -288,8 +302,16 @@ async function studio() {
   spawnBin(which('npx') ?? 'npx', ['remotion', 'studio', 'remotion/index.ts', `--props=${props}`, `--public-dir=${pub}`], { stdio: 'inherit', cwd: ROOT });
 }
 
-const steps = { check, script, storyboard, voice, timing, audio, render, studio, 'voice-fix': voiceFix };
+// prep: (lemo) chuẩn bị cho AI dựng hình — giọng thật + mốc thời gian + BRIEF.md
+async function prep() { check(); voice(); timing(); engines.prep(epDir, { bible, episode }); }
+// music: (LumReels) đổi nhạc nền theo nhac.json — LumReels trộn lại tiếng trên hình cũ, rồi ghép lại giọng + phụ đề + thẻ MISA
+async function music() {
+  if (ENGINE !== 'lumreels') die('đổi nhạc nền riêng chỉ có cho tập dựng bằng LumReels (tập Xưởng phim: sửa "Nhạc nền" trong đề bài rồi dựng lại)');
+  flags.add('--reuse-hinh'); check(); voice(); await render();
+}
+const steps = { check, script, storyboard, voice, timing, audio, render, studio, prep, music, 'voice-fix': voiceFix };
 if (step === 'all') {
-  check(); voice(); timing(); audio(); await render();
+  if (ENGINE !== 'remotion') { check(); voice(); await render(); }
+  else { check(); voice(); timing(); audio(); await render(); }
 } else if (steps[step]) await steps[step]();
 else die(`không có bước "${step}"`);

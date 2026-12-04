@@ -7,15 +7,18 @@
 //   ep <slug> <số>            tạo khung thư mục tập epNN/ với episode.json mẫu
 //   status <slug>             tình trạng từng tập
 //   export <slug>             chép mọi phim đã dựng vào thư mục xuất chung (tools/output.mjs)
-//   styles                    cập nhật danh mục phong cách lemo-opuscar → docs/lemo-styles.md
+//   styles                    cập nhật thư viện phong cách chung → docs/phong-cach.md (= pnpm styles)
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, die, readJSON, resolveTheme, writeJSON } from './lib.mjs';
 
-import { buildLemoStyles } from './lemo-styles.mjs';
-
 const [, , cmd, slug, ...args] = process.argv;
-if (cmd === 'styles') { console.log(`lemo-opuscar: ${buildLemoStyles()} phong cách → docs/lemo-styles.md`); process.exit(0); }
+if (cmd === 'styles') {
+  const { buildStylesDoc } = await import('./styles.mjs');
+  const r = buildStylesDoc();
+  console.log(`phong cách: Xưởng phim ${r.remotion} · của tôi ${r.mine} · LumReels ${r.lumreels} · lemo-opuscar ${r.lemo} → docs/phong-cach.md`);
+  process.exit(0);
+}
 if (!cmd || !slug) die('cách dùng: node tools/series.mjs <new|plan|characters|ep|status|export> <slug> …');
 const dir = path.join(ROOT, 'series', slug);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

@@ -8,10 +8,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const conf = process.argv[2] || process.env.XUONG_CONFIG_DIR || path.join(os.homedir(), '.config', 'xuong-phim');
+const conf = process.argv[2] || process.env.XUONG_CONFIG_DIR || path.join(os.homedir(), '.config', 'xuong-phim-v2');
 const cfg = JSON.parse(fs.readFileSync(path.join(conf, 'chay-nen.json'), 'utf8'));
 Object.assign(process.env, cfg.env ?? {}, { XUONG_AUTOSTART: '1', XUONG_BOOT: '1' });
-if (conf !== path.join(os.homedir(), '.config', 'xuong-phim')) process.env.XUONG_CONFIG_DIR = conf;
+if (conf !== path.join(os.homedir(), '.config', 'xuong-phim-v2')) process.env.XUONG_CONFIG_DIR = conf;
 process.chdir(cfg.root);
 if (cfg.log) {
   fs.mkdirSync(path.dirname(cfg.log), { recursive: true });

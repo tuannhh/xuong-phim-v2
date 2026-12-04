@@ -1,6 +1,15 @@
-# Xưởng phim — hướng dẫn cho Claude
+# Xưởng phim v2 — hướng dẫn cho Claude
 
-Xưởng sản xuất series phim ngắn cho mạng xã hội. Quy trình đầy đủ ở skill `/series` (nguồn: `skill/SKILL.md`, symlink vào `~/.claude/skills/series`). Tham chiếu template/nhân vật/SFX: `docs/reference.md`.
+## Bản v2 (đọc trước)
+- Project tách riêng: `D:\MISA-project\xuong-phim-v2` (nhánh `v2`, clone từ v1 `D:\MISA-project\xuong-phim` — remote `v1-local`). **Không sửa v1** (cổng 4710, skill `series` trong `~/.claude/skills` là của v1). Skill của v2 = `skill/SKILL.md` trong repo này (name `series-v2`), không cài symlink.
+- Định danh v2: cổng **4730** (4720 bị tool khác chiếm), cấu hình `~/.config/xuong-phim-v2/`, tác vụ bật máy "Xuong phim v2", log `xuong-phim-v2*.log`, Drive thư mục "Xưởng phim v2", thành phẩm `D:\MISA-project\xuong-phim-v2-thanh-pham`. Bot Telegram phải là bot KHÁC v1 (một bot một nơi chạy).
+- **Chọn phong cách trước**: "+ Series mới" mở **thư viện phong cách chung** (`#/new`, 246 mục: Xưởng phim 3 · Của tôi · LumReels 143 · lemo 99) lọc bằng chip Loại / Chất liệu / Làm phim về như LumReels → chọn → form rút gọn theo phong cách (`#/new/<engine>/<id>`). Nhãn + tên tiếng Việt: `data/phong-cach.json`; danh mục `docs/phong-cach.md` (`pnpm styles`). Phim tối đa 5 phút (20–300 s).
+- **Động cơ hình** theo series (`bible.engine`): `remotion` (như v1) · `lumreels` (LumReels `D:\MISA-project\lumreels` phải chạy ở http://127.0.0.1:4400) · `lemo` (`~/lemo-opuscar` + phong cách của tôi `~/lemo-my-styles`, mã `my/<slug>`; Claude đạo diễn, 30–60 phút DỰNG mỗi tập). Phong cách: `bible.style`. lemo: tài liệu *.md là CC BY-NC → không chép vào repo, chỉ đọc trên máy; ảnh mẫu ghi công "Lemo-Opuscar by Lemomo (LemoLab)".
+- Mã: `tools/engines.mjs` (danh mục chung `catalog()`, chi tiết, check, storyboard, prep, render, thẻ MISA), `tools/lumreels.mjs` (gửi job LumReels, dùng lại hình cũ theo chữ ký nội dung — không tính nhạc, đổi nhạc không vẽ lại, thử render lại khi EBUSY, ghép giọng VieNeu + nhạc hạ dưới giọng + phụ đề ASS hộp tối, −14 LUFS), `tools/web/try.mjs` (Thử nhanh ≤ 4 phong cách LumReels, clip ~10 s), `remotion/BrandCard.tsx` (thẻ MISA đầu/cuối — `bible.brandCard`: `outro` mặc định / `both` / `none`). Tập lumreels/lemo chỉ dùng cảnh `type: "beat"` (`props.visual` + `lines`).
+- Web: thư viện `#/new`, Thử nhanh `#/thu-nhanh`, đổi phong cách series `#/s/<slug>/phong-cach` (`PUT /api/series/:slug/look` hoặc Telegram `/phongcach`); trang series có "Đổi nhạc" cho tập LumReels (action `music`, `episodes/epNN/nhac.json`). Trước mỗi việc AI máy chủ ghi `.studio/phong-cach.md` (hướng dẫn của phong cách) — AI đọc trước khi viết kế hoạch/kịch bản. Tập lemo: máy chủ chạy `ep prep` → `claude` giai đoạn `lemo <n>` (`--add-dir ~/lemo-opuscar ~/lemo-my-styles`) → `ep render`.
+- Những gì dưới đây là quy tắc kế thừa từ v1 — vẫn áp dụng (đọc "Xưởng phim" là v2, cổng 4710 → 4730).
+
+Xưởng sản xuất series phim ngắn cho mạng xã hội. Quy trình đầy đủ ở `skill/SKILL.md` (v2). Tham chiếu template/nhân vật/SFX: `docs/reference.md`.
 Tri thức dự án theo quy chuẩn MISA Backend: `memory-bank/` (đọc `memory-bank/11-coding-rules.md` trước khi sửa code; sau mỗi thay đổi cập nhật tệp liên quan + `memory-bank/10-development-history.md`).
 
 ## Quy tắc
@@ -43,7 +52,7 @@ pnpm ep <thư-mục-tập> check|script|storyboard|voice|timing|audio|render [--
 pnpm ep <thư-mục-tập> voice-fix            # chỉ sửa giọng: đọc lại câu đổi + ghép tiếng vào MP4 cũ (~20 s), tự dựng lại đầy đủ nếu hình đổi
 pnpm typecheck
 pnpm ep <dir> all --gemini                  # bản voice Gemini TTS để so sánh
-pnpm series styles                           # cập nhật danh mục phong cách lemo-opuscar
+pnpm styles                                  # cập nhật thư viện phong cách chung → docs/phong-cach.md
 pnpm series export <slug>                    # chép mọi phim đã dựng vào thư mục phim chung (~/Movies/Xưởng phim)
 uv run tools/materials/extract.py --out <dir> <file|thư mục>…   # đọc tư liệu Word/PDF/PPTX/XLSX/ảnh → văn bản + ảnh
 node tools/tts/test.mjs                      # kiểm thử bộ chuẩn hoá lời đọc

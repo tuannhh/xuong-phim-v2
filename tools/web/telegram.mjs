@@ -2,7 +2,7 @@
 // tạo series mới (giữ nhân vật của series cũ) → lập kế hoạch → duyệt tập → viết kịch bản → xem storyboard → duyệt dựng phim
 // → xem phim / góp ý sửa / chỉ sửa giọng. Máy chủ tự hỏi Telegram có tin mới không (getUpdates, long polling) → không cần
 // mở cổng, không cần IP tĩnh, không cài thêm phần mềm.
-// Cấu hình lưu theo MÁY ở ~/.config/xuong-phim/telegram.json (ngoài repo, chứa mã bot — không đưa lên GitHub):
+// Cấu hình lưu theo MÁY ở ~/.config/xuong-phim-v2/telegram.json (ngoài repo, chứa mã bot — không đưa lên GitHub):
 //   { token, botName, chatId, chatName, code, series, notify: { done, error, boot }, offset }
 // Liên kết: người dùng gửi "/start <mã 6 số>" (mã hiện ở trang Thiết lập) → chat đó thành chủ bot; chat khác bị bỏ qua.
 // Lệnh gọi lại chính API của máy chủ (http://127.0.0.1:<cổng>, header x-xuong) → dùng chung mọi kiểm tra / hàng đợi với trang web.
@@ -20,7 +20,7 @@ const VIDEO_MAX = 49 * 1024 * 1024; // bot chỉ được gửi file ≤ 50 MB
 const TOKEN_RE = /^\d{5,15}:[A-Za-z0-9_-]{30,60}$/;
 const NOTIFY_DEFAULT = { done: true, error: true, boot: true };
 
-let ctx = { port: 4710, root: process.cwd() };
+let ctx = { port: 4730, root: process.cwd() };
 let gen = 0; // tăng mỗi lần đổi mã bot / tắt → vòng hỏi tin cũ tự dừng
 let polling = false, lastError = '', abort = null;
 
@@ -236,6 +236,7 @@ const COMMANDS = [
   ['dang', 'Đăng phim lên Facebook / Instagram / YouTube / TikTok: /dang 11'],
   ['lichdang', 'Lịch đăng mạng xã hội (xem, huỷ, đăng ngay)'],
   ['nhanvat', 'Bảng nhân vật của series'],
+  ['phongcach', 'Động cơ + phong cách hình: /phongcach · /phongcach tim sơn dầu · /phongcach lumreels 009 · /phongcach lemo impasto · /phongcach goc'],
   ['seriesmoi', 'Tạo series mới (từ đầu, hoặc nhân bản series có sẵn)'],
   ['hang', 'Hàng đợi (viết kịch bản, dựng phim)'],
   ['tieptuc', 'Chạy tiếp hàng đợi'],
@@ -708,6 +709,33 @@ async function command(chatId, text) {
       return n ? episodeView(chatId, s.slug, n) : episodesView(chatId, s.slug);
     }
     case 'nhanvat': { const s = await activeSeries(chatId); return s && charactersView(chatId, s.slug); }
+    case 'phongcach': {
+      const s = await activeSeries(chatId);
+      if (!s) return;
+      const [w0, ...rest] = args.split(/\s+/).filter(Boolean);
+      const ENG = { goc: 'remotion', remotion: 'remotion', lumreels: 'lumreels', lum: 'lumreels', lemo: 'lemo' };
+      if (!w0) {
+        const full = await seriesFull(s.slug);
+        const e = full.bible?.engine ?? 'remotion', st = full.bible?.style;
+        return reply(chatId, `Series "${s.name}": ${e === 'remotion' ? 'Xưởng phim (gốc, nhân vật MISA)' : `${e === 'lumreels' ? 'LumReels' : 'lemo-opuscar'} · phong cách ${st}`}
+
+Tìm: /phongcach tim <từ khoá>
+Đổi: /phongcach lumreels 009 · /phongcach lemo impasto · /phongcach goc
+Danh mục đầy đủ có ảnh: trang web của xưởng (Sửa đề bài → mục 4).
+Đổi phong cách áp dụng cho tập dựng sau; tập đã viết kịch bản kiểu gốc cần viết lại.`);
+      }
+      if (w0 === 'tim') {
+        const q = rest.join(' ').toLowerCase();
+        const all = await local('GET', '/api/styles');
+        const hit = (x) => `${x.id} ${x.name} ${x.blurb ?? ''} ${x.group ?? ''} ${(x.uses ?? []).join(' ')}`.toLowerCase().includes(q);
+        const a = all.lumreels.filter(hit).slice(0, 12), b = all.lemo.filter((x) => !x.needsImages && hit(x)).slice(0, 12);
+        return reply(chatId, (a.length || b.length) ? [a.length ? 'LumReels:' : '', ...a.map((x) => `  /phongcach lumreels ${x.id} — ${x.name}`), b.length ? 'lemo-opuscar:' : '', ...b.map((x) => `  /phongcach lemo ${x.id} — ${x.name} (${x.group})`)].filter(Boolean).join('\n') : 'Không thấy phong cách nào khớp.');
+      }
+      const engine = ENG[w0.toLowerCase()];
+      if (!engine) return reply(chatId, 'Cú pháp: /phongcach lumreels <mã> · /phongcach lemo <mã> · /phongcach goc · /phongcach tim <từ khoá>');
+      const r = await local('PUT', `/api/series/${s.slug}/look`, { engine, look: rest[0] ?? '' });
+      return reply(chatId, `✓ Series "${s.name}" dùng ${engine === 'remotion' ? 'Xưởng phim (gốc)' : `${engine === 'lumreels' ? 'LumReels' : 'lemo-opuscar'} · ${r.name}`}.`);
+    }
     // không nhận "/dung" — dễ hiểu nhầm "dựng" với "dừng"
     case 'dungphim': { const s = await activeSeries(chatId); return s && startEpisodes(chatId, s.slug, nums(args), 'render'); }
     case 'suagiong': { const s = await activeSeries(chatId); return s && startEpisodes(chatId, s.slug, nums(args).slice(0, 1), 'voicefix'); }

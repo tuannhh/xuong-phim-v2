@@ -1,10 +1,10 @@
-// Tự mở Xưởng phim khi đăng nhập máy (chạy thẳng, không Docker) — trang http://localhost:4710 luôn sẵn,
+// Tự mở Xưởng phim khi đăng nhập máy (chạy thẳng, không Docker) — trang http://localhost:4730 luôn sẵn,
 // không phải nhờ Claude/Codex mở lại mỗi phiên.
-//   macOS: LaunchAgent ~/Library/LaunchAgents/vn.xuong-phim.web.plist (RunAtLoad, tự chạy lại nếu máy chủ chết)
-//   Linux: systemd user service ~/.config/systemd/user/xuong-phim.service
+//   macOS: LaunchAgent ~/Library/LaunchAgents/vn.xuong-phim-v2.web.plist (RunAtLoad, tự chạy lại nếu máy chủ chết)
+//   Linux: systemd user service ~/.config/systemd/user/xuong-phim-v2.service
 //   Windows: tệp .vbs trong thư mục Startup (%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup) chạy node ẩn khi đăng nhập.
 //   Windows, chạy ngay khi BẬT MÁY (chưa cần đăng nhập): tác vụ Task Scheduler "Xuong phim" (kiểu S4U, tài khoản của người dùng,
-//     không lưu mật khẩu) chạy thẳng `node tools/boot.mjs` (đọc ~/.config/xuong-phim/chay-nen.json: PATH, nhật ký riêng xuong-phim-nen.log).
+//     không lưu mật khẩu) chạy thẳng `node tools/boot.mjs` (đọc ~/.config/xuong-phim-v2/chay-nen.json: PATH, nhật ký riêng xuong-phim-v2-nen.log).
 //     Tạo/gỡ cần quyền quản trị → Windows hỏi UAC (tools/windows/quan-tri.ps1).
 // Dùng: node tools/autostart.mjs on|off|status|restart|boot-on|boot-off   (trang Thiết lập gọi cùng các hàm này)
 import fs from 'node:fs';
@@ -16,17 +16,17 @@ import { IS_WIN, isMain, which } from './platform.mjs';
 import { CONF_DIR } from './output.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const LABEL = 'vn.xuong-phim.web';
+export const LABEL = 'vn.xuong-phim-v2.web';
 const HOME = os.homedir();
 const PLIST = path.join(HOME, 'Library/LaunchAgents', `${LABEL}.plist`);
-const UNIT = path.join(HOME, '.config/systemd/user/xuong-phim.service');
+const UNIT = path.join(HOME, '.config/systemd/user/xuong-phim-v2.service');
 const STARTUP_VBS = IS_WIN ? path.join(process.env.APPDATA ?? path.join(HOME, 'AppData/Roaming'), 'Microsoft/Windows/Start Menu/Programs/Startup/xuong-phim.vbs') : '';
-const LOG = process.platform === 'darwin' ? path.join(HOME, 'Library/Logs/xuong-phim.log') : IS_WIN ? path.join(process.env.LOCALAPPDATA ?? path.join(HOME, 'AppData/Local'), 'xuong-phim/xuong-phim.log') : path.join(HOME, '.local/state/xuong-phim.log');
+const LOG = process.platform === 'darwin' ? path.join(HOME, 'Library/Logs/xuong-phim-v2.log') : IS_WIN ? path.join(process.env.LOCALAPPDATA ?? path.join(HOME, 'AppData/Local'), 'xuong-phim/xuong-phim-v2.log') : path.join(HOME, '.local/state/xuong-phim-v2.log');
 // bản chạy khi bật máy ghi nhật ký riêng: tệp của bản "khi đăng nhập" đang bị cmd.exe của bản đó giữ (bẫy 30)
-const BOOT_LOG = path.join(path.dirname(LOG), 'xuong-phim-nen.log');
+const BOOT_LOG = path.join(path.dirname(LOG), 'xuong-phim-v2-nen.log');
 const run = (cmd, args) => spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true });
 const ps = (cmd) => run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', cmd]);
-const TASK = 'Xuong phim';
+const TASK = 'Xuong phim v2';
 const BOOT_CONF = path.join(CONF_DIR, 'chay-nen.json');
 const ADMIN_PS1 = path.join(ROOT, 'tools/windows/quan-tri.ps1');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -51,7 +51,7 @@ function winPath() {
 }
 function writeBootConf() {
   const pass = ['XUONG_OUTPUT_DIR', 'XUONG_GL', 'XUONG_CONCURRENCY', 'STUDIO_CLAUDE_BIN', 'STUDIO_CLAUDE_MODEL'].filter((k) => process.env[k]);
-  const env = { PORT: String(+(process.env.PORT || 4710)), PATH: winPath(), ...Object.fromEntries(pass.map((k) => [k, process.env[k]])) };
+  const env = { PORT: String(+(process.env.PORT || 4730)), PATH: winPath(), ...Object.fromEntries(pass.map((k) => [k, process.env[k]])) };
   fs.mkdirSync(CONF_DIR, { recursive: true });
   fs.writeFileSync(BOOT_CONF, JSON.stringify({ root: ROOT, log: BOOT_LOG, env, note: 'Xuong phim: chay khi bat may (Task Scheduler "Xuong phim") - tao boi tools/autostart.mjs' }, null, 1));
 }
@@ -94,7 +94,7 @@ export async function bootDisable() {
   fs.rmSync(BOOT_CONF, { force: true });
   return { ...status(), boot: bootStatus() };
 }
-const serverAlive = () => run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `if (Get-NetTCPConnection -LocalPort ${process.env.PORT || 4710} -State Listen -ErrorAction SilentlyContinue) { 'yes' }`]).stdout.includes('yes');
+const serverAlive = () => run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `if (Get-NetTCPConnection -LocalPort ${process.env.PORT || 4730} -State Listen -ErrorAction SilentlyContinue) { 'yes' }`]).stdout.includes('yes');
 
 export function supported() {
   if (process.env.XUONG_DOCKER) return { ok: false, why: 'Đang chạy trong Docker — container tự chạy lại khi mở Docker Desktop (restart: unless-stopped).' };
@@ -144,7 +144,7 @@ export function enable() {
   } else {
     fs.mkdirSync(path.dirname(UNIT), { recursive: true });
     fs.writeFileSync(UNIT, `[Unit]
-Description=Xuong phim (http://localhost:4710)
+Description=Xuong phim (http://localhost:4730)
 
 [Service]
 WorkingDirectory=${ROOT}
@@ -160,7 +160,7 @@ StandardError=append:${LOG}
 WantedBy=default.target
 `);
     run('systemctl', ['--user', 'daemon-reload']);
-    const r = run('systemctl', ['--user', 'enable', '--now', 'xuong-phim.service']);
+    const r = run('systemctl', ['--user', 'enable', '--now', 'xuong-phim-v2.service']);
     if (r.status !== 0) throw new Error(`systemctl: ${r.stderr.trim()}`);
   }
   return status();
@@ -176,7 +176,7 @@ export function disable() {
     if (!self) run('launchctl', ['bootout', `gui/${process.getuid()}/${LABEL}`]);
     fs.rmSync(PLIST, { force: true });
   } else if (fs.existsSync(UNIT)) {
-    run('systemctl', ['--user', 'disable', ...(self ? [] : ['--now']), 'xuong-phim.service']);
+    run('systemctl', ['--user', 'disable', ...(self ? [] : ['--now']), 'xuong-phim-v2.service']);
     fs.rmSync(UNIT, { force: true });
     run('systemctl', ['--user', 'daemon-reload']);
   }
@@ -197,7 +197,7 @@ export function restart() {
     return false;
   }
   if (process.platform === 'darwin') return run('launchctl', ['kickstart', '-k', `gui/${process.getuid()}/${LABEL}`]).status === 0;
-  return run('systemctl', ['--user', 'restart', 'xuong-phim.service']).status === 0;
+  return run('systemctl', ['--user', 'restart', 'xuong-phim-v2.service']).status === 0;
 }
 
 if (isMain(import.meta.url)) {

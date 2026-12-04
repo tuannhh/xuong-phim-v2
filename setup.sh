@@ -39,7 +39,7 @@ free_gb() { # dung lượng trống (GB) của ổ chứa $1 (thư mục chưa c
   local p="$1"; while [ ! -e "$p" ] && [ "$p" != / ]; do p="$(dirname "$p")"; done
   df -Pk "$p" 2>/dev/null | awk 'NR==2 { printf "%d", $4/1048576 }' || true
 }
-CONF_DIR="${XUONG_CONFIG_DIR:-$HOME/.config/xuong-phim}"
+CONF_DIR="${XUONG_CONFIG_DIR:-$HOME/.config/xuong-phim-v2}"
 cur_out="$(sed -n 's/.*"outputDir": *"\([^"]*\)".*/\1/p' "$CONF_DIR/settings.json" 2>/dev/null | head -1 || true)"
 OUT_DIR="${XUONG_PHIM_DIR:-${cur_out:-$PARENT/Xưởng phim - Thành phẩm}}"
 cur_vn="$(sed -n 's/^VIENEU_DIR=//p' tools/tts-vi/config.env 2>/dev/null | head -1 || true)"; case "$cur_vn" in "~"*) cur_vn="$HOME${cur_vn:1}";; esac
@@ -54,7 +54,7 @@ if [ "${XUONG_SKIP_TTS:-}" != 1 ]; then
 fi
 AUTO="${XUONG_AUTOSTART:-}"
 if [ -z "$AUTO" ] && [ "$ASK" = 1 ]; then
-  printf '  Tự mở xưởng mỗi khi đăng nhập máy (trang web luôn sẵn ở http://localhost:4710)? [C/k] ' >/dev/tty
+  printf '  Tự mở xưởng mỗi khi đăng nhập máy (trang web luôn sẵn ở http://localhost:4730)? [C/k] ' >/dev/tty
   IFS= read -r a </dev/tty || a=""
   case "$a" in [kKnN]*) AUTO=0;; *) AUTO=1;; esac
 fi
@@ -112,7 +112,7 @@ fi
 for t in git node pnpm uv ffmpeg; do has "$t" || { echo "  ✗ Thiếu $t"; exit 1; }; done
 ok "git $(git --version | cut -d' ' -f3) · node $(node -v) · pnpm $(pnpm -v) · $(uv --version) · ffmpeg $(ffmpeg -version | head -1 | cut -d' ' -f3)"
 
-# ghi thư mục phim vào ~/.config/xuong-phim/settings.json (trang Thiết lập đổi lại được)
+# ghi thư mục phim vào ~/.config/xuong-phim-v2/settings.json (trang Thiết lập đổi lại được)
 ok "thư mục phim: $(node --input-type=module -e "import { setOutputDir } from './tools/output.mjs'; console.log(setOutputDir(process.argv[1]))" "$OUT_DIR")"
 
 say "Thư viện Node (pnpm install)"
@@ -156,4 +156,4 @@ if [ "${XUONG_SKIP_TTS:-}" != 1 ] && [ "${XUONG_SKIP_THU:-}" != 1 ]; then
   say "Dựng thử một tập mẫu ~9 giây (kiểm tra cả dây chuyền + đo tốc độ máy)"
   node tools/doctor.mjs --thu
 fi
-printf '\nXong. Mở trang web: pnpm web  →  http://localhost:4710\n'
+printf '\nXong. Mở trang web: pnpm web  →  http://localhost:4730\n'

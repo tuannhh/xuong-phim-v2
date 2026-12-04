@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Trang web của Xưởng phim (chạy tại máy): điền form → duyệt kế hoạch → duyệt kịch bản/storyboard → dựng phim.
-//   pnpm web            → http://localhost:4710
+//   pnpm web            → http://localhost:4730
 // Phần cần sáng tác (kế hoạch, kịch bản, sửa theo góp ý) giao cho Claude Code chạy ngầm (`claude -p`, skill series — "Chế độ form").
 // Phần máy móc (voice → timing → trộn âm → render) chạy thẳng `tools/ep.mjs`, không cần Claude.
 // Nghe ở 127.0.0.1; mọi lệnh ghi yêu cầu header x-xuong để trang web khác không gọi lén được. Bot Telegram: telegram.mjs.
@@ -27,8 +27,11 @@ import { createQueue } from './queue.mjs';
 import * as tg from './telegram.mjs';
 import * as posts from './post.mjs';
 import * as social from './social.mjs';
+import * as engines from '../engines.mjs';
+import { lumAlive } from '../lumreels.mjs';
+import { createTry } from './try.mjs';
 
-const PORT = +(process.env.PORT ?? 4710);
+const PORT = +(process.env.PORT ?? 4730);
 const SERIES = path.join(ROOT, 'series');
 const WEB = path.join(ROOT, 'web');
 const SLUG = /^[a-z0-9][a-z0-9-]{0,58}$/;
@@ -47,7 +50,7 @@ const readBody = (req) => new Promise((ok, no) => {
   req.on('data', (c) => { s += c; if (s.length > 2e6) { no(new Error('quá lớn')); req.destroy(); } });
   req.on('end', () => { try { ok(s ? JSON.parse(s) : {}); } catch { no(new Error('JSON không hợp lệ')); } });
 });
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.srt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.wav': 'audio/wav' };
+const MIME = { '.webp': 'image/webp', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.srt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.wav': 'audio/wav' };
 const serveFile = (req, res, file) => {
   if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return fail(res, 404, 'không có file');
   const st = fs.statSync(file);
@@ -91,6 +94,7 @@ const episodeState = (slug, e) => {
     export: mp4 ? output.episodeExport(ed, id) : null,
     post: mp4 || scenes ? posts.read(seriesDir(slug), e.number) : null, // bài đăng mạng xã hội (post.mjs)
     social: mp4 ? social.listPosts({ slug, episode: e.number }) : [], // đã đăng / hẹn đăng lên kênh nào (social.mjs)
+    lumMusic: readJSON(path.join(ed, 'nhac.json'), null)?.music ?? null, // nhạc nền đã đổi riêng cho tập (LumReels)
   };
 };
 const seriesInfo = (slug, full = false) => {
@@ -102,7 +106,9 @@ const seriesInfo = (slug, full = false) => {
   // tập có thư mục nhưng chưa nằm trong kế hoạch (làm tay) vẫn hiện
   const extra = fs.existsSync(path.join(dir, 'episodes')) ? fs.readdirSync(path.join(dir, 'episodes')).filter((d) => /^ep\d+$/.test(d) && !known.has(d)).map((d) => ({ number: +d.slice(2), id: d, title: readJSON(path.join(dir, 'episodes', d, 'episode.json'), {}).title ?? d })) : [];
   const episodes = [...plan.episodes, ...extra].sort((a, b) => a.number - b.number).map((e) => episodeState(slug, e));
-  const base = { slug, name: bible.name, channel: bible.channel, total: bible.episodes, format: bible.format, theme: bible.theme?.preset ?? bible.theme, characters: (bible.characters ?? []).length, planned: plan.episodes.length, done: episodes.filter((e) => e.mp4).length, episodes: episodes.length };
+  const engine = engines.engineOf(bible), styleId = engine === 'remotion' ? readJSON(path.join(dir, 'brief.json'), {}).style ?? 'tinh-huong' : engines.styleOf(bible);
+  const base = { slug, name: bible.name, channel: bible.channel, total: bible.episodes, format: bible.format, theme: bible.theme?.preset ?? bible.theme, characters: (bible.characters ?? []).length,
+    engine, styleId, styleName: engines.findStyle(engine, styleId)?.name ?? styleId, planned: plan.episodes.length, done: episodes.filter((e) => e.mp4).length, episodes: episodes.length };
   if (!full) return base;
   const pic = path.join(dir, 'characters.png');
   const aDir = path.join(dir, 'assets');
@@ -161,6 +167,21 @@ const cleanBatch = (f, old = {}) => ({
   sourceMode: mat.MODES[f.sourceMode] ? f.sourceMode : old.sourceMode ?? 'claude',
   materials: 'materials' in f ? mat.cleanMaterials(f.materials) : old.materials ?? [],
 });
+// phong cách series (v2): engine + look (mã phong cách); Xưởng phim: look = kiểu kể (tinh-huong / thong-tin / ket-hop).
+// Khung hình phải nằm trong danh sách phong cách hỗ trợ (LumReels không có 1:1, 4:5). Thẻ MISA, nhạc LumReels, ghi chú hình chung.
+const cleanLook = (f) => {
+  const engine = engines.ENGINES.includes(f.engine) ? f.engine : 'remotion';
+  let look = String(f.look ?? '').trim().slice(0, 80);
+  if (engine === 'remotion') look = ['tinh-huong', 'thong-tin', 'ket-hop'].includes(look) ? look : ['tinh-huong', 'thong-tin', 'ket-hop'].includes(f.style) ? f.style : 'tinh-huong';
+  const st = engines.findStyle(engine, look);
+  return {
+    engine, look, ...(engine === 'remotion' ? { style: look } : {}),
+    ...(st && !st.aspects.includes(f.format) ? { format: st.aspects[0] } : {}),
+    brandCard: ['outro', 'both', 'none'].includes(f.brandCard) ? f.brandCard : 'outro',
+    lumMusic: engines.LUM_MUSIC[f.lumMusic] ? f.lumMusic : 'auto',
+    visualNotes: String(f.visualNotes ?? '').trim().slice(0, 500),
+  };
+};
 const saveBrief = (slug, f, isNew) => {
   const dir = seriesDir(slug);
   fs.mkdirSync(path.join(dir, 'episodes'), { recursive: true });
@@ -179,13 +200,15 @@ const saveBrief = (slug, f, isNew) => {
     sets: (f.sets ?? []).filter((s) => SETS[s]), tone: String(f.tone ?? ''), music: String(f.music ?? 'tension'),
     characterMode: mode, narrator, logo: f.logo === 'none' ? 'none' : 'misa', cta: String(f.cta ?? ''), notes: String(f.notes ?? ''),
     sourceMode: mat.MODES[f.sourceMode] ? f.sourceMode : 'claude', materials: mat.cleanMaterials(f.materials),
+    ...cleanLook(f),
     driveAuto: !!f.driveAuto, driveFolder: String(f.driveFolder ?? '').replace(/[\\/]+/g, ' ').trim().slice(0, 80), updated: new Date().toISOString(),
     ...(oldBrief.batches?.length ? { batches: oldBrief.batches } : {}), ...(oldBrief.clonedFrom ? { clonedFrom: oldBrief.clonedFrom } : {}),
   };
   writeJSON(path.join(dir, 'brief.json'), brief);
   const old = readJSON(path.join(dir, 'bible.json'), {});
   writeJSON(path.join(dir, 'bible.json'), {
-    ...old, name: brief.name, slug, channel: brief.channel, episodes: brief.episodes, format: brief.format, fps: old.fps ?? 30, engine: old.engine ?? 'remotion',
+    ...old, name: brief.name, slug, channel: brief.channel, episodes: brief.episodes, format: brief.format, fps: old.fps ?? 30, engine: brief.engine, style: brief.engine === 'remotion' ? undefined : brief.look,
+    brandCard: brief.brandCard, lumMusic: brief.lumMusic, visualNotes: brief.visualNotes || undefined,
     theme: { ...(typeof old.theme === 'object' ? old.theme : {}), preset: brief.theme }, captions: old.captions ?? 'pill',
     voice: characters.find((c) => c.id === narrator)?.voice ?? old.voice ?? 'Hải Đăng', narrator, characterMode: mode, characters,
     music: cleanMusic(f, old.music),
@@ -232,7 +255,7 @@ const cloneSeries = (from, f) => {
 // ───────── công việc chạy nền (mỗi lúc một việc)
 let job = null;
 let seq = 0;
-const LABEL = { plan: 'Lập kế hoạch', 'plan-add': 'Lập kế hoạch tập thêm', script: 'Viết kịch bản + storyboard', fix: 'Sửa theo góp ý', render: 'Dựng phim', voicefix: 'Chỉ sửa giọng', characters: 'Vẽ bảng nhân vật', upload: 'Đẩy lên Google Drive', storyboard: 'Vẽ lại storyboard' };
+const LABEL = { plan: 'Lập kế hoạch', 'plan-add': 'Lập kế hoạch tập thêm', script: 'Viết kịch bản + storyboard', fix: 'Sửa theo góp ý', render: 'Dựng phim', voicefix: 'Chỉ sửa giọng', music: 'Đổi nhạc nền', characters: 'Vẽ bảng nhân vật', upload: 'Đẩy lên Google Drive', storyboard: 'Vẽ lại storyboard' };
 const logLine = (j, s) => {
   for (const part of String(s).split(/\r?\n|\r/)) {
     const t = part.replace(/\s+$/, '');
@@ -258,6 +281,24 @@ const finish = (j, code) => {
 };
 // việc AI (kế hoạch / kịch bản / sửa) của một series — dùng cho nút trên trang, bot Telegram (qua API) và hàng đợi (viết kịch bản lần lượt)
 const httpErr = (code, message) => Object.assign(new Error(message), { code });
+// phong cách hình của series → .studio/phong-cach.md cho giai đoạn kế hoạch / kịch bản đọc trước khi viết.
+// LumReels: chép nguyên bản mô tả của mẫu (MIT) — mục 3 "Ô nội dung", mục 10 "dài hơn 8 giây" quyết định cách chia nhịp.
+// lemo: chỉ trỏ tới STYLE.md trên máy (tài liệu CC BY-NC — không chép vào xưởng) + --add-dir thư viện.
+function styleNote(slug) {
+  const dir = seriesDir(slug), f = path.join(dir, '.studio', 'phong-cach.md');
+  const bible = readJSON(path.join(dir, 'bible.json'), {});
+  const engine = engines.engineOf(bible), id = engines.styleOf(bible), st = engine === 'remotion' ? null : engines.findStyle(engine, id);
+  if (!st) { fs.rmSync(f, { force: true }); return { note: '', dirs: [] }; }
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  const head = `# Phong cách hình của series: ${st.name} (${engine} \`${st.id}\`)\n\n${st.blurb}\n\n${bible.visualNotes ? `Ghi chú hình chung của series: ${bible.visualNotes}\n\n` : ''}`;
+  if (engine === 'lumreels') {
+    fs.writeFileSync(f, `${head}Kịch bản phải hợp mẫu này: mỗi nhịp (\`props.visual\`) điền đúng các "Ô nội dung" (mục 3) và chia cảnh theo mục 10 bên dưới; nội dung thuộc "Không hợp" (mục 2) thì chọn cách kể khác hoặc báo trong ghi chú.\n\n---\n\n${engines.lumGuidance(st.id) || '(không đọc được bản mô tả của mẫu)'}\n`);
+    return { note: ` Phong cách hình: đọc series/${slug}/.studio/phong-cach.md (bản mô tả mẫu LumReels ${st.id}) trước khi viết.`, dirs: [] };
+  }
+  const styleMd = path.join(engines.lemoStyleDir(st.id), 'STYLE.md');
+  fs.writeFileSync(f, `${head}Bản mô tả đầy đủ (đọc trên máy, không chép): \`${styleMd}\`${st.basedOn ? ` — dựa trên \`${path.join(engines.LEMO_LIB, 'styles', st.basedOn, 'STYLE.md')}\`` : ''}.\n`);
+  return { note: ` Phong cách hình: đọc series/${slug}/.studio/phong-cach.md và STYLE.md nó trỏ tới trước khi viết.`, dirs: [engines.LEMO_LIB, engines.MY_STYLES].filter((d) => fs.existsSync(d)) };
+}
 function startAiJob(slug, action, n, fb = '', { batchId = null, queued = false } = {}) {
   const dir = seriesDir(slug);
   const pk = ai.pick(action === 'plan-add' ? 'plan' : action);
@@ -288,9 +329,16 @@ function startAiJob(slug, action, n, fb = '', { batchId = null, queued = false }
     batch = pe?.batch ? (brief.batches ?? []).find((x) => x.id === pe.batch) ?? null : null;
     if (batch) extra = ` Tập này thuộc đợt thêm tập "${batch.id}" (brief.json → batches): nội dung và nguồn theo đợt đó.`;
   }
+  const look = styleNote(slug);
+  if (look.note) extra += look.note;
   const src = batch ? { ...brief, sourceMode: batch.sourceMode, materials: batch.materials } : brief, sub = batch?.id ?? '';
   const snapshot = action === 'plan-add' ? structuredClone(plan) : null;
-  const seal = snapshot ? sealBatch(slug, batch.id, nums, snapshot) : null;
+  // plan: máy chủ tự sinh plan.html (AI có thể bị chặn lệnh ghép "cd … && pnpm series plan")
+  const seal = snapshot ? sealBatch(slug, batch.id, nums, snapshot)
+    : action === 'plan' ? async (j) => {
+      if (!fs.existsSync(path.join(dir, 'plan.json'))) return;
+      try { await runChild(j, process.execPath, ['tools/series.mjs', 'plan', slug]); } catch (e) { logLine(j, `! Chưa sinh được plan.html: ${e.message}`); }
+    } : null;
   // chế độ có tư liệu → gom + đọc tư liệu trước, rồi mới gọi AI
   const before = mat.needsMaterials(src) ? async (j) => { logLine(j, `— Chuẩn bị tư liệu${sub ? ' của đợt thêm tập' : ''} —`); return mat.prepare(dir, src, { log: (x) => logLine(j, x), run: (c, a) => runChild(j, c, a), signal: j.abort.signal }, sub); } : null;
   const who = `${pk.engine === 'codex' ? 'Codex' : 'Claude'}${pk.model ? ` ${pk.model}` : ''}${pk.effort ? ` · ${pk.effort}` : ''}`;
@@ -302,7 +350,7 @@ function startAiJob(slug, action, n, fb = '', { batchId = null, queued = false }
     const follow = action === 'plan' || action === 'plan-add' ? seal : codexFollowUp(slug, n, action, pk, src.sourceMode, hadMp4);
     j = startJob({ action, slug, episode: n, queued }, pk.bin, args, { codex: true, who, before, after: follow || up ? async (jj) => { if (follow) await follow(jj); if (up && jj.status === 'running') await up(jj); } : null });
   } else {
-    const args = (prepared) => claudeArgs(promptFor(action, slug, n, !!fb, extra + mat.promptPart(slug, src, prepared, sub)), { sourceMode: src.sourceMode, addDirs: prepared?.localDirs ?? [], model: pk.model, effort: pk.effort });
+    const args = (prepared) => claudeArgs(promptFor(action, slug, n, !!fb, extra + mat.promptPart(slug, src, prepared, sub)), { sourceMode: src.sourceMode, addDirs: [...(prepared?.localDirs ?? []), ...look.dirs], model: pk.model, effort: pk.effort });
     j = startJob({ action, slug, episode: n, queued }, pk.bin, args, { claude: true, who, before, after: seal ?? up });
   }
 
@@ -319,6 +367,7 @@ const autoPost = (slug, n, title) => {
 
 // ───────── hàng đợi dựng phim (tools/web/queue.mjs): bấm dựng khi máy đang bận → xếp hàng; xong việc này tự dựng tập kế
 const queue = createQueue(path.join(output.CONF_DIR, 'queue.json'));
+const tryRuns = createTry(output.CONF_DIR);
 const queueTitle = (i) => {
   const ep = readJSON(path.join(seriesDir(i.slug), 'episodes', epId(i.episode), 'episode.json'), null);
   const pe = ep ? null : readJSON(path.join(seriesDir(i.slug), 'plan.json'), { episodes: [] }).episodes?.find((e) => +e.number === i.episode);
@@ -340,8 +389,26 @@ const approveScripts = (slug, nums, ok = true) => {
 const hasScript = (slug, n) => (readJSON(path.join(seriesDir(slug), 'episodes', epId(n), 'episode.json'), null)?.scenes?.length ?? 0) > 0;
 const busyNow = () => job?.status === 'running' || job?.status === 'stopping';
 const renderDir = (slug, n) => path.join('series', slug, 'episodes', epId(n));
-const startRender = (slug, n, queued = false) =>
-  startJob({ action: 'render', slug, episode: n, queued }, process.execPath, ['tools/ep.mjs', renderDir(slug, n), 'all'], { after: autoUpload(slug, n) });
+const engineOfEp = (slug, n) => engines.engineOf(readJSON(path.join(seriesDir(slug), 'bible.json'), {}), readJSON(path.join(ROOT, renderDir(slug, n), 'episode.json'), {}));
+const startRender = (slug, n, queued = false) => {
+  if (engineOfEp(slug, n) === 'lemo') return startLemoRender(slug, n, queued);
+  return startJob({ action: 'render', slug, episode: n, queued }, process.execPath, ['tools/ep.mjs', renderDir(slug, n), 'all'], { after: autoUpload(slug, n) });
+};
+// lemo-opuscar: máy chủ chuẩn bị giọng + mốc (prep) → Claude đạo diễn hình theo STYLE.md (giai đoạn "lemo") → máy chủ ghép giọng + phụ đề (render)
+// Codex không mở được Chrome trong hộp cát → phần hình lemo luôn do Claude Code làm.
+function startLemoRender(slug, n, queued = false) {
+  const pk = ai.pick('script', 'claude');
+  if (!pk.bin) throw httpErr(400, 'Phong cách lemo-opuscar cần Claude Code (lệnh `claude`) để dựng hình.');
+  const ed = renderDir(slug, n);
+  const who = `Claude${pk.model ? ` ${pk.model}` : ''} · lemo-opuscar`;
+  const prompt = promptFor(`lemo ${n}`, slug, n, false, ` Đọc ${ed.split(path.sep).join('/')}/build/lemo/BRIEF.md và làm đúng mục "Giai đoạn lemo" của skill.`);
+  const args = claudeArgs(prompt, { addDirs: [engines.LEMO_LIB, engines.MY_STYLES].filter((d) => fs.existsSync(d)), model: pk.model, effort: pk.effort, extraTools: ['Bash(node:*)', 'Bash(npm:*)', 'Bash(npx:*)', 'Bash(sh:*)', 'Bash(bash:*)', 'Bash(python:*)', 'Bash(cd:*)'] });
+  return startJob({ action: 'render', slug, episode: n, queued }, pk.bin, args, {
+    claude: true, who,
+    before: async (j) => { logLine(j, '— Chuẩn bị: giọng VieNeu + mốc thời gian —'); await runChild(j, process.execPath, ['tools/ep.mjs', ed, 'prep']); return null; },
+    after: async (j) => { logLine(j, '— Ghép hình lemo + giọng + phụ đề —'); await runChild(j, process.execPath, ['tools/ep.mjs', ed, 'render']); if (j.status === 'running') await autoUpload(slug, n)(j); },
+  });
+}
 function pump() {
   if (busyNow()) return;
   for (let it = queue.take(); it; it = queue.take()) {
@@ -480,7 +547,7 @@ const codexFollowUp = (slug, n, action, pk, sourceMode, hadMp4) => async (j) => 
     if (!problem) break;
     if (round >= 2) { logLine(j, '! Đã nhờ Codex sửa 2 lần mà storyboard vẫn chưa sạch — xem ảnh storyboard và góp ý để sửa tiếp.'); if (/Lệnh kiểm tra báo lỗi/.test(problem)) throw new Error('Kịch bản vẫn chưa qua bước kiểm tra.'); break; }
     logLine(j, `— Gọi Codex sửa (lần ${round + 1}) —`);
-    const prompt = `Làm theo skill "series" (skill/SKILL.md), mục "Chế độ form". Series: ${slug}. Tập: ${n}. ${problem}\nSửa series/${slug}/episodes/${epId(n)}/episode.json cho hết lỗi trên (giữ nội dung, chỉ chỉnh chữ/bố cục/nhân vật cần thiết), chạy lại \`node tools/ep.mjs ${ed} check\` và \`script\` cho sạch rồi dừng.${ai.CODEX_NOTE}`;
+    const prompt = `Làm theo skill/SKILL.md trong thư mục này (Xưởng phim v2 — KHÔNG dùng skill "series" cài sẵn), mục "Chế độ form". Series: ${slug}. Tập: ${n}. ${problem}\nSửa series/${slug}/episodes/${epId(n)}/episode.json cho hết lỗi trên (giữ nội dung, chỉ chỉnh chữ/bố cục/nhân vật cần thiết), chạy lại \`node tools/ep.mjs ${ed} check\` và \`script\` cho sạch rồi dừng.${ai.CODEX_NOTE}`;
     await runChild(j, pk.bin, ai.codexArgs(prompt, ROOT, { sourceMode, model: pk.model, effort: pk.effort }), { codex: true });
   }
   if (action === 'fix' && hadMp4) { logLine(j, '— Dựng lại phim (giọng chỉ đọc lại câu đã đổi) —'); await runChild(j, process.execPath, ['tools/ep.mjs', ed, 'all']); }
@@ -516,7 +583,7 @@ const sealBatch = (slug, batchId, nums, snapshot) => async (j) => {
   if (add.length < nums.length) logLine(j, `! Đợt này cần ${nums.length} tập nhưng AI mới lập ${add.length} — xem ghi chú của AI.`);
 };
 export const promptFor = (action, slug, episode, hasFeedback, extra = '') =>
-  `Làm theo skill "series" (đọc skill/SKILL.md trong thư mục này), mục "Chế độ form". Giai đoạn: ${action}. Series: ${slug}.${episode ? ` Tập: ${episode}.` : ''}${hasFeedback ? ` Có góp ý của người dùng ở series/${slug}/.studio/gop-y.md — đọc và làm theo.` : ''}${extra} Không có ai trả lời câu hỏi trong lúc chạy: tự quyết theo mặc định của skill, làm xong đúng giai đoạn này thì dừng.`;
+  `Làm theo skill/SKILL.md trong thư mục này (Xưởng phim v2 — KHÔNG dùng skill "series" cài sẵn, đó là bản v1), mục "Chế độ form". Giai đoạn: ${action}. Series: ${slug}.${episode ? ` Tập: ${episode}.` : ''}${hasFeedback ? ` Có góp ý của người dùng ở series/${slug}/.studio/gop-y.md — đọc và làm theo.` : ''}${extra} Không có ai trả lời câu hỏi trong lúc chạy: tự quyết theo mặc định của skill, làm xong đúng giai đoạn này thì dừng.`;
 
 // Sửa lời thoại ngay trên trang (bước duyệt kịch bản/storyboard): chỉ đổi chữ của câu, giữ mọi thứ khác.
 // Câu đổi chữ thì bỏ "say" cũ (cách đọc của câu cũ). Voice tự đọc lại đúng câu đổi khi dựng.
@@ -572,7 +639,29 @@ const handler = async (req, res) => {
         voices: VIENEU, formats: Object.keys(FORMATS), claude: !!CLAUDE, root: ROOT, docker: !!process.env.XUONG_DOCKER, sourceModes: mat.MODES,
         hairs: HAIRS, kinds: KINDS, sets: Object.fromEntries(Object.entries(SETS).map(([k, v]) => [k, v.label])), mascots: MASCOTS, wmDefault: WM_DEFAULT,
         moods: ['tension', 'lofi', 'upbeat', 'inspire', 'playful', 'calm'],
+        engines: engines.ENGINES,
       });
+    // thư viện phong cách chung (v2): Xưởng phim + Của tôi + LumReels + lemo — một danh sách, lọc theo loại / chất liệu / chủ đề
+    if (req.method === 'GET' && p === '/api/styles') {
+      const c = engines.catalog({ refresh: url.searchParams.has('refresh') });
+      const strip = (x) => ({ ...x, poster: x.poster ? `/api/styles/poster/${x.engine}/${encodeURIComponent(x.id)}` : null });
+      return send(res, 200, {
+        items: [...c.remotion, ...c.lemo.filter((x) => x.cat === 'cua-toi'), ...c.lumreels, ...c.lemo.filter((x) => x.cat !== 'cua-toi')].map(strip),
+        cats: engines.CATS, looks: engines.LOOKS, topics: engines.TOPICS, music: engines.LUM_MUSIC, credit: engines.LEMO_CREDIT, tagged: c.tagged,
+        lumAlive: await lumAlive(), lemoLib: fs.existsSync(engines.LEMO_LIB),
+      });
+    }
+    { const m = /^\/api\/styles\/(poster|detail)\/(remotion|lumreels|lemo)\/(.+)$/.exec(p);
+      if (req.method === 'GET' && m) {
+        const id = decodeURIComponent(m[3]);
+        if (m[1] === 'detail') { const d = engines.styleDetail(m[2], id); return d ? send(res, 200, { ...d, poster: d.poster ? `/api/styles/poster/${d.engine}/${encodeURIComponent(d.id)}` : null }) : fail(res, 404, 'không có phong cách này'); }
+        const st = engines.findStyle(m[2], id); return st?.poster ? serveFile(req, res, st.poster) : fail(res, 404, 'không có ảnh');
+      } }
+    // Thử nhanh: một câu nội dung × tối đa 4 phong cách LumReels → clip ngắn để so (tools/web/try.mjs)
+    if (p === '/api/try' && req.method === 'GET') return send(res, 200, { runs: await tryRuns.list() });
+    if (p === '/api/try' && req.method === 'POST') { try { return send(res, 200, { run: await tryRuns.start(await readBody(req)) }); } catch (e) { return fail(res, e.code ?? 500, e.message); } }
+    { const m = /^\/api\/try\/video\/([\w-]{4,64})$/.exec(p);
+      if (req.method === 'GET' && m) return tryRuns.video(req, res, m[1]); }
     if (req.method === 'GET' && p === '/api/series') return send(res, 200, listSeries());
     if (req.method === 'POST' && p === '/api/suggest') {
       const b = await readBody(req);
@@ -708,6 +797,21 @@ const handler = async (req, res) => {
       const dir = seriesDir(slug);
       if (req.method === 'GET' && !m[2]) return send(res, 200, seriesInfo(slug, true));
       if (req.method === 'PUT' && m[2] === '/brief') { saveBrief(slug, await readBody(req), false); return send(res, 200, { ok: true }); }
+      // đổi động cơ + phong cách hình của series (Telegram /phongcach) — chỉ vá 2 trường, không đụng phần đề bài khác
+      if (req.method === 'PUT' && m[2] === '/look') {
+        const b = await readBody(req), engine = String(b.engine ?? '');
+        let look = String(b.look ?? '').trim();
+        if (!engines.ENGINES.includes(engine)) return fail(res, 400, `động cơ phải là ${engines.ENGINES.join(' | ')}`);
+        if (engine === 'remotion' && !look) look = readJSON(path.join(seriesDir(slug), 'brief.json'), {}).style ?? 'tinh-huong'; // Telegram cũ: chỉ đổi động cơ
+        const st = engines.findStyle(engine, look);
+        if (!st) return fail(res, 400, `không có phong cách "${look}" của ${engine}`);
+        if (st.needsImages) return fail(res, 400, 'phong cách này cần AI tạo ảnh — xưởng không dùng');
+        const dir = seriesDir(slug), br = readJSON(path.join(dir, 'brief.json'), {}), bi = readJSON(path.join(dir, 'bible.json'), {});
+        const fmt = st.aspects.includes(br.format) ? br.format : st.aspects[0];
+        writeJSON(path.join(dir, 'brief.json'), { ...br, engine, look, ...(engine === 'remotion' ? { style: look } : {}), format: fmt, updated: new Date().toISOString() });
+        writeJSON(path.join(dir, 'bible.json'), { ...bi, engine, style: engine === 'remotion' ? undefined : look, format: fmt });
+        return send(res, 200, { engine, look, name: st.name, format: fmt });
+      }
       if (req.method === 'POST' && m[2] === '/clone') {
         try { return send(res, 200, { slug: cloneSeries(slug, await readBody(req)) }); } catch (e) { return fail(res, e.code ?? 500, e.message); }
       }
@@ -834,7 +938,7 @@ const handler = async (req, res) => {
         if (busyNow()) return fail(res, 409, `Đang chạy: ${job.label}. Chờ xong hoặc bấm Dừng.`);
         const n = b.episode ? Math.floor(+b.episode) : null;
         const fb = String(b.feedback ?? '').trim();
-        if (['script', 'fix', 'render', 'voicefix', 'upload', 'storyboard'].includes(b.action) && !(n > 0 && n < 100)) return fail(res, 400, 'thiếu số tập');
+        if (['script', 'fix', 'render', 'voicefix', 'music', 'upload', 'storyboard'].includes(b.action) && !(n > 0 && n < 100)) return fail(res, 400, 'thiếu số tập');
         if (['plan', 'plan-add', 'script', 'fix'].includes(b.action)) {
           try { return send(res, 200, { job: jobView(startAiJob(slug, b.action, n, fb, { batchId: b.batch })) }); }
           catch (e) { if (typeof e.code === 'number') return fail(res, e.code, e.message); throw e; }
@@ -850,6 +954,16 @@ const handler = async (req, res) => {
           if (!fs.existsSync(path.join(ROOT, renderDir(slug, n), 'episode.json'))) return fail(res, 400, 'Tập này chưa có kịch bản.');
           queue.remove(slug, n);
           return send(res, 200, { job: jobView(startJob({ action: 'voicefix', slug, episode: n }, process.execPath, ['tools/ep.mjs', renderDir(slug, n), 'voice-fix'], { after: autoUpload(slug, n) })) });
+        }
+        // đổi nhạc nền một tập LumReels: ghi nhac.json → LumReels trộn lại tiếng trên hình cũ → ghép lại giọng + phụ đề (không vẽ lại hình)
+        if (b.action === 'music') {
+          if (engineOfEp(slug, n) !== 'lumreels') return fail(res, 400, 'Đổi nhạc riêng chỉ có cho tập dựng bằng phong cách LumReels.');
+          const music = String(b.music ?? '');
+          if (!engines.LUM_MUSIC[music]) return fail(res, 400, 'kiểu nhạc không có');
+          if (!fs.existsSync(path.join(dir, 'episodes', epId(n), 'out', `${epId(n)}.mp4`))) return fail(res, 400, 'Tập này chưa dựng phim.');
+          writeJSON(path.join(dir, 'episodes', epId(n), 'nhac.json'), { music, at: new Date().toISOString() });
+          queue.remove(slug, n);
+          return send(res, 200, { job: jobView(startJob({ action: 'music', slug, episode: n }, process.execPath, ['tools/ep.mjs', renderDir(slug, n), 'music'], { after: autoUpload(slug, n) })) });
         }
         if (b.action === 'storyboard') {
           const ed = path.join('series', slug, 'episodes', epId(n));

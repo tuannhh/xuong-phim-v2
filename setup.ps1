@@ -77,7 +77,7 @@ if ($env:XUONG_SKIP_TTS -ne '1') {
 }
 $auto = $env:XUONG_AUTOSTART
 if (-not $auto -and $ask) {
-  $a = Read-Host '  Tự mở xưởng mỗi khi đăng nhập máy (trang web luôn sẵn ở http://localhost:4710)? [C/k]'
+  $a = Read-Host '  Tự mở xưởng mỗi khi đăng nhập máy (trang web luôn sẵn ở http://localhost:4730)? [C/k]'
   $auto = if ($a.Trim() -match '^(k|n)') { '0' } else { '1' }
 }
 foreach ($p in @($ROOT, $outDir, $vnDir) | Where-Object { $_ }) {
@@ -102,7 +102,7 @@ foreach ($t in 'git', 'node', 'pnpm', 'uv', 'ffmpeg') {
 }
 Ok "git $((& git --version) -replace 'git version ','') · node $(& node -v) · pnpm $(& pnpm -v) · $(& uv --version) · ffmpeg $((& ffmpeg -version | Select-Object -First 1) -split ' ' | Select-Object -Index 2)"
 
-# ghi thư mục phim vào ~/.config/xuong-phim/settings.json (trang Thiết lập đổi lại được)
+# ghi thư mục phim vào ~/.config/xuong-phim-v2/settings.json (trang Thiết lập đổi lại được)
 $set = & node --input-type=module -e "import { setOutputDir } from './tools/output.mjs'; console.log(setOutputDir(process.argv[1]))" $outDir
 if ($LASTEXITCODE -ne 0) { throw "Không tạo/ghi được thư mục phim: $outDir" }
 Ok "thư mục phim: $set"
@@ -176,4 +176,4 @@ if ($env:XUONG_SKIP_TTS -ne '1' -and $env:XUONG_SKIP_THU -ne '1') {
   & node tools/doctor.mjs --thu
 }
 Write-Host ""
-Write-Host 'Xong. Mở trang web: start.cmd  (hoặc: pnpm web)  ->  http://localhost:4710' -ForegroundColor Green
+Write-Host 'Xong. Mở trang web: start.cmd  (hoặc: pnpm web)  ->  http://localhost:4730' -ForegroundColor Green

@@ -1,5 +1,5 @@
 // Thiết lập AI của xưởng: chọn công cụ (Claude Code / Codex) + model và effort cho từng vai trò.
-// Lưu theo MÁY ở ~/.config/xuong-phim/ai.json (ngoài repo) — mỗi máy một tài khoản, một bộ model.
+// Lưu theo MÁY ở ~/.config/xuong-phim-v2/ai.json (ngoài repo) — mỗi máy một tài khoản, một bộ model.
 //   { engine: 'claude'|'codex', claude: { plan|script|fix|suggest|post: { model, effort } }, codex: { …như trên } }
 // model '' = để công cụ tự chọn (mặc định của tài khoản). Danh sách model Codex hỏi thẳng Codex (`codex app-server`,
 // lệnh model/list) nên có model mới là trang tự hiện; Claude dùng tên tắt opus/sonnet/haiku = luôn bản mới nhất.
@@ -42,7 +42,7 @@ export const DEFAULTS = {
   },
 };
 
-const FILE = () => path.join(process.env.XUONG_CONFIG_DIR || path.join(os.homedir(), '.config/xuong-phim'), 'ai.json');
+const FILE = () => path.join(process.env.XUONG_CONFIG_DIR || path.join(os.homedir(), '.config/xuong-phim-v2'), 'ai.json');
 const MODEL_RE = /^[\w.\-:[\]]{0,80}$/;
 const EFFORT_RE = /^[a-z]{0,12}$/;
 
@@ -136,8 +136,8 @@ export function status() {
 
 // ───────── tham số dòng lệnh
 // Claude: danh sách công cụ cho phép (không hỏi lại); model/effort theo vai trò
-export const claudeArgs = (prompt, { sourceMode = 'claude', addDirs = [], model = '', effort = '' } = {}) => ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--permission-mode', 'acceptEdits',
-  '--allowedTools', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'Skill', 'Bash(pnpm ep:*)', 'Bash(pnpm series:*)', 'Bash(pnpm typecheck)', 'Bash(node tools/:*)', 'Bash(uv run tools/:*)', 'Bash(ffmpeg:*)', 'Bash(ffprobe:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(mkdir:*)', 'Bash(cp:*)',
+export const claudeArgs = (prompt, { sourceMode = 'claude', addDirs = [], model = '', effort = '', extraTools = [] } = {}) => ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--permission-mode', 'acceptEdits',
+  '--allowedTools', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'Skill', 'Bash(pnpm ep:*)', 'Bash(pnpm series:*)', 'Bash(pnpm typecheck)', 'Bash(node tools/:*)', 'Bash(uv run tools/:*)', 'Bash(ffmpeg:*)', 'Bash(ffprobe:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(mkdir:*)', 'Bash(cp:*)', ...extraTools,
   ...(sourceMode === 'tu-lieu' ? [] : ['WebSearch', 'WebFetch']),
   ...addDirs.flatMap((d) => ['--add-dir', d]),
   ...((model || process.env.STUDIO_CLAUDE_MODEL) ? ['--model', model || process.env.STUDIO_CLAUDE_MODEL] : []),

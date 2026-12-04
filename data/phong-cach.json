@@ -1,0 +1,2751 @@
+{
+  "lumreels": {
+    "100": {
+      "look": [
+        "du-lieu",
+        "3d"
+      ],
+      "topics": [
+        "kien-thuc",
+        "van-hoa"
+      ]
+    },
+    "101": {
+      "look": [
+        "in-an"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "102": {
+      "look": [
+        "in-an",
+        "anh-sang"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "103": {
+      "look": [
+        "anh-sang"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "104": {
+      "look": [
+        "du-lieu",
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "105": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "106": {
+      "look": [
+        "anh-sang"
+      ],
+      "topics": [
+        "kien-thuc",
+        "tai-chinh"
+      ]
+    },
+    "107": {
+      "look": [
+        "thu-cong",
+        "du-lieu"
+      ],
+      "topics": [
+        "tin-tuc",
+        "van-hoa",
+        "tai-chinh"
+      ]
+    },
+    "108": {
+      "look": [
+        "in-an"
+      ],
+      "topics": [
+        "ban-hang",
+        "tai-chinh"
+      ]
+    },
+    "109": {
+      "look": [
+        "du-lieu",
+        "in-an"
+      ],
+      "topics": [
+        "tai-chinh",
+        "tin-tuc",
+        "hai"
+      ]
+    },
+    "110": {
+      "look": [
+        "3d",
+        "thu-cong"
+      ],
+      "topics": [
+        "van-hoa",
+        "kien-thuc"
+      ]
+    },
+    "111": {
+      "look": [
+        "anh-sang"
+      ],
+      "topics": [
+        "ban-hang",
+        "hai"
+      ]
+    },
+    "112": {
+      "look": [
+        "thu-cong",
+        "anh-sang"
+      ],
+      "topics": [
+        "van-hoa",
+        "tai-chinh"
+      ]
+    },
+    "113": {
+      "look": [
+        "in-an",
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "cong-so",
+        "kien-thuc"
+      ]
+    },
+    "114": {
+      "look": [
+        "thu-cong"
+      ],
+      "topics": [
+        "kien-thuc",
+        "thieu-nhi"
+      ]
+    },
+    "115": {
+      "look": [
+        "3d",
+        "du-lieu"
+      ],
+      "topics": [
+        "kien-thuc",
+        "hai"
+      ]
+    },
+    "116": {
+      "look": [
+        "du-lieu",
+        "thu-cong"
+      ],
+      "topics": [
+        "kien-thuc",
+        "tai-chinh"
+      ]
+    },
+    "117": {
+      "look": [
+        "tranh-ve",
+        "so-do"
+      ],
+      "topics": [
+        "thieu-nhi",
+        "kien-thuc"
+      ]
+    },
+    "118": {
+      "look": [
+        "man-hinh",
+        "du-lieu"
+      ],
+      "topics": [
+        "tai-chinh"
+      ]
+    },
+    "119": {
+      "look": [
+        "man-hinh",
+        "3d"
+      ],
+      "topics": [
+        "cong-so",
+        "tai-chinh"
+      ]
+    },
+    "120": {
+      "look": [
+        "so-do",
+        "tranh-ve"
+      ],
+      "topics": [
+        "kien-thuc",
+        "thieu-nhi",
+        "tai-chinh"
+      ]
+    },
+    "121": {
+      "look": [
+        "thu-cong"
+      ],
+      "topics": [
+        "tin-tuc",
+        "van-hoa"
+      ]
+    },
+    "122": {
+      "look": [
+        "thu-cong"
+      ],
+      "topics": [
+        "tai-chinh",
+        "ban-hang"
+      ]
+    },
+    "123": {
+      "look": [
+        "3d",
+        "thu-cong"
+      ],
+      "topics": [
+        "van-hoa",
+        "ban-hang"
+      ]
+    },
+    "124": {
+      "look": [
+        "tranh-ve",
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "tai-chinh",
+        "tin-tuc"
+      ]
+    },
+    "125": {
+      "look": [
+        "thu-cong"
+      ],
+      "topics": [
+        "van-hoa",
+        "ke-chuyen"
+      ]
+    },
+    "126": {
+      "look": [
+        "pixel",
+        "thu-cong"
+      ],
+      "topics": [
+        "canh-bao",
+        "hai"
+      ]
+    },
+    "127": {
+      "look": [
+        "thu-cong",
+        "pixel"
+      ],
+      "topics": [
+        "tai-chinh",
+        "van-hoa"
+      ]
+    },
+    "128": {
+      "look": [
+        "du-lieu",
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "tai-chinh",
+        "van-hoa"
+      ]
+    },
+    "129": {
+      "look": [
+        "thu-cong"
+      ],
+      "topics": [
+        "ke-chuyen",
+        "van-hoa",
+        "tai-chinh"
+      ]
+    },
+    "130": {
+      "look": [
+        "in-an",
+        "man-hinh"
+      ],
+      "topics": [
+        "san-pham",
+        "ban-hang"
+      ]
+    },
+    "131": {
+      "look": [
+        "thu-cong"
+      ],
+      "topics": [
+        "kien-thuc"
+      ]
+    },
+    "132": {
+      "look": [
+        "tranh-ve",
+        "du-lieu"
+      ],
+      "topics": [
+        "tai-chinh",
+        "kien-thuc"
+      ]
+    },
+    "133": {
+      "look": [
+        "hoat-hinh",
+        "du-lieu"
+      ],
+      "topics": [
+        "san-pham",
+        "cong-so"
+      ]
+    },
+    "134": {
+      "look": [
+        "3d",
+        "thu-cong"
+      ],
+      "topics": [
+        "thieu-nhi",
+        "van-hoa"
+      ]
+    },
+    "135": {
+      "look": [
+        "anh-sang"
+      ],
+      "topics": [
+        "canh-bao",
+        "kien-thuc"
+      ]
+    },
+    "136": {
+      "look": [
+        "in-an",
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "tin-tuc",
+        "tai-chinh"
+      ]
+    },
+    "137": {
+      "look": [
+        "in-an",
+        "hoat-hinh"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "138": {
+      "look": [
+        "chu-do-hoa",
+        "anh-sang"
+      ],
+      "topics": [
+        "kien-thuc",
+        "hai"
+      ]
+    },
+    "139": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "kien-thuc",
+        "hai"
+      ]
+    },
+    "140": {
+      "look": [
+        "thu-cong",
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "ban-hang",
+        "van-hoa"
+      ]
+    },
+    "141": {
+      "look": [
+        "thu-cong"
+      ],
+      "topics": [
+        "kien-thuc",
+        "tai-chinh",
+        "san-pham"
+      ]
+    },
+    "142": {
+      "look": [
+        "pixel",
+        "thu-cong"
+      ],
+      "topics": [
+        "tai-chinh"
+      ]
+    },
+    "143": {
+      "look": [
+        "hoat-hinh",
+        "du-lieu"
+      ],
+      "topics": [
+        "hai",
+        "canh-bao",
+        "tai-chinh"
+      ]
+    },
+    "144": {
+      "look": [
+        "du-lieu",
+        "3d"
+      ],
+      "topics": [
+        "tai-chinh",
+        "van-hoa"
+      ]
+    },
+    "001": {
+      "look": [
+        "anh-sang"
+      ],
+      "topics": [
+        "kien-thuc"
+      ]
+    },
+    "002": {
+      "look": [
+        "anh-sang"
+      ],
+      "topics": [
+        "kien-thuc",
+        "ke-chuyen"
+      ]
+    },
+    "003": {
+      "look": [
+        "hoat-hinh"
+      ],
+      "topics": [
+        "hai",
+        "cong-so"
+      ]
+    },
+    "004": {
+      "look": [
+        "phim-cu",
+        "in-an"
+      ],
+      "topics": [
+        "ke-chuyen"
+      ]
+    },
+    "005": {
+      "look": [
+        "anh-sang"
+      ],
+      "topics": [
+        "kien-thuc"
+      ]
+    },
+    "006": {
+      "look": [
+        "du-lieu",
+        "hoat-hinh"
+      ],
+      "topics": [
+        "van-hoa",
+        "kien-thuc"
+      ]
+    },
+    "007": {
+      "look": [
+        "man-hinh"
+      ],
+      "topics": [
+        "ke-chuyen"
+      ]
+    },
+    "008": {
+      "look": [
+        "hoat-hinh",
+        "tranh-ve"
+      ],
+      "topics": [
+        "thieu-nhi",
+        "kien-thuc"
+      ]
+    },
+    "009": {
+      "look": [
+        "du-lieu",
+        "man-hinh"
+      ],
+      "topics": [
+        "tai-chinh"
+      ]
+    },
+    "010": {
+      "look": [
+        "pixel"
+      ],
+      "topics": [
+        "hai"
+      ]
+    },
+    "011": {
+      "look": [
+        "in-an",
+        "hoat-hinh"
+      ],
+      "topics": [
+        "kien-thuc",
+        "ke-chuyen"
+      ]
+    },
+    "012": {
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "ke-chuyen",
+        "van-hoa"
+      ]
+    },
+    "014": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "015": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "016": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ban-hang",
+        "san-pham"
+      ]
+    },
+    "017": {
+      "look": [
+        "hoat-hinh",
+        "in-an"
+      ],
+      "topics": [
+        "ban-hang",
+        "hai"
+      ]
+    },
+    "018": {
+      "look": [
+        "anh-sang"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "019": {
+      "look": [
+        "anh-sang"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "020": {
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "021": {
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "tai-chinh",
+        "ban-hang"
+      ]
+    },
+    "022": {
+      "look": [
+        "phim-cu"
+      ],
+      "topics": [
+        "ke-chuyen"
+      ]
+    },
+    "023": {
+      "look": [
+        "3d",
+        "thu-cong"
+      ],
+      "topics": [
+        "van-hoa",
+        "ke-chuyen"
+      ]
+    },
+    "024": {
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "van-hoa"
+      ]
+    },
+    "025": {
+      "look": [
+        "in-an"
+      ],
+      "topics": [
+        "van-hoa",
+        "ke-chuyen"
+      ]
+    },
+    "026": {
+      "look": [
+        "thu-cong"
+      ],
+      "topics": [
+        "thieu-nhi",
+        "ke-chuyen"
+      ]
+    },
+    "027": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "kien-thuc",
+        "san-pham"
+      ]
+    },
+    "028": {
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "van-hoa"
+      ]
+    },
+    "029": {
+      "look": [
+        "phim-cu"
+      ],
+      "topics": [
+        "ke-chuyen"
+      ]
+    },
+    "030": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "hai"
+      ]
+    },
+    "031": {
+      "look": [
+        "thu-cong",
+        "3d"
+      ],
+      "topics": [
+        "van-hoa"
+      ]
+    },
+    "032": {
+      "look": [
+        "thu-cong"
+      ],
+      "topics": [
+        "thieu-nhi",
+        "ke-chuyen"
+      ]
+    },
+    "033": {
+      "look": [
+        "in-an"
+      ],
+      "topics": [
+        "van-hoa"
+      ]
+    },
+    "034": {
+      "look": [
+        "3d",
+        "hoat-hinh"
+      ],
+      "topics": [
+        "hai"
+      ]
+    },
+    "035": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ke-chuyen"
+      ]
+    },
+    "036": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ke-chuyen"
+      ]
+    },
+    "037": {
+      "look": [
+        "tranh-ve",
+        "anh-sang"
+      ],
+      "topics": [
+        "ban-hang",
+        "san-pham"
+      ]
+    },
+    "038": {
+      "look": [
+        "anh-sang",
+        "tranh-ve"
+      ],
+      "topics": [
+        "ban-hang",
+        "hai"
+      ]
+    },
+    "039": {
+      "look": [
+        "chu-do-hoa",
+        "3d"
+      ],
+      "topics": [
+        "ban-hang",
+        "hai"
+      ]
+    },
+    "040": {
+      "look": [
+        "in-an"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "041": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "042": {
+      "look": [
+        "chu-do-hoa",
+        "in-an"
+      ],
+      "topics": [
+        "tai-chinh",
+        "ban-hang"
+      ]
+    },
+    "043": {
+      "look": [
+        "du-lieu",
+        "man-hinh"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "044": {
+      "look": [
+        "3d",
+        "thu-cong"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "045": {
+      "look": [
+        "hoat-hinh",
+        "in-an"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "046": {
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "047": {
+      "look": [
+        "thu-cong",
+        "3d"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "048": {
+      "look": [
+        "in-an"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "049": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "050": {
+      "look": [
+        "3d",
+        "hoat-hinh"
+      ],
+      "topics": [
+        "ban-hang",
+        "hai"
+      ]
+    },
+    "051": {
+      "look": [
+        "in-an",
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "052": {
+      "look": [
+        "hoat-hinh",
+        "phim-cu"
+      ],
+      "topics": [
+        "ban-hang",
+        "hai"
+      ]
+    },
+    "053": {
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "054": {
+      "look": [
+        "tranh-ve",
+        "in-an"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "055": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "056": {
+      "look": [
+        "man-hinh",
+        "pixel"
+      ],
+      "topics": [
+        "ban-hang",
+        "san-pham"
+      ]
+    },
+    "057": {
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "ban-hang",
+        "thieu-nhi"
+      ]
+    },
+    "058": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "hai"
+      ]
+    },
+    "059": {
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "ke-chuyen"
+      ]
+    },
+    "060": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "thieu-nhi",
+        "ke-chuyen"
+      ]
+    },
+    "061": {
+      "look": [
+        "anh-sang",
+        "3d"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "062": {
+      "look": [
+        "in-an"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "063": {
+      "look": [
+        "tranh-ve",
+        "phim-cu"
+      ],
+      "topics": [
+        "hai",
+        "ke-chuyen"
+      ]
+    },
+    "064": {
+      "look": [
+        "in-an",
+        "hoat-hinh"
+      ],
+      "topics": [
+        "ban-hang",
+        "thieu-nhi"
+      ]
+    },
+    "065": {
+      "look": [
+        "thu-cong"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "066": {
+      "look": [
+        "anh-sang"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "067": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "068": {
+      "look": [
+        "3d",
+        "hoat-hinh"
+      ],
+      "topics": [
+        "ban-hang",
+        "hai"
+      ]
+    },
+    "069": {
+      "look": [
+        "3d",
+        "anh-sang"
+      ],
+      "topics": [
+        "ke-chuyen"
+      ]
+    },
+    "070": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ban-hang",
+        "van-hoa"
+      ]
+    },
+    "071": {
+      "look": [
+        "tranh-ve",
+        "anh-sang"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "072": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "073": {
+      "look": [
+        "anh-sang"
+      ],
+      "topics": [
+        "kien-thuc"
+      ]
+    },
+    "074": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "075": {
+      "look": [
+        "phim-cu",
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "076": {
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "077": {
+      "look": [
+        "hoat-hinh"
+      ],
+      "topics": [
+        "hai",
+        "cong-so"
+      ]
+    },
+    "078": {
+      "look": [
+        "thu-cong"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "079": {
+      "look": [
+        "3d",
+        "thu-cong"
+      ],
+      "topics": [
+        "van-hoa",
+        "ban-hang"
+      ]
+    },
+    "080": {
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "081": {
+      "look": [
+        "3d",
+        "thu-cong"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "082": {
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "083": {
+      "look": [
+        "thu-cong",
+        "tranh-ve"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "084": {
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "ban-hang",
+        "van-hoa"
+      ]
+    },
+    "085": {
+      "look": [
+        "thu-cong"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "086": {
+      "look": [
+        "hoat-hinh"
+      ],
+      "topics": [
+        "thieu-nhi",
+        "ke-chuyen"
+      ]
+    },
+    "087": {
+      "look": [
+        "thu-cong",
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "088": {
+      "look": [
+        "in-an",
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "089": {
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "090": {
+      "look": [
+        "chu-do-hoa",
+        "in-an"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "091": {
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "092": {
+      "look": [
+        "in-an"
+      ],
+      "topics": [
+        "kien-thuc"
+      ]
+    },
+    "093": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ban-hang",
+        "thieu-nhi"
+      ]
+    },
+    "094": {
+      "look": [
+        "pixel",
+        "3d"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "095": {
+      "look": [
+        "in-an"
+      ],
+      "topics": [
+        "ban-hang",
+        "hai"
+      ]
+    },
+    "096": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "097": {
+      "look": [
+        "hoat-hinh"
+      ],
+      "topics": [
+        "ban-hang"
+      ]
+    },
+    "098": {
+      "look": [
+        "in-an"
+      ],
+      "topics": [
+        "hai"
+      ]
+    },
+    "099": {
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ban-hang",
+        "san-pham"
+      ]
+    }
+  },
+  "lemo": {
+    "archive-lighttable": {
+      "name": "Bàn soi tư liệu cũ",
+      "blurb": "Ảnh cũ, phim kính, thư từ thật trên bàn đèn, kính lúp soi chi tiết; hợp lịch sử, bảo tàng.",
+      "group": "Bằng chứng, dụng cụ đo",
+      "look": [
+        "phim-cu"
+      ],
+      "topics": [
+        "van-hoa",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "art-deco": {
+      "name": "Áp phích Art Deco",
+      "blurb": "Nền đen, nét vàng khắc, hình học đối xứng kiểu thập niên 1930; hợp sự kiện sang trọng.",
+      "group": "Đồ hoạ, chữ",
+      "look": [
+        "in-an",
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "ban-hang",
+        "van-hoa"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "ascii-crt": {
+      "name": "Màn hình chữ ASCII",
+      "blurb": "Mọi hình ghép từ ký tự trên màn hình cũ phát sáng; hợp công nghệ, lập trình, viễn tưởng.",
+      "group": "Phim, băng cũ",
+      "look": [
+        "man-hinh",
+        "phim-cu"
+      ],
+      "topics": [
+        "san-pham",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "assembly-line-diagram": {
+      "name": "Nhà máy cắt lớp",
+      "blurb": "Cỗ máy hay cơ thể bổ đôi thành các tầng xưởng, mỗi phòng một công đoạn; hợp quy trình.",
+      "group": "Sơ đồ nét",
+      "look": [
+        "so-do"
+      ],
+      "topics": [
+        "kien-thuc",
+        "san-pham"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "backrooms": {
+      "name": "Băng quay phòng vô tận",
+      "blurb": "Băng máy quay cầm tay giữa dãy phòng vàng trống trải không lối ra; hợp truyện rùng rợn, bí ẩn.",
+      "group": "Phim, băng cũ",
+      "look": [
+        "phim-cu"
+      ],
+      "topics": [
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "bauhaus-shapes": {
+      "name": "Hình khối Bauhaus",
+      "blurb": "Tròn, vuông, tam giác màu phẳng, diện tích đúng tỉ lệ con số; hợp giải thích tài chính.",
+      "group": "Đồ hoạ, chữ",
+      "look": [
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "tai-chinh",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "blueprint": {
+      "name": "Bản vẽ kỹ thuật xanh",
+      "blurb": "Nét trắng tự vẽ trên giấy xanh lam, máy tách rời rồi lắp lại; hợp kỹ thuật, thiết bị.",
+      "group": "Sơ đồ nét",
+      "look": [
+        "so-do"
+      ],
+      "topics": [
+        "kien-thuc",
+        "san-pham"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "brick-toy": {
+      "name": "Gạch đồ chơi lắp ghép",
+      "blurb": "Thế giới gạch nhựa lắp ghép cử động từng khung; hợp thiếu nhi, giới thiệu sản phẩm.",
+      "group": "3D, mô hình thu nhỏ",
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "thieu-nhi",
+        "san-pham",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "briefing-board": {
+      "name": "Bảng trắng họp kỹ thuật",
+      "blurb": "Ảnh thật cắt rời, nam châm, nét bút dạ trên bảng trắng; hợp so sánh phương án, báo cáo.",
+      "group": "Bằng chứng, dụng cụ đo",
+      "look": [
+        "so-do",
+        "phim-cu"
+      ],
+      "topics": [
+        "kien-thuc",
+        "cong-so"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "caption-news": {
+      "name": "Bản tin chữ to",
+      "blurb": "Cảnh quay thật làm nền, phụ đề cực lớn đập từng cụm; hợp tin nhanh xem không cần tiếng.",
+      "group": "Dựng phim tài liệu",
+      "look": [
+        "phim-cu",
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "tin-tuc",
+        "kien-thuc"
+      ],
+      "vertical": true,
+      "needsMaterial": true
+    },
+    "cel-anime-80s": {
+      "name": "Hoạt hình Nhật xưa",
+      "blurb": "Hoạt hình vẽ tay màu phẳng, đèn neon, phát như băng video trên tivi cũ; hợp video nhạc, hoài niệm.",
+      "group": "Hoạt hình",
+      "look": [
+        "hoat-hinh",
+        "phim-cu"
+      ],
+      "topics": [
+        "ke-chuyen",
+        "ban-hang"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "chalkboard": {
+      "name": "Bảng đen phấn trắng",
+      "blurb": "Phấn tự viết lên bảng đen từng nét như thầy giảng; hợp bài học, phá ngộ nhận.",
+      "group": "Phác thảo, bảng viết",
+      "look": [
+        "so-do"
+      ],
+      "topics": [
+        "kien-thuc",
+        "van-hoa"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "circuit-board": {
+      "name": "Bảng mạch điện tử",
+      "blurb": "Chủ đề vẽ thành bảng mạch, dòng chảy là đường đồng sáng lên; hợp năng lượng, cung ứng.",
+      "group": "Ánh sáng, đường nét",
+      "look": [
+        "so-do",
+        "anh-sang"
+      ],
+      "topics": [
+        "kien-thuc",
+        "san-pham"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "city-symphony": {
+      "name": "Bản giao hưởng thành phố",
+      "blurb": "Thành phố tua nhanh cắt theo nhịp nhạc, dòng xe hoá dòng sáng; hợp phim mở đầu, du lịch.",
+      "group": "Dựng phim tài liệu",
+      "look": [
+        "phim-cu",
+        "anh-sang"
+      ],
+      "topics": [
+        "van-hoa",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "colored-pencil": {
+      "name": "Tranh chì màu khoa học",
+      "blurb": "Thế giới cắt lớp vẽ bằng bút chì màu trên giấy nhám; hợp giải thích tự nhiên.",
+      "group": "Hội hoạ, minh hoạ",
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "kien-thuc",
+        "thieu-nhi"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "comic-history": {
+      "name": "Truyện tranh lịch sử",
+      "blurb": "Các nước là rối giấy trên bản đồ, chiếm đất thì dán giấy đè; hợp lịch sử, địa chính trị.",
+      "group": "Hoạt hình",
+      "look": [
+        "hoat-hinh",
+        "du-lieu"
+      ],
+      "topics": [
+        "van-hoa",
+        "kien-thuc",
+        "hai"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "countdown": {
+      "name": "Đếm ngược chia màn hình",
+      "blurb": "Cảnh quay thật chạy đúng thời gian thực, màn hình chia nhiều ô; hợp phút quyết định.",
+      "group": "Dựng phim tài liệu",
+      "look": [
+        "phim-cu"
+      ],
+      "topics": [
+        "tin-tuc"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "crayon-book": {
+      "name": "Sách tranh bút sáp",
+      "blurb": "Trang sách tranh bút sáp, màu nước loang lộ chi tiết ẩn; hợp truyện thiếu nhi, ru ngủ.",
+      "group": "Hội hoạ, minh hoạ",
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "thieu-nhi",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "crayon-world": {
+      "name": "Thế giới bút sáp 3D",
+      "blurb": "Thế giới 3D vẽ lại bằng bút sáp trẻ con, máy quay bay xuyên qua; hợp truyện ngắn.",
+      "group": "3D, mô hình thu nhỏ",
+      "look": [
+        "3d",
+        "tranh-ve"
+      ],
+      "topics": [
+        "ke-chuyen",
+        "thieu-nhi"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "dark-documentary": {
+      "name": "Tài liệu quét radar",
+      "blurb": "Màn tối, dải sáng quét qua địa hình, máy móc để lộ đường nét; hợp lịch sử khoa học.",
+      "group": "Bằng chứng, dụng cụ đo",
+      "look": [
+        "anh-sang",
+        "so-do"
+      ],
+      "topics": [
+        "kien-thuc",
+        "van-hoa"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "dark-keynote": {
+      "name": "Ra mắt phần mềm",
+      "blurb": "Giao diện phần mềm làm nhân vật chính trên nền đen, chuyển động gọn; hợp ra mắt ứng dụng.",
+      "group": "Màn hình, giao diện",
+      "look": [
+        "man-hinh"
+      ],
+      "topics": [
+        "san-pham",
+        "ban-hang"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "data-physical": {
+      "name": "Số liệu thành khối thật",
+      "blurb": "Mỗi đơn vị số liệu là một khối thật xếp đúng tỉ lệ; hợp báo cáo năm, đầu tư.",
+      "group": "Dữ liệu, bản đồ",
+      "look": [
+        "du-lieu",
+        "3d"
+      ],
+      "topics": [
+        "tai-chinh",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "dataviz": {
+      "name": "Kể chuyện bằng biểu đồ",
+      "blurb": "Biểu đồ dữ liệu thật vẽ bút chì đỏ xanh, kèm ghi chú tay; hợp báo chí dữ liệu.",
+      "group": "Dữ liệu, bản đồ",
+      "look": [
+        "du-lieu"
+      ],
+      "topics": [
+        "kien-thuc",
+        "tin-tuc",
+        "tai-chinh"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "desktop-flythrough": {
+      "name": "Bàn làm việc ứng dụng",
+      "blurb": "Màn hình ứng dụng như thẻ giấy trên bàn, người tí hon chuyền việc; hợp giới thiệu phần mềm.",
+      "group": "Màn hình, giao diện",
+      "look": [
+        "man-hinh",
+        "3d"
+      ],
+      "topics": [
+        "san-pham",
+        "cong-so"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "double-exposure": {
+      "name": "Ảnh chồng hai lớp",
+      "blurb": "Bóng con vật chứa một tấm ảnh phong cảnh đen trắng; hợp phim thành phố, mở đầu phim.",
+      "group": "Phim, băng cũ",
+      "look": [
+        "phim-cu"
+      ],
+      "topics": [
+        "van-hoa",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "engraving": {
+      "name": "Tranh khắc đồng",
+      "blurb": "Mũi dao khắc tấm đồng, hình hiện dần qua lớp gạch chéo; hợp bảo tàng, khoa học.",
+      "group": "In ấn, tranh khắc",
+      "look": [
+        "in-an"
+      ],
+      "topics": [
+        "van-hoa",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "firefly-pointillism": {
+      "name": "Chấm sáng đom đóm",
+      "blurb": "Nghìn chấm sáng trên nền đen tụ thành người, vật, chữ; hợp truyện thơ mộng về đêm.",
+      "group": "Ánh sáng, đường nét",
+      "look": [
+        "anh-sang"
+      ],
+      "topics": [
+        "ke-chuyen",
+        "thieu-nhi"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "flat-space-explainer": {
+      "name": "Phóng to vũ trụ",
+      "blurb": "Hình phẳng trên nền xanh đêm, máy dò nhỏ dẫn từ thiên hà xuống virus; hợp lớp học.",
+      "group": "Đồ hoạ, chữ",
+      "look": [
+        "chu-do-hoa",
+        "hoat-hinh"
+      ],
+      "topics": [
+        "kien-thuc",
+        "thieu-nhi"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "flow-field": {
+      "name": "Đường gió bằng mực",
+      "blurb": "Nghìn đường mực mảnh tính từ số liệu vẽ ra gió, dòng chảy; hợp bão lũ, thời tiết.",
+      "group": "Ánh sáng, đường nét",
+      "look": [
+        "du-lieu",
+        "so-do"
+      ],
+      "topics": [
+        "kien-thuc",
+        "tin-tuc"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "game-show": {
+      "name": "Gameshow nhịp điệu",
+      "blurb": "Linh vật viền đậm trên nền sọc kẹo, mỗi tiết mục đúng nhịp; hợp tổng kết năm.",
+      "group": "Trò chơi",
+      "look": [
+        "hoat-hinh",
+        "pixel"
+      ],
+      "topics": [
+        "hai",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "gilded-illumination": {
+      "name": "Tranh tiểu hoạ dát vàng",
+      "blurb": "Cả khung là bức tiểu hoạ màu khoáng, lá vàng lấp lánh; hợp ngụ ngôn, phim lễ hội.",
+      "group": "Thủ công truyền thống",
+      "look": [
+        "thu-cong",
+        "tranh-ve"
+      ],
+      "topics": [
+        "ke-chuyen",
+        "van-hoa"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "glass-product": {
+      "name": "Sản phẩm thuỷ tinh 3D",
+      "blurb": "Sản phẩm thuỷ tinh trong suốt dưới dải đèn studio; hợp ra mắt đồ công nghệ, mỹ phẩm.",
+      "group": "3D, mô hình thu nhỏ",
+      "look": [
+        "3d",
+        "anh-sang"
+      ],
+      "topics": [
+        "san-pham",
+        "ban-hang"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "halftone-dossier": {
+      "name": "Hồ sơ in chấm",
+      "blurb": "Hồ sơ vụ án giấy kem in chấm lệch màu, dấu cao su đóng mạnh; hợp chuyện hài, thú cưng.",
+      "group": "In ấn, tranh khắc",
+      "look": [
+        "in-an",
+        "hoat-hinh"
+      ],
+      "topics": [
+        "hai",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "hardcore-info": {
+      "name": "Bản vẽ nét bổ đôi",
+      "blurb": "Vật thật dựng 3D vẽ thành nét đen, tách ra, cắt mở; hợp giải thích phần cứng.",
+      "group": "Sơ đồ nét",
+      "look": [
+        "so-do"
+      ],
+      "topics": [
+        "kien-thuc",
+        "san-pham"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "hd-2d": {
+      "name": "Pixel trong mô hình 3D",
+      "blurb": "Nhân vật pixel như bìa cắt trong thế giới 3D có đèn, sương; hợp trailer game, kỳ ảo.",
+      "group": "Trò chơi",
+      "look": [
+        "pixel",
+        "3d"
+      ],
+      "topics": [
+        "ke-chuyen",
+        "hai"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "hologram-hud": {
+      "name": "Ảnh ba chiều viễn tưởng",
+      "blurb": "Vật thể quét thành lưới phát sáng, khung ngắm khoá từng bộ phận; hợp ra mắt sản phẩm.",
+      "group": "Màn hình, giao diện",
+      "look": [
+        "man-hinh",
+        "anh-sang"
+      ],
+      "topics": [
+        "san-pham",
+        "ban-hang"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "impasto": {
+      "name": "Sơn dầu dao bay",
+      "blurb": "Mảng sơn dầu dày quét bằng dao, gờ sơn bắt sáng; hợp video nhạc, quảng cáo cảm xúc.",
+      "group": "Hội hoạ, minh hoạ",
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "ke-chuyen",
+        "ban-hang"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "ink-wash": {
+      "name": "Tranh thuỷ mặc",
+      "blurb": "Tranh mực tàu chuyển động, mỗi nét cọ là núi, sóng, đường kiếm; hợp thơ, văn hoá Á Đông.",
+      "group": "Thủ công truyền thống",
+      "look": [
+        "tranh-ve",
+        "thu-cong"
+      ],
+      "topics": [
+        "van-hoa",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "instruction-manual": {
+      "name": "Sách hướng dẫn lắp ráp",
+      "blurb": "Trang hướng dẫn nét đen góc nghiêng, người không mặt làm từng bước; hợp hướng dẫn lắp đặt.",
+      "group": "Sơ đồ nét",
+      "look": [
+        "so-do"
+      ],
+      "topics": [
+        "san-pham",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "ipad-sketch": {
+      "name": "Phác hoạ máy tính bảng",
+      "blurb": "Nét chì trước, mảng màu phẳng tô sau trên nền kem; hợp giải thích mẹo đời sống.",
+      "group": "Phác thảo, bảng viết",
+      "look": [
+        "tranh-ve",
+        "so-do"
+      ],
+      "topics": [
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "iso-infographic": {
+      "name": "Sơ đồ khối góc nghiêng",
+      "blurb": "Mô hình khối nhìn nghiêng mở ra bên trong, con số vẽ bằng biểu tượng; hợp quy trình.",
+      "group": "Sơ đồ nét",
+      "look": [
+        "so-do",
+        "du-lieu"
+      ],
+      "topics": [
+        "kien-thuc",
+        "tai-chinh",
+        "san-pham"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "isometric-picture-book": {
+      "name": "Người tí hon góc nghiêng",
+      "blurb": "Địa điểm màu phẳng góc nghiêng, người nhỏ làm theo thứ tự; hợp quy tắc đời thường.",
+      "group": "3D, mô hình thu nhỏ",
+      "look": [
+        "hoat-hinh",
+        "3d"
+      ],
+      "topics": [
+        "kien-thuc",
+        "cong-so"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "kino-montage": {
+      "name": "Dựng phim cổ động",
+      "blurb": "Tư liệu, ảnh cũ in như áp phích đen đỏ, cắt theo nhịp máy; hợp lịch sử ngành.",
+      "group": "Dựng phim tài liệu",
+      "look": [
+        "phim-cu",
+        "in-an"
+      ],
+      "topics": [
+        "van-hoa",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "lidar-survey": {
+      "name": "Quét laser địa hình",
+      "blurb": "Đám mây điểm laser thật, lát cắt quét qua lộ bề mặt; hợp di sản, môi trường, khảo sát.",
+      "group": "Bằng chứng, dụng cụ đo",
+      "look": [
+        "du-lieu",
+        "anh-sang"
+      ],
+      "topics": [
+        "kien-thuc",
+        "van-hoa"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "living-screencast": {
+      "name": "Linh vật quay màn hình",
+      "blurb": "Như quay màn hình thật, linh vật nhỏ trong giao diện diễn thao tác; hợp hướng dẫn phần mềm.",
+      "group": "Màn hình, giao diện",
+      "look": [
+        "man-hinh",
+        "hoat-hinh"
+      ],
+      "topics": [
+        "san-pham",
+        "cong-so"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "lowpoly-island": {
+      "name": "Đảo khối đa giác",
+      "blurb": "Thế giới tí hon khối đa giác, mỗi thứ nảy ra kèm một nốt nhạc; hợp trailer game, thư giãn.",
+      "group": "3D, mô hình thu nhỏ",
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "ke-chuyen",
+        "hai"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "manga-panels": {
+      "name": "Trang truyện manga",
+      "blurb": "Trang manga đen trắng tram chấm, một màu nhấn, khung mở theo nhịp; hợp video nhạc.",
+      "group": "Hoạt hình",
+      "look": [
+        "hoat-hinh",
+        "in-an"
+      ],
+      "topics": [
+        "ke-chuyen",
+        "ban-hang"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "map-explainer": {
+      "name": "Bản đồ 3D giải thích",
+      "blurb": "Địa hình và ảnh vệ tinh thật dựng nổi 3D, phủ số liệu phát sáng; hợp thời sự, vận tải.",
+      "group": "Dữ liệu, bản đồ",
+      "look": [
+        "du-lieu"
+      ],
+      "topics": [
+        "tin-tuc",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "marker-paper": {
+      "name": "Bút dạ trên giấy",
+      "blurb": "Bút dạ đen giải bài toán từng tờ, xanh là đã biết, đỏ là cần tìm; hợp bài giải.",
+      "group": "Phác thảo, bảng viết",
+      "look": [
+        "so-do"
+      ],
+      "topics": [
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "memphis-diorama": {
+      "name": "Mô hình phong cách Memphis",
+      "blurb": "Thế giới nhỏ trên bàn giấy, màu phẳng tươi, viền mực, bóng tím; hợp vòng lặp bốn mùa.",
+      "group": "3D, mô hình thu nhỏ",
+      "look": [
+        "3d",
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "ban-hang",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "microgame": {
+      "name": "Trò chơi siêu tốc",
+      "blurb": "Mỗi màn chơi vài giây, mỗi màn một kiểu vẽ, nhanh dần; hợp trailer game, video vui.",
+      "group": "Trò chơi",
+      "look": [
+        "pixel",
+        "hoat-hinh"
+      ],
+      "topics": [
+        "hai",
+        "san-pham"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "microscope": {
+      "name": "Dưới kính hiển vi",
+      "blurb": "Ảnh hiển vi thật, phóng liền mạch từ tấm kính tới một tế bào; hợp y sinh, vật liệu.",
+      "group": "Bằng chứng, dụng cụ đo",
+      "look": [
+        "du-lieu"
+      ],
+      "topics": [
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "midcentury-toon": {
+      "name": "Hoạt hình thập niên 50",
+      "blurb": "Màu phẳng lệch nét, người hình học, lời dẫn điềm tĩnh kiểu phim lớp học; hợp hướng dẫn.",
+      "group": "Hoạt hình",
+      "look": [
+        "hoat-hinh"
+      ],
+      "topics": [
+        "san-pham",
+        "kien-thuc",
+        "hai"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "neon-tubes": {
+      "name": "Biển đèn neon",
+      "blurb": "Biển neon thật trên phố mưa đêm, nhân vật trên biển sống dậy; hợp khai trương, linh vật, video nhạc.",
+      "group": "Ánh sáng, đường nét",
+      "look": [
+        "anh-sang"
+      ],
+      "topics": [
+        "ban-hang",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "news-package": {
+      "name": "Bản tin truyền hình",
+      "blurb": "Trọn gói bản tin: logo kênh, mục lục, dải chữ chân hình, bảng giá; hợp điểm tin.",
+      "group": "Dựng phim tài liệu",
+      "look": [
+        "chu-do-hoa",
+        "man-hinh"
+      ],
+      "topics": [
+        "tin-tuc",
+        "tai-chinh"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "newsreel": {
+      "name": "Thời sự thập niên 1920",
+      "blurb": "Thời sự cũ dựng từ tư liệu thật, tờ báo xoay vào ống kính; hợp chuyện lịch sử.",
+      "group": "Dựng phim tài liệu",
+      "look": [
+        "phim-cu"
+      ],
+      "topics": [
+        "van-hoa",
+        "tin-tuc"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "one-bit-dither": {
+      "name": "Hai màu mực chấm",
+      "blurb": "Thế giới 3D chỉ in hai màu mực, sắc xám hoá mẫu chấm; hợp lịch sử in ấn, vũ trụ.",
+      "group": "Màn hình, giao diện",
+      "look": [
+        "pixel",
+        "in-an"
+      ],
+      "topics": [
+        "kien-thuc",
+        "van-hoa"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "one-line": {
+      "name": "Tranh một nét liền",
+      "blurb": "Một đường mực không nhấc bút vẽ nên mọi thứ, cảnh biến hình; hợp chuyện thương hiệu.",
+      "group": "Phác thảo, bảng viết",
+      "look": [
+        "tranh-ve",
+        "so-do"
+      ],
+      "topics": [
+        "ke-chuyen",
+        "ban-hang"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "oscilloscope-math": {
+      "name": "Toán trên máy hiện sóng",
+      "blurb": "Đường sáng xanh mảnh trên máy hiện sóng, kèm công thức; hợp toán, vật lý, điện tử.",
+      "group": "Ánh sáng, đường nét",
+      "look": [
+        "anh-sang",
+        "du-lieu"
+      ],
+      "topics": [
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "paper-lantern": {
+      "name": "Đèn giấy khắc lớp",
+      "blurb": "Hộp đèn nhiều lớp giấy cắt, ánh ấm xuyên qua ô cửa; hợp hành trình, chia tay, kỷ niệm.",
+      "group": "Thủ công truyền thống",
+      "look": [
+        "thu-cong"
+      ],
+      "topics": [
+        "ke-chuyen",
+        "van-hoa"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "paper-popup": {
+      "name": "Sách giấy bật hình",
+      "blurb": "Sách bật hình trên bàn thật, nhân vật giấy diễn trước cảnh dựng lên; hợp sách thiếu nhi.",
+      "group": "3D, mô hình thu nhỏ",
+      "look": [
+        "thu-cong",
+        "3d"
+      ],
+      "topics": [
+        "thieu-nhi",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "papercut-red": {
+      "name": "Cắt giấy đỏ",
+      "blurb": "Hình cắt giấy đỏ có khớp cử động trên nền giấy; hợp Tết, lời chúc, truyện dân gian.",
+      "group": "Thủ công truyền thống",
+      "look": [
+        "thu-cong"
+      ],
+      "topics": [
+        "van-hoa",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "pen-plotter": {
+      "name": "Máy vẽ bút mực",
+      "blurb": "Máy vẽ kéo bút mực thật từng nét ra bản đồ, biểu đồ, chữ; hợp địa hình, đo đạc.",
+      "group": "Sơ đồ nét",
+      "look": [
+        "so-do",
+        "du-lieu"
+      ],
+      "topics": [
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "pictogram-motion": {
+      "name": "Biểu tượng chạy theo nhịp",
+      "blurb": "Lưới hình tròn và biểu tượng đồ vật, xe cộ, thời tiết chạy theo nhịp; hợp dịch vụ công.",
+      "group": "Đồ hoạ, chữ",
+      "look": [
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "ban-hang",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "pip-simulation": {
+      "name": "Mô phỏng bầy nhân vật",
+      "blurb": "Đàn nhân vật nhỏ chạy mô phỏng thật trên bảng giấy; hợp tiến hoá, dịch bệnh, thị trường.",
+      "group": "Dữ liệu, bản đồ",
+      "look": [
+        "du-lieu",
+        "hoat-hinh"
+      ],
+      "topics": [
+        "kien-thuc",
+        "tai-chinh"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "pixel-rpg": {
+      "name": "Trò chơi nhập vai 16-bit",
+      "blurb": "Như trò chơi nhập vai thập niên 90: điểm ảnh, hộp thoại, nhạc chip; hợp tổng kết, hoài niệm.",
+      "group": "Trò chơi",
+      "look": [
+        "pixel"
+      ],
+      "topics": [
+        "hai",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "pop-art": {
+      "name": "Tranh Pop Art",
+      "blurb": "Áp phích in lụa chấm tròn, viền đen đậm, đỏ vàng lam lệch khuôn; hợp áp phích sản phẩm.",
+      "group": "In ấn, tranh khắc",
+      "look": [
+        "in-an"
+      ],
+      "topics": [
+        "ban-hang",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "precise-mechanism": {
+      "name": "Cơ cấu máy tô màu",
+      "blurb": "Cỗ máy 3D chạy đúng tỉ số, mỗi hệ một màu như tranh giải phẫu; hợp giải thích máy móc.",
+      "group": "Sơ đồ nét",
+      "look": [
+        "so-do",
+        "3d"
+      ],
+      "topics": [
+        "kien-thuc",
+        "san-pham"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "printed-long-take": {
+      "name": "Tranh cào một cú máy",
+      "blurb": "Thế giới 3D như tranh cào đen một màu đỏ, máy quay đi một mạch; hợp hành trình, hoang dã.",
+      "group": "In ấn, tranh khắc",
+      "look": [
+        "in-an",
+        "3d"
+      ],
+      "topics": [
+        "ke-chuyen",
+        "van-hoa",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "risograph": {
+      "name": "Bản in Risograph",
+      "blurb": "Hai ba màu mực in chồng lệch khuôn trên giấy ấm, chấm tram; hợp thương hiệu nhỏ, đời sống.",
+      "group": "In ấn, tranh khắc",
+      "look": [
+        "in-an"
+      ],
+      "topics": [
+        "ban-hang",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "rubber-hose": {
+      "name": "Hoạt hình tay ống cổ",
+      "blurb": "Hoạt hình đen trắng, đồ vật nào cũng sống và nhún nhảy theo nhạc jazz; hợp quảng cáo cổ điển.",
+      "group": "Hoạt hình",
+      "look": [
+        "hoat-hinh",
+        "phim-cu"
+      ],
+      "topics": [
+        "hai",
+        "ban-hang",
+        "thieu-nhi"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "satellite-briefing": {
+      "name": "Báo cáo ảnh vệ tinh",
+      "blurb": "Ảnh vệ tinh thật chỉnh xám, nét đo trắng khoanh vùng; hợp khí hậu, thời sự, địa lý.",
+      "group": "Bằng chứng, dụng cụ đo",
+      "look": [
+        "du-lieu"
+      ],
+      "topics": [
+        "tin-tuc",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "scifi-toon": {
+      "name": "Hoạt hình hài viễn tưởng",
+      "blurb": "Viền dày rung, màu phẳng, cặp nhân vật lệch pha qua cổng không gian; hợp hài, công nghệ.",
+      "group": "Hoạt hình",
+      "look": [
+        "hoat-hinh"
+      ],
+      "topics": [
+        "hai",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "scratch-film": {
+      "name": "Phim cào xước",
+      "blurb": "Hình cào trên phim đen rồi tô màu trong suốt, vẽ lại từng khung; hợp chuyện trong bóng tối.",
+      "group": "Phim, băng cũ",
+      "look": [
+        "phim-cu",
+        "tranh-ve"
+      ],
+      "topics": [
+        "ke-chuyen",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "security-xray": {
+      "name": "Máy soi an ninh",
+      "blurb": "Mọi vật chỉ hiện qua ảnh X-quang màu trên màn soi hành lý; hợp an ninh, bên trong sản phẩm.",
+      "group": "Bằng chứng, dụng cụ đo",
+      "look": [
+        "man-hinh",
+        "du-lieu"
+      ],
+      "topics": [
+        "canh-bao",
+        "kien-thuc",
+        "san-pham"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "shadow-puppet": {
+      "name": "Múa rối bóng",
+      "blurb": "Rối da nhuộm chạm trổ áp lên màn vải, đèn dầu rọi sau; hợp thần thoại, di sản, lễ hội.",
+      "group": "Thủ công truyền thống",
+      "look": [
+        "thu-cong"
+      ],
+      "topics": [
+        "van-hoa",
+        "ke-chuyen",
+        "thieu-nhi"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "silent-film": {
+      "name": "Phim câm thập niên 1920",
+      "blurb": "Phim câm nét khắc chiếu giữa rèm nhung, khung chữ thay lời; hợp hài, thương hiệu cổ điển.",
+      "group": "Phim, băng cũ",
+      "look": [
+        "phim-cu"
+      ],
+      "topics": [
+        "hai",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "silhouette-rhythm": {
+      "name": "Bóng đen theo nhịp",
+      "blurb": "Bóng đen trên nền hoàng hôn rực đổi dáng mỗi nhịp, nước phản chiếu; hợp video nhạc.",
+      "group": "Đồ hoạ, chữ",
+      "look": [
+        "chu-do-hoa",
+        "anh-sang"
+      ],
+      "topics": [
+        "ke-chuyen",
+        "ban-hang"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "silkscreen-poster": {
+      "name": "Áp phích in lụa",
+      "blurb": "Mảng màu đặc in lụa từng lớp, dải màu bậc; hợp cẩm nang du lịch, áp phích sự kiện.",
+      "group": "In ấn, tranh khắc",
+      "look": [
+        "in-an"
+      ],
+      "topics": [
+        "van-hoa",
+        "ban-hang"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "sketchnote": {
+      "name": "Ghi chép bằng hình",
+      "blurb": "Trang ghi chép vẽ tay trên giấy chấm, một màu vàng nhấn; hợp tóm tắt bài giảng.",
+      "group": "Phác thảo, bảng viết",
+      "look": [
+        "so-do"
+      ],
+      "topics": [
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "spreadsheet": {
+      "name": "Phim trong bảng tính",
+      "blurb": "Cả phim trong một bảng tính, ô là điểm ảnh, công thức kể chuyện; hợp số liệu, chi phí.",
+      "group": "Màn hình, giao diện",
+      "look": [
+        "man-hinh",
+        "du-lieu"
+      ],
+      "topics": [
+        "tai-chinh",
+        "kien-thuc",
+        "cong-so"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "spy-titles": {
+      "name": "Mở đầu phim điệp viên",
+      "blurb": "Giấy cắt bốn màu, bóng người chạy qua phông dựng từ chữ; hợp mở đầu sự kiện, trailer.",
+      "group": "Đồ hoạ, chữ",
+      "look": [
+        "chu-do-hoa",
+        "in-an"
+      ],
+      "topics": [
+        "ban-hang",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "stained-glass": {
+      "name": "Kính màu nhà thờ",
+      "blurb": "Ô kính màu trong sảnh đá tối, sống dậy nơi nắng chạm; hợp truyền thuyết, di sản, dịp lễ.",
+      "group": "Thủ công truyền thống",
+      "look": [
+        "thu-cong",
+        "anh-sang"
+      ],
+      "topics": [
+        "van-hoa",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "stick-explainer": {
+      "name": "Người que giải thích",
+      "blurb": "Người que trên giấy ấm, một màu nhấn, lập luận hiện ra trước mắt; hợp khoa học, xã hội.",
+      "group": "Phác thảo, bảng viết",
+      "look": [
+        "so-do",
+        "hoat-hinh"
+      ],
+      "topics": [
+        "kien-thuc",
+        "hai"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "swiss-motion": {
+      "name": "Đồ hoạ kiểu Thuỵ Sĩ",
+      "blurb": "Lưới ô chặt, một kiểu chữ, một màu tín hiệu, chuyển động chính xác; hợp nhận diện thương hiệu.",
+      "group": "Đồ hoạ, chữ",
+      "look": [
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "ban-hang",
+        "san-pham"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "teardown": {
+      "name": "Bóc tách sản phẩm",
+      "blurb": "Sản phẩm thật dựng từ bản vẽ kỹ thuật, tách từng lớp dưới đèn studio; hợp ra mắt phần cứng.",
+      "group": "Sơ đồ nét",
+      "look": [
+        "3d",
+        "so-do"
+      ],
+      "topics": [
+        "san-pham",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "telestrator": {
+      "name": "Phân tích trận bóng",
+      "blurb": "Cảnh trận đấu thật dừng, tua, vẽ vòng và mũi tên lên hình; hợp bình luận thể thao.",
+      "group": "Dựng phim tài liệu",
+      "look": [
+        "phim-cu",
+        "so-do"
+      ],
+      "topics": [
+        "tin-tuc",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "text-flash-cuts": {
+      "name": "Chữ loé cắt nhanh",
+      "blurb": "Thẻ chữ đen đỏ trắng chớp vài khung hình xen cảnh hình học; hợp trailer hồi hộp, mở đầu phim.",
+      "group": "Đồ hoạ, chữ",
+      "look": [
+        "chu-do-hoa",
+        "hoat-hinh"
+      ],
+      "topics": [
+        "ke-chuyen",
+        "ban-hang"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "thermal-camera": {
+      "name": "Camera đo nhiệt",
+      "blurb": "Nhìn qua camera nhiệt, sáng là nóng, có thang màu, điểm đo; hợp kiểm tra nhà cửa, điện.",
+      "group": "Bằng chứng, dụng cụ đo",
+      "look": [
+        "du-lieu",
+        "man-hinh"
+      ],
+      "topics": [
+        "kien-thuc",
+        "canh-bao"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "tilt-shift": {
+      "name": "Phố như mô hình",
+      "blurb": "Nơi chốn nhìn từ cao, nhoè trên dưới như mô hình đồ chơi; hợp quảng bá thành phố.",
+      "group": "3D, mô hình thu nhỏ",
+      "look": [
+        "3d"
+      ],
+      "topics": [
+        "van-hoa",
+        "ban-hang"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "transit-map": {
+      "name": "Sơ đồ tàu điện",
+      "blurb": "Sơ đồ tuyến tàu in trên giấy, các tuyến tự vẽ bằng ngòi bút sáng; hợp giao thông.",
+      "group": "Dữ liệu, bản đồ",
+      "look": [
+        "du-lieu",
+        "chu-do-hoa"
+      ],
+      "topics": [
+        "tin-tuc",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "ukiyoe": {
+      "name": "Tranh khắc gỗ Nhật",
+      "blurb": "Tranh khắc gỗ Nhật thời Edo sống dậy, lướt như mở cuộn tranh; hợp du lịch, văn hoá.",
+      "group": "Thủ công truyền thống",
+      "look": [
+        "in-an",
+        "thu-cong"
+      ],
+      "topics": [
+        "van-hoa",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "urban-sketch": {
+      "name": "Ký hoạ đường phố",
+      "blurb": "Ký hoạ bút nâu tại chỗ, màu nước loang lệch khỏi nét; hợp du lịch, kiến trúc.",
+      "group": "Hội hoạ, minh hoạ",
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "van-hoa",
+        "ban-hang"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "vintage-collage": {
+      "name": "Cắt dán tranh khắc cổ",
+      "blurb": "Tranh khắc, tem, ảnh cũ cắt viền trắng dán lên giấy màu; hợp lịch sử đồ vật.",
+      "group": "In ấn, tranh khắc",
+      "look": [
+        "in-an",
+        "phim-cu"
+      ],
+      "topics": [
+        "van-hoa",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "visual-investigation": {
+      "name": "Điều tra bằng hình ảnh",
+      "blurb": "Cảnh quay, ảnh, tài liệu một vụ việc thật đặt chung đồng hồ để đối chiếu; hợp kiểm chứng.",
+      "group": "Dựng phim tài liệu",
+      "look": [
+        "phim-cu",
+        "du-lieu"
+      ],
+      "topics": [
+        "tin-tuc",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "watercolor": {
+      "name": "Màu nước cọ lông",
+      "blurb": "Trang nhật ký tự vẽ bằng cọ màu nước, chữ viết tay; hợp phim thiên nhiên, du lịch.",
+      "group": "Hội hoạ, minh hoạ",
+      "look": [
+        "tranh-ve"
+      ],
+      "topics": [
+        "van-hoa",
+        "kien-thuc"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "white-model": {
+      "name": "Mô hình trắng chiếu sáng",
+      "blurb": "Mô hình trắng của nơi có thật, máy chiếu phủ số liệu từng lớp; hợp quy hoạch, đô thị.",
+      "group": "Dữ liệu, bản đồ",
+      "look": [
+        "3d",
+        "du-lieu"
+      ],
+      "topics": [
+        "kien-thuc",
+        "van-hoa"
+      ],
+      "vertical": false,
+      "needsMaterial": true
+    },
+    "whiteboard": {
+      "name": "Giải thích trên bảng trắng",
+      "blurb": "Chữ và hình tự viết từng nét trên bảng trắng, nam châm di chuyển; hợp giải thích, khoá học.",
+      "group": "Phác thảo, bảng viết",
+      "look": [
+        "so-do"
+      ],
+      "topics": [
+        "kien-thuc",
+        "cong-so"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    },
+    "woodcut": {
+      "name": "Tranh khắc gỗ",
+      "blurb": "Khối gỗ đen tự khắc, sáng chỉ nơi dao cắt, tối đa một màu; hợp truyện dân gian.",
+      "group": "In ấn, tranh khắc",
+      "look": [
+        "in-an"
+      ],
+      "topics": [
+        "van-hoa",
+        "ke-chuyen"
+      ],
+      "vertical": false,
+      "needsMaterial": false
+    }
+  },
+  "mine": {
+    "misa-flat-cartoon": {
+      "name": "Hoạt hình phẳng MISA",
+      "blurb": "Hoạt hình 2D phẳng khung dọc: nhân viên áo polo vàng MISA, thẻ giao diện lừa đảo bật lên, phụ đề tô màu.",
+      "look": [
+        "hoat-hinh",
+        "man-hinh"
+      ],
+      "topics": [
+        "cong-so",
+        "canh-bao",
+        "ke-chuyen"
+      ]
+    }
+  }
+}

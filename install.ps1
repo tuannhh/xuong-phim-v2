@@ -55,10 +55,10 @@
   if ($env:XUONG_SHORTCUT -ne '0') { try {
     $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Xưởng phim.lnk'
     $s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
-    $s.TargetPath = Join-Path $dir 'start.cmd'; $s.WorkingDirectory = $dir; $s.Description = 'Mở Xưởng phim (http://localhost:4710)'
+    $s.TargetPath = Join-Path $dir 'start.cmd'; $s.WorkingDirectory = $dir; $s.Description = 'Mở Xưởng phim (http://localhost:4730)'
     $s.Save()
     Write-Host "  OK  lối tắt trên màn hình: $lnk" -ForegroundColor Green
   } catch { Write-Host "  ! Không tạo được lối tắt trên màn hình: $($_.Exception.Message)" -ForegroundColor DarkYellow } }
   Write-Host ''
-  Write-Host "Xong. Mở xưởng: bấm đúp 'Xưởng phim' trên màn hình (hoặc $dir\start.cmd) -> http://localhost:4710" -ForegroundColor Green
+  Write-Host "Xong. Mở xưởng: bấm đúp 'Xưởng phim' trên màn hình (hoặc $dir\start.cmd) -> http://localhost:4730" -ForegroundColor Green
 }

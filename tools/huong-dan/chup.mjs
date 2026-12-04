@@ -1,14 +1,14 @@
 // Chụp màn hình THẬT của trang Xưởng phim cho video hướng dẫn (series/huong-dan-xuong-phim) và tự điền vị trí
 // các vùng cần zoom / con trỏ bấm vào episode.json (bước có "el": "<khoá>" → focus [x,y,w,h], cursor [x,y]).
 // Giao diện đổi → chạy lại: node tools/huong-dan/chup.mjs  rồi  pnpm ep series/huong-dan-xuong-phim/episodes/ep01 all
-// Cần xưởng đang chạy ở http://localhost:4710. Chỉ đọc + bấm thử trên trang, KHÔNG lưu gì (không bấm Tạo series / Lưu).
+// Cần xưởng đang chạy ở http://localhost:4730. Chỉ đọc + bấm thử trên trang, KHÔNG lưu gì (không bấm Tạo series / Lưu).
 // Email (tài khoản Google Drive) bị che trước khi chụp.
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, readJSON, writeJSON } from '../lib.mjs';
 import { launch } from './cdp.mjs';
 
-const URL0 = process.env.XUONG_URL || 'http://localhost:4710/';
+const URL0 = process.env.XUONG_URL || 'http://localhost:4730/';
 const EP = path.join(ROOT, 'series/huong-dan-xuong-phim/episodes/ep01');
 const W = 1440, H = 900, SCALE = 2;
 // series có phim đã dựng: chỉ định bằng HUONG_DAN_SERIES, không thì lấy series đầu tiên trên máy có MP4 (series của người dùng không có trên GitHub)

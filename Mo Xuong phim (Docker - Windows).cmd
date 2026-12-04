@@ -10,6 +10,6 @@ if not exist .env (
   notepad .env
 )
 docker compose up -d --build || (pause & exit /b 1)
-start "" http://localhost:4710
-echo Xuong phim dang chay o http://localhost:4710 - dung: docker compose stop
+start "" http://localhost:4730
+echo Xuong phim dang chay o http://localhost:4730 - dung: docker compose stop
 pause

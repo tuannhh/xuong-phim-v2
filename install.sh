@@ -46,7 +46,7 @@ main() {
   # cài thẳng trên máy (không Docker) → start.sh khỏi hỏi lại cách chạy
   echo thang > "$dir/.xuong-mode"
   if [ "$ask" = 1 ]; then bash "$dir/setup.sh" </dev/tty; else bash "$dir/setup.sh" </dev/null; fi
-  printf '\n\033[1;32mXong. Mở xưởng: bash "%s/start.sh"  →  http://localhost:4710\033[0m\n' "$dir"
+  printf '\n\033[1;32mXong. Mở xưởng: bash "%s/start.sh"  →  http://localhost:4730\033[0m\n' "$dir"
 }
 
 main "$@"

@@ -1,16 +1,16 @@
 // Thư mục xuất phim chung: mọi phim thành phẩm được chép về một chỗ dễ tìm trên ổ cứng.
 //   <thư mục xuất>/<Tên series>/EP01 - <tiêu đề>.mp4 (+ .srt)
-// Thứ tự chọn thư mục: biến XUONG_OUTPUT_DIR (Docker / ghi đè) → ~/.config/xuong-phim/settings.json → mặc định
+// Thứ tự chọn thư mục: biến XUONG_OUTPUT_DIR (Docker / ghi đè) → ~/.config/xuong-phim-v2/settings.json → mặc định
 // (macOS: ~/Movies/Xưởng phim, Linux: ~/Videos/Xưởng phim). Bản gốc vẫn ở series/<slug>/episodes/epNN/out/.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-export const CONF_DIR = process.env.XUONG_CONFIG_DIR || path.join(os.homedir(), '.config', 'xuong-phim');
+export const CONF_DIR = process.env.XUONG_CONFIG_DIR || path.join(os.homedir(), '.config', 'xuong-phim-v2');
 const SETTINGS = path.join(CONF_DIR, 'settings.json');
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 
-export const defaultOutputDir = () => path.join(os.homedir(), process.platform === 'darwin' ? 'Movies' : 'Videos', 'Xưởng phim');
+export const defaultOutputDir = () => path.join(os.homedir(), process.platform === 'darwin' ? 'Movies' : 'Videos', 'Xưởng phim v2');
 export const outputLocked = () => !!process.env.XUONG_OUTPUT_DIR; // Docker: thư mục do docker-compose quyết định
 export const outputDir = () => process.env.XUONG_OUTPUT_DIR || readJSON(SETTINGS, {}).outputDir || defaultOutputDir();
 // đường dẫn để HIỂN THỊ cho người dùng (trong Docker: đổi /data/output thành đường dẫn trên máy thật)

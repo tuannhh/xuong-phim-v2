@@ -1,9 +1,12 @@
 ---
-name: series
-description: Sản xuất series phim ngắn cho mạng xã hội (TikTok/Reels/Shorts/YouTube) trong Xưởng series tại ~/social-series-studio — người dùng đưa ý tưởng, số tập, thời lượng, phong cách, nhân vật; Claude lập kế hoạch sơ bộ từng tập để duyệt, rồi sản xuất tập được chọn: kịch bản chi tiết, storyboard, voice tiếng Việt (VieNeu qua tts-vi), chuyển động Remotion (hoặc HyperFrames / phong cách lemo-opuscar), SFX + nhạc nền tự tổng hợp, xuất MP4. Có nhân vật MISA áo polo vàng logo MISA. Dùng khi người dùng muốn làm series video, kênh social, phim ngắn nhiều tập, "lên kế hoạch series", "sản xuất tập", "làm tập 3", "/series", hoặc sửa một tập đã làm trong xưởng.
+name: series-v2
+description: (Xưởng phim v2 — D:\MISA-project\xuong-phim-v2; chọn được động cơ hình Remotion / LumReels / lemo-opuscar) Sản xuất series phim ngắn cho mạng xã hội (TikTok/Reels/Shorts/YouTube) trong Xưởng series tại ~/social-series-studio — người dùng đưa ý tưởng, số tập, thời lượng, phong cách, nhân vật; Claude lập kế hoạch sơ bộ từng tập để duyệt, rồi sản xuất tập được chọn: kịch bản chi tiết, storyboard, voice tiếng Việt (VieNeu qua tts-vi), chuyển động Remotion (hoặc HyperFrames / phong cách lemo-opuscar), SFX + nhạc nền tự tổng hợp, xuất MP4. Có nhân vật MISA áo polo vàng logo MISA. Dùng khi người dùng muốn làm series video, kênh social, phim ngắn nhiều tập, "lên kế hoạch series", "sản xuất tập", "làm tập 3", "/series", hoặc sửa một tập đã làm trong xưởng.
 ---
 
-# Xưởng series — quy trình
+# Xưởng series v2 — quy trình
+
+> Đây là skill của **Xưởng phim v2** (`D:\MISA-project\xuong-phim-v2`). Skill `series` cài sẵn trong `~/.claude/skills` là của Xưởng phim v1 — KHÔNG dùng nó khi làm việc trong v2.
+> Mỗi series có **động cơ hình** (`bible.engine`): `remotion` (như v1), `lumreels`, `lemo`. Hai động cơ sau đọc mục "Động cơ hình LumReels / lemo-opuscar" ở cuối file — kịch bản viết khác hẳn Remotion.
 
 Xưởng: `~/social-series-studio` (git). Đọc `CLAUDE.md` của xưởng và `docs/reference.md` (template cảnh, tư thế nhân vật, SFX, nhạc, theme) trước khi viết file tập.
 Mọi lệnh chạy từ thư mục xưởng: `pnpm series …` / `pnpm ep <thư-mục-tập> …`.
@@ -81,6 +84,7 @@ Khi được gọi kiểu này:
 | `plan` | Mục 1 bước 2–5: viết `plan.json` (`brief` tóm tắt + đủ `brief.episodes` tập, `status:"de-xuat"`); giữ nguyên tập đã `duyet` hoặc đã có `episode.json` trừ khi góp ý yêu cầu đổi; tập có trường `batch` (đợt thêm tập) giữ nguyên `batch` và nội dung theo đợt đó; `pnpm series plan <slug>` | có `plan.json` đủ tập — KHÔNG viết `episode.json` |
 | `plan-add` | Đợt thêm tập cho series đang chạy (câu lệnh ghi `Đợt: <id>` + các số tập phải viết). Đọc `brief.json` → `batches[]` mục `id` đó: `count`, `idea` (nội dung cần thêm), `sourceMode` + tư liệu riêng của đợt (đã đọc sẵn ở `.studio/tu-lieu-<id>/index.md`). Đọc các tập đã có trong `plan.json` để KHÔNG trùng góc nhìn/tình huống. Thêm vào `plan.json` đúng các số tập được giao (thay mục cùng số nếu đã có — là lập lại đợt theo góp ý), mỗi tập `batch:"<id>"`, `status:"de-xuat"`, cùng cấu trúc tập thường, đứng độc lập. Dùng đúng dàn nhân vật trong `bible.json` (không thêm/đổi nhân vật chính). **Không sửa, không xoá tập nào khác** (máy chủ khôi phục nếu bị đổi). `pnpm series plan <slug>` | có đủ các tập mới trong `plan.json` — KHÔNG viết `episode.json` |
 | `script <n>` | (Có tư liệu → đọc theo mục "Tư liệu" trước.) Mục 2 bước 1–3 cho tập n: `pnpm series ep` (nếu chưa có khung) → viết `episode.json` → `check` sạch → `script` → `storyboard` báo `✓ bố cục`; tự xem ảnh storyboard và sửa cho đạt | có `script.md` + storyboard sạch — KHÔNG đọc voice, KHÔNG render |
+| `lemo <n>` | Chỉ cho tập `engine: lemo`. Máy chủ đã chạy `prep` (giọng + mốc + `build/lemo/BRIEF.md`). Làm đúng mục "Giai đoạn lemo" bên dưới: dựng `build/lemo/hinh.mp4` | có `hinh.mp4` đúng thời lượng, không giọng, không phụ đề — KHÔNG chạy `ep … render` (máy chủ tự ghép) |
 | `fix <n>` | Đọc `gop-y.md`, sửa `episode.json` (chỉ phần bị góp ý), `check` → `script` → `storyboard`. Nếu tập đã có `out/epNN.mp4` thì chạy tiếp `pnpm ep <dir> all` để ra bản mới (voice chỉ đọc lại câu đổi) | storyboard sạch (và MP4 mới nếu trước đó đã có MP4) |
 
 ## Tư liệu người dùng (`brief.sourceMode`)
@@ -106,10 +110,45 @@ Câu trả lời cuối cùng: tối đa 6 dòng tiếng Việt, câu đầy đ�
 
 Gọi `/series <slug>` trong chat mà series đã có `brief.json` → dùng nó làm brief, bỏ bước hỏi ở mục 0 (phần còn lại theo quy trình thường, có Artifact/SendUserFile).
 
-## Engine
+## Động cơ hình LumReels / lemo-opuscar (v2)
 
-- **remotion** (mặc định) — mọi thứ ở trên.
-- **lemo-opuscar** — khi người dùng muốn phong cách nghệ thuật (sơn dầu, màu nước, ukiyo-e…; danh mục 100 phong cách ở `docs/lemo-styles.md`, cập nhật bằng `pnpm series styles`): gọi skill `lemo-opuscar:lemo-opuscar` cho tập đó với kịch bản đã duyệt; voice vẫn lấy từ `pnpm ep <dir> voice` (voice/*.wav + dur.json); xuất về `out/<id>.mp4`.
+Thư viện phong cách chung (Xưởng phim + Của tôi + LumReels + lemo, nhãn ở `data/phong-cach.json`): `docs/phong-cach.md` — chạy lại `pnpm styles` khi thư viện cập nhật.
+Người dùng chọn phong cách TRƯỚC ở trang thư viện rồi mới điền đề bài: `brief.engine` + `brief.look` → `bible.engine` + `bible.style` (phong cách Xưởng phim = `engine: remotion`, `brief.style` = kiểu kể). Một tập có thể đổi riêng: `episode.style` (cùng động cơ) — chỉ khi góp ý yêu cầu.
+**Trước khi lập kế hoạch / viết kịch bản series LumReels hoặc lemo: đọc `series/<slug>/.studio/phong-cach.md`** (máy chủ ghi trước mỗi lần gọi AI). LumReels: file chứa nguyên bản mô tả của mẫu — mỗi nhịp điền đúng "Ô nội dung" (mục 3), chia cảnh theo mục 10, tránh nội dung "Không hợp" (mục 2). lemo: file trỏ tới `STYLE.md` trên máy. `bible.visualNotes` = ghi chú hình chung của series (gửi kèm mọi tập). Không viết logo MISA vào `props.visual`: thẻ MISA (logo bản đầy đủ + tên series + `cta`) do xưởng ghép cuối phim (`bible.brandCard`: outro | both | none).
+
+**Kịch bản (giai đoạn `script`) cho tập `lumreels` / `lemo`** — `episode.json` gọn hơn Remotion:
+```json
+{ "id": "ep01", "number": 1, "title": "…", "logline": "…", "target": 60,
+  "notes": "chỉ đạo hình chung cho cả tập (tuỳ chọn, ≤ 800 ký tự)",
+  "scenes": [
+    { "id": "s1", "type": "beat", "props": { "visual": "mô tả hình cho nhịp này: thấy gì, chữ/số nào hiện" }, "lines": ["Câu thoại 1", { "speaker": "lan", "text": "Câu có người nói" }] }
+  ] }
+```
+- Chỉ dùng cảnh `type: "beat"` (một nhịp hình, 1–3 câu). Không có template, nhân vật vẽ, tư thế, bối cảnh, nhãn bật — hình do động cơ phong cách vẽ theo `props.visual` + đúng mốc lời đọc.
+- Lời thoại, giọng (nam/nữ đúng giới), hook 3 giây, không bịa số liệu, quy tắc an ninh mạng… vẫn như Remotion. Nhân vật trong `bible.characters` chỉ còn là **giọng đọc** (không vẽ người MISA, trừ khi phong cách có nhân vật và `notes` mô tả).
+- `props.visual` viết theo ngôn ngữ của phong cách (đọc mô tả trong `docs/phong-cach.md`; lemo: đọc thêm `~/lemo-opuscar/styles/<slug>/STYLE.md`). Chữ trên hình ngắn, tiếng Việt.
+- Chừa đáy khung cho phụ đề (Xưởng phim tự ghép phụ đề + giọng + hạ nhạc).
+- `check` → `script` → `storyboard` (storyboard = ảnh mẫu phong cách + bảng nhịp/lời/hình; không tốn AI, báo `✓ bố cục`).
+
+**Dựng**: `pnpm ep <dir> all`.
+- Thời lượng tập tối đa 5 phút (300 giây) — form và máy chủ chặn.
+- Nhạc nền LumReels: `bible.lumMusic` (auto | chill | upbeat | tense | playful | epic | retro-8bit | piano | news | none); nút "Đổi nhạc" trên trang tập ghi `episodes/epNN/nhac.json` rồi chạy `ep … music` (LumReels trộn lại tiếng, không vẽ lại hình — chữ ký nội dung không tính nhạc).
+- `lumreels`: voice → timing → gửi LumReels (http://127.0.0.1:4400, `D:\MISA-project\lumreels`) lời đọc có mốc + chỉ đạo hình → AI LumReels viết cảnh, tự kiểm, render (nhạc + SFX khớp chuyển động, không lời) → ghép giọng VieNeu + phụ đề → `out/<id>.mp4`. Nội dung + phong cách không đổi thì dùng lại hình cũ; `voice-fix` luôn dùng lại hình. Thêm `--force-hinh` để vẽ lại.
+- `lemo`: máy chủ chạy `prep` → gọi Claude giai đoạn `lemo <n>` → `render` ghép.
+
+### Giai đoạn lemo
+
+Đầu vào: `build/lemo/BRIEF.md` (phong cách, khung, thời lượng chính xác, lời đọc có mốc, thư mục làm việc `build/lemo/film/`). Thư viện: `~/lemo-opuscar` (đã `--add-dir`).
+1. Đọc `~/lemo-opuscar/AGENTS.md` (phần Style and story, Workflow), `DIRECTOR.md`, `TECHNIQUE.md`, `core/README.md` và `styles/<slug>/STYLE.md`. Đây là **chế độ không ai trả lời**: bỏ qua mọi bước hỏi người dùng (ngôn ngữ = tiếng Việt, không storyboard riêng, không phong cách ✦ — xưởng không tạo ảnh bằng AI).
+2. Viết `TREATMENT.md` trong `build/lemo/film/` theo lời đọc của tập (không theo phim demo), rồi dựng các trang + `build.sh` bằng công cụ `core/` (chạy từ `~/lemo-opuscar`, đường dẫn tuyệt đối tới thư mục phim). Thiếu gói hệ thống → ghi vào `.studio/ghi-chu.md` và dừng.
+3. Hình khớp **đúng mốc** từng câu trong BRIEF; tổng thời lượng đúng bằng số giây ghi trong BRIEF (±0,1 s).
+4. Âm thanh trong `hinh.mp4`: nhạc nền + SFX theo phong cách (công cụ lemo), **không giọng đọc, không phụ đề** — Xưởng phim ghép giọng VieNeu + phụ đề và tự hạ nhạc.
+5. Xuất `build/lemo/hinh.mp4` (H.264, khung đúng BRIEF). Tự kiểm: trích vài khung xem có đúng STYLE.md, chữ không tràn, đáy khung trống cho phụ đề.
+6. Không sửa `~/lemo-opuscar/core` hay `styles/`. Không để tiến trình nền chạy sau khi xong.
+7. Bộ đồ nghề của series (`.studio/lemo-kit/`, đường dẫn trong BRIEF): có thì dùng lại để các tập đồng nhất; chưa có thì chép phần dùng lại được vào đó sau khi dựng xong.
+8. Bản đồ: phim cho khán giả Việt Nam — bỏ luật bản đồ ở `DIRECTOR.md` mục 13; Hoàng Sa, Trường Sa thuộc Việt Nam, không vẽ đường đứt đoạn trên Biển Đông.
+9. "Phong cách của tôi" (`my/<slug>`, thư mục `~/lemo-my-styles`): đọc `STYLE.md` của nó + phong cách gốc `based_on`.
+
 - **hyperframes** — tuỳ chọn cho tập dựng bằng HTML+GSAP; ghim phiên bản `npx hyperframes@0.9.19` (CLI đã chạy được; chưa render thử tập nào trong xưởng — lần đầu dùng phải `init` + render một cảnh ngắn trước). Dùng `build/timed.json` cho thời điểm, `build/mix.wav` cho tiếng, font ở `assets/fonts/fonts.css`.
 
 ## Giới hạn cần nói thẳng với người dùng

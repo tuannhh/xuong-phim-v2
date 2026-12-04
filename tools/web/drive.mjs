@@ -2,7 +2,7 @@
 // - Quyền xin: drive.file — chỉ thấy/sửa file do xưởng tạo. Muốn lấy tư liệu từ Drive thì người dùng bấm cấp thêm
 //   drive.readonly (chỉ đọc). Không có quyền đọc vẫn tải được link đã chia sẻ "bất kỳ ai có đường liên kết".
 // - OAuth client (client id/secret do người dùng tạo trong Google Cloud) + token lưu NGOÀI repo:
-//   ~/.config/xuong-phim/google.json (quyền 600). Không bao giờ trả client secret/token về trình duyệt.
+//   ~/.config/xuong-phim-v2/google.json (quyền 600). Không bao giờ trả client secret/token về trình duyệt.
 // - Không thư viện ngoài: dùng fetch của Node.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -18,13 +18,13 @@ const URLS = BASE
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const SCOPE_READ = 'https://www.googleapis.com/auth/drive.readonly';
 const FOLDER = 'application/vnd.google-apps.folder';
-export const ROOT_FOLDER = 'Xưởng phim';
+export const ROOT_FOLDER = 'Xưởng phim v2';
 const CHUNK = 8 * 1024 * 1024; // bội số của 256 KiB theo yêu cầu của resumable upload
 
 export class DriveError extends Error {}
 
 // ───────── lưu cấu hình (ngoài repo)
-const CONF_DIR = process.env.XUONG_CONFIG_DIR || path.join(os.homedir(), '.config', 'xuong-phim');
+const CONF_DIR = process.env.XUONG_CONFIG_DIR || path.join(os.homedir(), '.config', 'xuong-phim-v2');
 const CONF = path.join(CONF_DIR, 'google.json');
 const load = () => { try { return JSON.parse(fs.readFileSync(CONF, 'utf8')); } catch { return {}; } };
 const save = (c) => {

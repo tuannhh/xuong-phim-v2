@@ -8,7 +8,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
-PORT="${PORT:-4710}"
+PORT="${PORT:-4730}"
 URL="http://localhost:$PORT"
 MODE_FILE="$ROOT/.xuong-mode"
 say() { printf '\n\033[1;33m▶ %s\033[0m\n' "$*"; }

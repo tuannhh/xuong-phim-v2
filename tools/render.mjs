@@ -1,6 +1,7 @@
 // Render bằng Remotion (bundle 1 lần): storyboard (ảnh tĩnh mỗi cảnh) hoặc video MP4.
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import { ROOT, copyDir, dirs, readJSON } from './lib.mjs';
@@ -21,7 +22,15 @@ export function preparePublic(epDir) {
   return pub;
 }
 
+// Font nhúng (assets/fonts/fonts-inline.json) do sync-fonts sinh lúc setup và bị gitignore — máy chưa chạy setup thì sinh ngay, không để bundle hỏng
+export function ensureFonts() {
+  if (fs.existsSync(path.join(ROOT, 'assets/fonts/fonts-inline.json'))) return;
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'tools/sync-fonts.mjs')], { cwd: ROOT, stdio: 'inherit' });
+  if (r.status !== 0) throw new Error('Thiếu font nhúng và không sinh được — chạy: node tools/sync-fonts.mjs');
+}
+
 async function make(epDir, publicDir) {
+  ensureFonts();
   const t = Date.now();
   const serveUrl = await bundle({ entryPoint: path.join(ROOT, 'remotion/index.ts'), publicDir, outDir: path.join(epDir, dirs().build, 'bundle') });
   console.log(`  bundle ${((Date.now() - t) / 1000).toFixed(1)}s`);
@@ -159,9 +168,31 @@ export async function renderVideo(epDir, { preview = false } = {}) {
   return output;
 }
 
+// Thẻ MISA (v2) ghép đầu/cuối phim LumReels / lemo — cache theo nội dung ở <series>/.studio/brand/<sig>.mp4 (không có tiếng; mux tự thêm khoảng lặng)
+export async function renderBrandCard(seriesDir, props) {
+  const { createHash } = await import('node:crypto');
+  const sig = createHash('sha1').update(JSON.stringify(props) + fs.statSync(path.join(ROOT, 'remotion/BrandCard.tsx')).mtimeMs).digest('hex').slice(0, 12);
+  const dir = path.join(seriesDir, '.studio', 'brand');
+  const output = path.join(dir, `${props.kind}-${sig}.mp4`);
+  if (fs.existsSync(output)) return output;
+  fs.mkdirSync(dir, { recursive: true });
+  ensureFonts();
+  const pub = path.join(seriesDir, '.build/public-brand');
+  fs.rmSync(pub, { recursive: true, force: true });
+  fs.mkdirSync(pub, { recursive: true });
+  copyDir(path.join(ROOT, 'assets/fonts'), path.join(pub, 'fonts'));
+  const serveUrl = await bundle({ entryPoint: path.join(ROOT, 'remotion/index.ts'), publicDir: pub, outDir: path.join(seriesDir, '.build/bundle-brand') });
+  const comp = await selectComposition({ serveUrl, id: 'BrandCard', inputProps: props });
+  const tmp = `${output}.part.mp4`;
+  await renderMedia({ composition: comp, serveUrl, inputProps: props, codec: 'h264', outputLocation: tmp, crf: 18, pixelFormat: 'yuv420p', muted: true, timeoutInMilliseconds: 120000 });
+  fs.renameSync(tmp, output);
+  return output;
+}
+
 // Bảng nhân vật của series (mọi tư thế) → <series>/characters.png
 // opts.faces (vd [1, -1]) → bảng kiểm tra hướng cử chỉ: characters-huong.png
 export async function renderCharacterSheet(seriesDir, characters, opts = {}) {
+  ensureFonts();
   const pub = path.join(seriesDir, '.build/public');
   fs.rmSync(pub, { recursive: true, force: true });
   fs.mkdirSync(pub, { recursive: true });

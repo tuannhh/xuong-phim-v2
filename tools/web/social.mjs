@@ -1,7 +1,7 @@
 // Đăng phim lên mạng xã hội của chính người dùng: Facebook Page (Reels), Instagram (Reels), YouTube (Shorts), TikTok.
 // - CHỈ đăng khi người dùng bấm "Đăng" hoặc tự đặt lịch (CLAUDE.md: xưởng không tự đăng). Lịch chạy trong máy chủ → máy phải bật lúc đến giờ.
 // - Khoá ứng dụng (Meta App, TikTok app; YouTube dùng chung OAuth client với Google Drive) + token lưu NGOÀI repo:
-//   ~/.config/xuong-phim/social.json (quyền 600). Lịch đăng + lịch sử: ~/.config/xuong-phim/social-posts.json.
+//   ~/.config/xuong-phim-v2/social.json (quyền 600). Lịch đăng + lịch sử: ~/.config/xuong-phim-v2/social-posts.json.
 //   Không bao giờ trả secret/token về trình duyệt.
 // - Mỗi "kênh" (đích đăng) có id dạng fb:<page> · ig:<ig-user> · yt:<channel> · tt:<open_id>. Một tài khoản Meta → nhiều Trang + Instagram.
 // - Không thư viện ngoài: fetch của Node. XUONG_SOCIAL_BASE → mọi API trỏ về máy chủ giả lập (kiểm thử).
