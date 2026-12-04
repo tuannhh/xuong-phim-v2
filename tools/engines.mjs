@@ -203,7 +203,7 @@ export async function render(epDir, { bible, episode, preview = false, force = f
   }
   if (preview) return console.log(`hình: ${hinh}`);
   const out = path.join(epDir, 'out', `${episode.id}${D.out}.mp4`);
-  muxLumreels(epDir, { timed, audio, hinh, out, captions: (episode.captions ?? bible.captions) !== false });
+  muxLumreels(epDir, { timed, audio, hinh, out, engine, captions: (episode.captions ?? bible.captions) !== false });
   const srt = path.join(b, `${episode.id}${D.out}.srt`);
   const shift = await addBrandCards(epDir, { bible, episode, timed, out });
   if (fs.existsSync(srt)) fs.writeFileSync(out.replace(/\.mp4$/, '.srt'), shiftSrt(fs.readFileSync(srt, 'utf8'), shift));

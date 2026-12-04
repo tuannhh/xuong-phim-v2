@@ -220,7 +220,7 @@ const hasAudio = (f) => {
 };
 
 // ───────── ghép: hình LumReels + giọng Xưởng phim + phụ đề → out/<id>.mp4
-export function muxLumreels(epDir, { timed, audio, hinh, out, captions = true, log = console.log }) {
+export function muxLumreels(epDir, { timed, audio, hinh, out, captions = true, engine = 'lumreels', log = console.log }) {
   const D = dirs();
   const b = path.join(epDir, D.build);
   const dur = (timed.durationInFrames / timed.fps).toFixed(3);
@@ -249,7 +249,7 @@ export function muxLumreels(epDir, { timed, audio, hinh, out, captions = true, l
   ].join(';');
   const tmp = path.join(b, 'lr-final.mp4');
   args.push('-filter_complex', fc, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', dur, '-movflags', '+faststart', tmp);
-  log('lumreels: ghép hình + giọng + phụ đề…');
+  log(`${engine}: ghép hình + giọng + phụ đề…`);
   r = spawnSync('ffmpeg', args, { encoding: 'utf8', cwd: b }); // cwd = build → đường dẫn phụ đề tương đối (tránh lỗi thoát ký tự ổ đĩa của bộ lọc ass)
   if (r.status !== 0 || !fs.existsSync(tmp)) throw new Error(`ffmpeg ghép phim lỗi: ${r.stderr.slice(-600)}`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
