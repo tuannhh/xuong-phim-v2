@@ -8,7 +8,14 @@
       "topics": [
         "kien-thuc",
         "van-hoa"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nam",
+        "tone": "nam trầm kiểu phim tài liệu",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "101": {
       "look": [
@@ -16,7 +23,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "102": {
       "look": [
@@ -25,7 +39,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "103": {
       "look": [
@@ -33,7 +54,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "104": {
       "look": [
@@ -42,7 +70,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "105": {
       "look": [
@@ -50,7 +85,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "106": {
       "look": [
@@ -59,7 +101,14 @@
       "topics": [
         "kien-thuc",
         "tai-chinh"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "107": {
       "look": [
@@ -70,7 +119,14 @@
         "tin-tuc",
         "van-hoa",
         "tai-chinh"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "108": {
       "look": [
@@ -79,7 +135,14 @@
       "topics": [
         "ban-hang",
         "tai-chinh"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "109": {
       "look": [
@@ -90,7 +153,14 @@
         "tai-chinh",
         "tin-tuc",
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "110": {
       "look": [
@@ -100,7 +170,14 @@
       "topics": [
         "van-hoa",
         "kien-thuc"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "111": {
       "look": [
@@ -109,7 +186,14 @@
       "topics": [
         "ban-hang",
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "112": {
       "look": [
@@ -119,7 +203,14 @@
       "topics": [
         "van-hoa",
         "tai-chinh"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "113": {
       "look": [
@@ -129,7 +220,14 @@
       "topics": [
         "cong-so",
         "kien-thuc"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "114": {
       "look": [
@@ -138,7 +236,14 @@
       "topics": [
         "kien-thuc",
         "thieu-nhi"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "115": {
       "look": [
@@ -148,7 +253,14 @@
       "topics": [
         "kien-thuc",
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "116": {
       "look": [
@@ -158,7 +270,14 @@
       "topics": [
         "kien-thuc",
         "tai-chinh"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "117": {
       "look": [
@@ -168,7 +287,14 @@
       "topics": [
         "thieu-nhi",
         "kien-thuc"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "118": {
       "look": [
@@ -177,7 +303,14 @@
       ],
       "topics": [
         "tai-chinh"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "119": {
       "look": [
@@ -187,7 +320,14 @@
       "topics": [
         "cong-so",
         "tai-chinh"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "120": {
       "look": [
@@ -198,7 +338,14 @@
         "kien-thuc",
         "thieu-nhi",
         "tai-chinh"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "121": {
       "look": [
@@ -207,7 +354,14 @@
       "topics": [
         "tin-tuc",
         "van-hoa"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "122": {
       "look": [
@@ -216,7 +370,14 @@
       "topics": [
         "tai-chinh",
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "123": {
       "look": [
@@ -226,7 +387,14 @@
       "topics": [
         "van-hoa",
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "124": {
       "look": [
@@ -236,7 +404,14 @@
       "topics": [
         "tai-chinh",
         "tin-tuc"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "125": {
       "look": [
@@ -245,7 +420,14 @@
       "topics": [
         "van-hoa",
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "126": {
       "look": [
@@ -255,7 +437,14 @@
       "topics": [
         "canh-bao",
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "127": {
       "look": [
@@ -265,7 +454,14 @@
       "topics": [
         "tai-chinh",
         "van-hoa"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "128": {
       "look": [
@@ -275,7 +471,14 @@
       "topics": [
         "tai-chinh",
         "van-hoa"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "129": {
       "look": [
@@ -285,7 +488,14 @@
         "ke-chuyen",
         "van-hoa",
         "tai-chinh"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "130": {
       "look": [
@@ -295,7 +505,14 @@
       "topics": [
         "san-pham",
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "131": {
       "look": [
@@ -303,7 +520,14 @@
       ],
       "topics": [
         "kien-thuc"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "132": {
       "look": [
@@ -313,7 +537,14 @@
       "topics": [
         "tai-chinh",
         "kien-thuc"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "133": {
       "look": [
@@ -323,7 +554,14 @@
       "topics": [
         "san-pham",
         "cong-so"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "134": {
       "look": [
@@ -333,7 +571,14 @@
       "topics": [
         "thieu-nhi",
         "van-hoa"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "135": {
       "look": [
@@ -342,7 +587,14 @@
       "topics": [
         "canh-bao",
         "kien-thuc"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "136": {
       "look": [
@@ -352,7 +604,14 @@
       "topics": [
         "tin-tuc",
         "tai-chinh"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "137": {
       "look": [
@@ -361,7 +620,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "138": {
       "look": [
@@ -371,7 +637,14 @@
       "topics": [
         "kien-thuc",
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "139": {
       "look": [
@@ -380,7 +653,14 @@
       "topics": [
         "kien-thuc",
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "140": {
       "look": [
@@ -390,7 +670,14 @@
       "topics": [
         "ban-hang",
         "van-hoa"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "141": {
       "look": [
@@ -400,7 +687,14 @@
         "kien-thuc",
         "tai-chinh",
         "san-pham"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "142": {
       "look": [
@@ -409,7 +703,14 @@
       ],
       "topics": [
         "tai-chinh"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "143": {
       "look": [
@@ -420,7 +721,14 @@
         "hai",
         "canh-bao",
         "tai-chinh"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "144": {
       "look": [
@@ -430,7 +738,14 @@
       "topics": [
         "tai-chinh",
         "van-hoa"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "001": {
       "look": [
@@ -438,7 +753,14 @@
       ],
       "topics": [
         "kien-thuc"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nam",
+        "tone": "nam trẻ, chậm, hơi bí ẩn",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "002": {
       "look": [
@@ -447,7 +769,14 @@
       "topics": [
         "kien-thuc",
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "trầm, nhẹ như kể chuyện phim tài liệu",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "003": {
       "look": [
@@ -456,7 +785,14 @@
       "topics": [
         "hai",
         "cong-so"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "004": {
       "look": [
@@ -465,7 +801,14 @@
       ],
       "topics": [
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nam",
+        "tone": "nam trầm, thì thầm kiểu tài liệu bí ẩn",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "005": {
       "look": [
@@ -473,7 +816,14 @@
       ],
       "topics": [
         "kien-thuc"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "trẻ, ấm, hơi tinh nghịch",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "006": {
       "look": [
@@ -483,7 +833,14 @@
       "topics": [
         "van-hoa",
         "kien-thuc"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nam",
+        "tone": "nam kể chuyện, hơi hài hước",
+        "pace": "nhanh",
+        "optional": false
+      }
     },
     "007": {
       "look": [
@@ -491,7 +848,14 @@
       ],
       "topics": [
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "008": {
       "look": [
@@ -501,7 +865,14 @@
       "topics": [
         "thieu-nhi",
         "kien-thuc"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nu",
+        "tone": "nữ trẻ, vui, rõ chữ cho trẻ em",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "009": {
       "look": [
@@ -510,7 +881,14 @@
       ],
       "topics": [
         "tai-chinh"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "010": {
       "look": [
@@ -518,7 +896,14 @@
       ],
       "topics": [
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nam",
+        "tone": "nam hào hứng kiểu YouTuber game",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "011": {
       "look": [
@@ -528,7 +913,14 @@
       "topics": [
         "kien-thuc",
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nu",
+        "tone": "nữ trẻ, thân thiện",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "012": {
       "look": [
@@ -537,7 +929,14 @@
       "topics": [
         "ke-chuyen",
         "van-hoa"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nam",
+        "tone": "nam trầm, ngắt nghỉ dài khi đọc trích dẫn",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "014": {
       "look": [
@@ -545,7 +944,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "015": {
       "look": [
@@ -553,7 +959,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "016": {
       "look": [
@@ -562,7 +975,14 @@
       "topics": [
         "ban-hang",
         "san-pham"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "017": {
       "look": [
@@ -572,7 +992,14 @@
       "topics": [
         "ban-hang",
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "018": {
       "look": [
@@ -580,7 +1007,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "019": {
       "look": [
@@ -588,7 +1022,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "020": {
       "look": [
@@ -596,7 +1037,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "021": {
       "look": [
@@ -605,7 +1053,14 @@
       "topics": [
         "tai-chinh",
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "022": {
       "look": [
@@ -613,7 +1068,14 @@
       ],
       "topics": [
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "023": {
       "look": [
@@ -623,7 +1085,14 @@
       "topics": [
         "van-hoa",
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nam",
+        "tone": "nam trầm, kể khớp từng chữ trên màn hình",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "024": {
       "look": [
@@ -631,7 +1100,14 @@
       ],
       "topics": [
         "van-hoa"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nam",
+        "tone": "nam trầm ấm, đọc từng cụm chữ trên màn hình",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "025": {
       "look": [
@@ -640,7 +1116,14 @@
       "topics": [
         "van-hoa",
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "giọng kể trầm, ngắt nhịp ở dấu ba chấm",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "026": {
       "look": [
@@ -649,7 +1132,14 @@
       "topics": [
         "thieu-nhi",
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nu",
+        "tone": "nữ ấm, thì thầm như kể chuyện ru ngủ",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "027": {
       "look": [
@@ -658,7 +1148,14 @@
       "topics": [
         "kien-thuc",
         "san-pham"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nam",
+        "tone": "nam rõ chữ, điềm tĩnh",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "028": {
       "look": [
@@ -666,7 +1163,14 @@
       ],
       "topics": [
         "van-hoa"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "giọng kể hài hước",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "029": {
       "look": [
@@ -674,7 +1178,14 @@
       ],
       "topics": [
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "030": {
       "look": [
@@ -682,7 +1193,14 @@
       ],
       "topics": [
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "031": {
       "look": [
@@ -691,7 +1209,14 @@
       ],
       "topics": [
         "van-hoa"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "032": {
       "look": [
@@ -700,7 +1225,14 @@
       "topics": [
         "thieu-nhi",
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "033": {
       "look": [
@@ -708,7 +1240,14 @@
       ],
       "topics": [
         "van-hoa"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "034": {
       "look": [
@@ -717,7 +1256,14 @@
       ],
       "topics": [
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "035": {
       "look": [
@@ -725,7 +1271,14 @@
       ],
       "topics": [
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "036": {
       "look": [
@@ -733,7 +1286,14 @@
       ],
       "topics": [
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "037": {
       "look": [
@@ -743,7 +1303,14 @@
       "topics": [
         "ban-hang",
         "san-pham"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "038": {
       "look": [
@@ -753,7 +1320,14 @@
       "topics": [
         "ban-hang",
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "039": {
       "look": [
@@ -763,7 +1337,14 @@
       "topics": [
         "ban-hang",
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nam",
+        "tone": "nam trầm khàn kiểu trailer phim",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "040": {
       "look": [
@@ -771,7 +1352,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "041": {
       "look": [
@@ -779,7 +1367,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "042": {
       "look": [
@@ -789,7 +1384,14 @@
       "topics": [
         "tai-chinh",
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "043": {
       "look": [
@@ -798,7 +1400,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nu",
+        "tone": "nữ ấm, nhẹ nhàng, chỉ đọc một câu trấn an",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "044": {
       "look": [
@@ -807,7 +1416,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "045": {
       "look": [
@@ -816,7 +1432,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "046": {
       "look": [
@@ -824,7 +1447,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "047": {
       "look": [
@@ -833,7 +1463,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "048": {
       "look": [
@@ -841,7 +1478,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "049": {
       "look": [
@@ -849,7 +1493,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "050": {
       "look": [
@@ -859,7 +1510,14 @@
       "topics": [
         "ban-hang",
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "051": {
       "look": [
@@ -868,7 +1526,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "052": {
       "look": [
@@ -878,7 +1543,14 @@
       "topics": [
         "ban-hang",
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "053": {
       "look": [
@@ -886,7 +1558,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "054": {
       "look": [
@@ -895,7 +1574,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "055": {
       "look": [
@@ -903,7 +1589,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "056": {
       "look": [
@@ -913,7 +1606,14 @@
       "topics": [
         "ban-hang",
         "san-pham"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "057": {
       "look": [
@@ -922,7 +1622,14 @@
       "topics": [
         "ban-hang",
         "thieu-nhi"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "058": {
       "look": [
@@ -930,7 +1637,14 @@
       ],
       "topics": [
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "059": {
       "look": [
@@ -938,7 +1652,14 @@
       ],
       "topics": [
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nu",
+        "tone": "nữ trầm ấm, đọc câu mở và câu kết",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "060": {
       "look": [
@@ -947,7 +1668,14 @@
       "topics": [
         "thieu-nhi",
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "ấm, thì thầm vừa phải như kể chuyện",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "061": {
       "look": [
@@ -956,7 +1684,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "062": {
       "look": [
@@ -964,7 +1699,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "063": {
       "look": [
@@ -974,7 +1716,14 @@
       "topics": [
         "hai",
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "064": {
       "look": [
@@ -984,7 +1733,14 @@
       "topics": [
         "ban-hang",
         "thieu-nhi"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "065": {
       "look": [
@@ -992,7 +1748,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "066": {
       "look": [
@@ -1000,7 +1763,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "067": {
       "look": [
@@ -1008,7 +1778,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "068": {
       "look": [
@@ -1018,7 +1795,14 @@
       "topics": [
         "ban-hang",
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nam",
+        "tone": "nam trầm, giả giọng Ý cường điệu, vui",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "069": {
       "look": [
@@ -1027,7 +1811,14 @@
       ],
       "topics": [
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "trầm ấm, như kể chuyện trước giờ ngủ",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "070": {
       "look": [
@@ -1036,7 +1827,14 @@
       "topics": [
         "ban-hang",
         "van-hoa"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "071": {
       "look": [
@@ -1045,7 +1843,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "072": {
       "look": [
@@ -1053,7 +1858,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "ấm, như đang mỉm cười",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "073": {
       "look": [
@@ -1061,7 +1873,14 @@
       ],
       "topics": [
         "kien-thuc"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "thì thầm, tò mò kiểu phim tài liệu",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "074": {
       "look": [
@@ -1069,7 +1888,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "075": {
       "look": [
@@ -1078,7 +1904,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "người dẫn quảng cáo kiểu cũ, hào hứng",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "076": {
       "look": [
@@ -1086,7 +1919,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "077": {
       "look": [
@@ -1095,7 +1935,14 @@
       "topics": [
         "hai",
         "cong-so"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "078": {
       "look": [
@@ -1103,7 +1950,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "079": {
       "look": [
@@ -1113,7 +1967,14 @@
       "topics": [
         "van-hoa",
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "080": {
       "look": [
@@ -1121,7 +1982,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "081": {
       "look": [
@@ -1130,7 +1998,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "082": {
       "look": [
@@ -1138,7 +2013,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "083": {
       "look": [
@@ -1147,7 +2029,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "084": {
       "look": [
@@ -1156,7 +2045,14 @@
       "topics": [
         "ban-hang",
         "van-hoa"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "085": {
       "look": [
@@ -1164,7 +2060,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "086": {
       "look": [
@@ -1173,7 +2076,14 @@
       "topics": [
         "thieu-nhi",
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "nu",
+        "tone": "nữ ấm, thì thầm như hát ru",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "087": {
       "look": [
@@ -1182,7 +2092,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "088": {
       "look": [
@@ -1191,7 +2108,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "089": {
       "look": [
@@ -1199,7 +2123,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "090": {
       "look": [
@@ -1208,7 +2139,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "091": {
       "look": [
@@ -1216,7 +2154,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "092": {
       "look": [
@@ -1224,7 +2169,14 @@
       ],
       "topics": [
         "kien-thuc"
-      ]
+      ],
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "trầm ấm, kiểu phim tài liệu",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "093": {
       "look": [
@@ -1233,7 +2185,14 @@
       "topics": [
         "ban-hang",
         "thieu-nhi"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "094": {
       "look": [
@@ -1242,7 +2201,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "095": {
       "look": [
@@ -1251,7 +2217,14 @@
       "topics": [
         "ban-hang",
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "096": {
       "look": [
@@ -1259,7 +2232,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "097": {
       "look": [
@@ -1267,7 +2247,14 @@
       ],
       "topics": [
         "ban-hang"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "098": {
       "look": [
@@ -1275,7 +2262,14 @@
       ],
       "topics": [
         "hai"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "099": {
       "look": [
@@ -1284,7 +2278,14 @@
       "topics": [
         "ban-hang",
         "san-pham"
-      ]
+      ],
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     }
   },
   "lemo": {
@@ -1300,7 +2301,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, câu ngắn, nói điều hiện vật cho thấy",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "art-deco": {
       "name": "Áp phích Art Deco",
@@ -1315,7 +2323,14 @@
         "van-hoa"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "phát thanh viên thời 1920–30, qua loa/radio",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "ascii-crt": {
       "name": "Màn hình chữ ASCII",
@@ -1330,7 +2345,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "giọng máy đã qua bộ lọc, ít câu ngắn",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "assembly-line-diagram": {
       "name": "Nhà máy cắt lớp",
@@ -1344,7 +2366,14 @@
         "san-pham"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, mỗi câu một ý, như người giảng giải",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "backrooms": {
       "name": "Băng quay phòng vô tận",
@@ -1357,7 +2386,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "loa thông báo công ty: bình tĩnh, lạnh, có tiếng vọng",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "bauhaus-shapes": {
       "name": "Hình khối Bauhaus",
@@ -1371,7 +2407,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "rõ ràng, gọn, hình vẫn đọc được khi không lời",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "blueprint": {
       "name": "Bản vẽ kỹ thuật xanh",
@@ -1385,7 +2428,14 @@
         "san-pham"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "khô, tiết chế, như đọc ghi chú thiết kế",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "brick-toy": {
       "name": "Gạch đồ chơi lắp ghép",
@@ -1400,7 +2450,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "người kể ấm áp, câu ngắn, có khoảng thở",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "briefing-board": {
       "name": "Bảng trắng họp kỹ thuật",
@@ -1415,7 +2472,14 @@
         "cong-so"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, tự tin như phòng họp giao ban",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "caption-news": {
       "name": "Bản tin chữ to",
@@ -1430,7 +2494,14 @@
         "kien-thuc"
       ],
       "vertical": true,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "một người dẫn, nhanh gọn kiểu tin mạng xã hội",
+        "pace": "nhanh",
+        "optional": false
+      }
     },
     "cel-anime-80s": {
       "name": "Hoạt hình Nhật xưa",
@@ -1445,7 +2516,14 @@
         "ban-hang"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "dialogue",
+        "gender": "",
+        "tone": "kiểu lồng tiếng anime, câu ngắn; giọng phụ qua điện thoại",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "chalkboard": {
       "name": "Bảng đen phấn trắng",
@@ -1459,7 +2537,14 @@
         "van-hoa"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "một giọng thầy cô bình tĩnh, câu ngắn",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "circuit-board": {
       "name": "Bảng mạch điện tử",
@@ -1474,7 +2559,14 @@
         "san-pham"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "rõ ràng, mỗi câu đi kèm một chuyển động trên mạch",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "city-symphony": {
       "name": "Bản giao hưởng thành phố",
@@ -1489,7 +2581,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "colored-pencil": {
       "name": "Tranh chì màu khoa học",
@@ -1503,7 +2602,14 @@
         "thieu-nhi"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "ấm, gần gũi, nhẹ nhàng",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "comic-history": {
       "name": "Truyện tranh lịch sử",
@@ -1519,7 +2625,14 @@
         "hai"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "khô, hơi hóm hỉnh",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "countdown": {
       "name": "Đếm ngược chia màn hình",
@@ -1532,7 +2645,14 @@
         "tin-tuc"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "rõ, gần, chỉ chen vào khoảng lặng của âm thanh gốc",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "crayon-book": {
       "name": "Sách tranh bút sáp",
@@ -1546,7 +2666,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "người kể mềm, ấm, câu ngắn có hơi thở",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "crayon-world": {
       "name": "Thế giới bút sáp 3D",
@@ -1561,7 +2688,14 @@
         "thieu-nhi"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "dark-documentary": {
       "name": "Tài liệu quét radar",
@@ -1576,7 +2710,14 @@
         "van-hoa"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "trầm, kiểu phim tài liệu",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "dark-keynote": {
       "name": "Ra mắt phần mềm",
@@ -1590,7 +2731,14 @@
         "ban-hang"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "tự tin, tiết chế, câu khẳng định ngắn",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "data-physical": {
       "name": "Số liệu thành khối thật",
@@ -1605,7 +2753,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, chính xác, câu ngắn",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "dataviz": {
       "name": "Kể chuyện bằng biểu đồ",
@@ -1620,7 +2775,14 @@
         "tai-chinh"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, trung tính",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "desktop-flythrough": {
       "name": "Bàn làm việc ứng dụng",
@@ -1635,7 +2797,14 @@
         "cong-so"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "rõ ràng, câu ngắn, mỗi câu một ý",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "double-exposure": {
       "name": "Ảnh chồng hai lớp",
@@ -1649,7 +2818,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "trầm lắng, như người kể chuyện, nhiều khoảng lặng",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "engraving": {
       "name": "Tranh khắc đồng",
@@ -1663,7 +2839,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "nhỏ nhẹ như người phụ trách bảo tàng",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "firefly-pointillism": {
       "name": "Chấm sáng đom đóm",
@@ -1677,7 +2860,14 @@
         "thieu-nhi"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "flat-space-explainer": {
       "name": "Phóng to vũ trụ",
@@ -1692,7 +2882,14 @@
         "thieu-nhi"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "thầy cô ấm áp, thong thả",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "flow-field": {
       "name": "Đường gió bằng mực",
@@ -1707,7 +2904,14 @@
         "tin-tuc"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, khách quan, dạy cách đọc hình",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "game-show": {
       "name": "Gameshow nhịp điệu",
@@ -1722,7 +2926,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "tiếng hô ngắn một đến ba chữ, đúng nhịp",
+        "pace": "nhanh",
+        "optional": true
+      }
     },
     "gilded-illumination": {
       "name": "Tranh tiểu hoạ dát vàng",
@@ -1737,7 +2948,14 @@
         "van-hoa"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "người kể chuyện, nhẹ nhàng, trang trọng",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "glass-product": {
       "name": "Sản phẩm thuỷ tinh 3D",
@@ -1752,7 +2970,14 @@
         "ban-hang"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "trầm, tiết chế kiểu ra mắt sản phẩm, rất ít câu",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "halftone-dossier": {
       "name": "Hồ sơ in chấm",
@@ -1767,7 +2992,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "hardcore-info": {
       "name": "Bản vẽ nét bổ đôi",
@@ -1781,7 +3013,14 @@
         "san-pham"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "trầm, bình tĩnh kiểu phim tài liệu",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "hd-2d": {
       "name": "Pixel trong mô hình 3D",
@@ -1796,7 +3035,14 @@
         "hai"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "người kể như sách truyện, chậm; nhân vật nói trong hộp thoại",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "hologram-hud": {
       "name": "Ảnh ba chiều viễn tưởng",
@@ -1811,7 +3057,14 @@
         "ban-hang"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, tự tin",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "impasto": {
       "name": "Sơn dầu dao bay",
@@ -1825,7 +3078,14 @@
         "ban-hang"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "ink-wash": {
       "name": "Tranh thuỷ mặc",
@@ -1840,7 +3100,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, ít câu, như lời đề trên tranh",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "instruction-manual": {
       "name": "Sách hướng dẫn lắp ráp",
@@ -1854,7 +3121,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, khô, như chính cuốn hướng dẫn đang nói",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "ipad-sketch": {
       "name": "Phác hoạ máy tính bảng",
@@ -1868,7 +3142,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "ấm, thong thả, như người vẽ vừa vẽ vừa nói",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "iso-infographic": {
       "name": "Sơ đồ khối góc nghiêng",
@@ -1884,7 +3165,14 @@
         "san-pham"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "rõ ràng, thân thiện, câu ngắn",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "isometric-picture-book": {
       "name": "Người tí hon góc nghiêng",
@@ -1899,7 +3187,14 @@
         "cong-so"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, đọc gọn, mỗi câu một hành động",
+        "pace": "nhanh",
+        "optional": false
+      }
     },
     "kino-montage": {
       "name": "Dựng phim cổ động",
@@ -1914,7 +3209,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "câu khẳng định ngắn, nhịp phim thời sự cũ",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "lidar-survey": {
       "name": "Quét laser địa hình",
@@ -1929,7 +3231,14 @@
         "van-hoa"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, mộc, câu khẳng định ngắn",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "living-screencast": {
       "name": "Linh vật quay màn hình",
@@ -1944,7 +3253,14 @@
         "cong-so"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, mỗi câu một tính năng",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "lowpoly-island": {
       "name": "Đảo khối đa giác",
@@ -1958,7 +3274,14 @@
         "hai"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "rõ, nhẹ nhàng, ít câu ngắn",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "manga-panels": {
       "name": "Trang truyện manga",
@@ -1973,7 +3296,14 @@
         "ban-hang"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "map-explainer": {
       "name": "Bản đồ 3D giải thích",
@@ -1987,7 +3317,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "rõ ràng, khách quan, nói rõ nguồn số liệu",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "marker-paper": {
       "name": "Bút dạ trên giấy",
@@ -2000,7 +3337,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, thong thả",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "memphis-diorama": {
       "name": "Mô hình phong cách Memphis",
@@ -2015,7 +3359,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "microgame": {
       "name": "Trò chơi siêu tốc",
@@ -2030,7 +3381,14 @@
         "san-pham"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "dialogue",
+        "gender": "",
+        "tone": "người dẫn hô lệnh dứt khoát, nhân vật chính chỉ phản ứng",
+        "pace": "nhanh",
+        "optional": false
+      }
     },
     "microscope": {
       "name": "Dưới kính hiển vi",
@@ -2043,7 +3401,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, chính xác",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "midcentury-toon": {
       "name": "Hoạt hình thập niên 50",
@@ -2058,7 +3423,14 @@
         "hai"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "giọng lớp học bình tĩnh, mỗi câu một mệnh đề",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "neon-tubes": {
       "name": "Biển đèn neon",
@@ -2072,7 +3444,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "news-package": {
       "name": "Bản tin truyền hình",
@@ -2087,7 +3466,14 @@
         "tai-chinh"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "người dẫn bản tin, mỗi đồ hoạ một câu",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "newsreel": {
       "name": "Thời sự thập niên 1920",
@@ -2101,7 +3487,14 @@
         "tin-tuc"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "nam",
+        "tone": "nam sáng, hào hứng, hơi đùa kiểu phát thanh cũ",
+        "pace": "nhanh",
+        "optional": false
+      }
     },
     "one-bit-dither": {
       "name": "Hai màu mực chấm",
@@ -2116,7 +3509,14 @@
         "van-hoa"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "one-line": {
       "name": "Tranh một nét liền",
@@ -2131,7 +3531,14 @@
         "ban-hang"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "ấm, ít câu ngắn, chừa chỗ cho nét vẽ",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "oscilloscope-math": {
       "name": "Toán trên máy hiện sóng",
@@ -2145,7 +3552,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "rõ ràng, điềm tĩnh, như người giảng",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "paper-lantern": {
       "name": "Đèn giấy khắc lớp",
@@ -2159,7 +3573,14 @@
         "van-hoa"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "ấm, như người kể chuyện bên bàn",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "paper-popup": {
       "name": "Sách giấy bật hình",
@@ -2174,7 +3595,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "người kể ấm, câu kiểu sách tranh",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "papercut-red": {
       "name": "Cắt giấy đỏ",
@@ -2188,7 +3616,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "người kể ấm, ít câu",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "pen-plotter": {
       "name": "Máy vẽ bút mực",
@@ -2202,7 +3637,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "pictogram-motion": {
       "name": "Biểu tượng chạy theo nhịp",
@@ -2216,7 +3658,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, một hai câu mỗi chương",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "pip-simulation": {
       "name": "Mô phỏng bầy nhân vật",
@@ -2231,7 +3680,14 @@
         "tai-chinh"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, giải thích điều mô phỏng cho thấy",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "pixel-rpg": {
       "name": "Trò chơi nhập vai 16-bit",
@@ -2245,7 +3701,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "ngôi thứ nhất, ít câu ngắn",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "pop-art": {
       "name": "Tranh Pop Art",
@@ -2259,7 +3722,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "ấm, hơi giống phát thanh viên",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "precise-mechanism": {
       "name": "Cơ cấu máy tô màu",
@@ -2274,7 +3744,14 @@
         "san-pham"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "đều, chừng mực",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "printed-long-take": {
       "name": "Tranh cào một cú máy",
@@ -2290,7 +3767,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "kể chuyện đi cùng hình, để trống đoạn lặng",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "risograph": {
       "name": "Bản in Risograph",
@@ -2304,7 +3788,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "thoải mái như trò chuyện, câu ngắn",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "rubber-hose": {
       "name": "Hoạt hình tay ống cổ",
@@ -2320,7 +3811,14 @@
         "thieu-nhi"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "nhân vật thời 1930: phát thanh viên, MC, qua lọc radio",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "satellite-briefing": {
       "name": "Báo cáo ảnh vệ tinh",
@@ -2334,7 +3832,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "nhà phân tích bình tĩnh, câu khẳng định ngắn",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "scifi-toon": {
       "name": "Hoạt hình hài viễn tưởng",
@@ -2348,7 +3853,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "dialogue",
+        "gender": "",
+        "tone": "hai nhân vật tương phản: một trầm chậm, một cao nhanh",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "scratch-film": {
       "name": "Phim cào xước",
@@ -2363,7 +3875,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "nhẹ, chậm, kể chuyện thiên nhiên",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "security-xray": {
       "name": "Máy soi an ninh",
@@ -2379,7 +3898,14 @@
         "san-pham"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "người vận hành ngôi thứ nhất: gần, khô, ít lời",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "shadow-puppet": {
       "name": "Múa rối bóng",
@@ -2394,7 +3920,14 @@
         "thieu-nhi"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "người kể chuyện, ít câu ngắn, vang nhẹ như sân khấu",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "silent-film": {
       "name": "Phim câm thập niên 1920",
@@ -2408,7 +3941,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "silhouette-rhythm": {
       "name": "Bóng đen theo nhịp",
@@ -2423,7 +3963,14 @@
         "ban-hang"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "silkscreen-poster": {
       "name": "Áp phích in lụa",
@@ -2437,7 +3984,14 @@
         "ban-hang"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "sketchnote": {
       "name": "Ghi chép bằng hình",
@@ -2450,7 +4004,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "nu",
+        "tone": "ấm, rõ, như cô giáo giảng, ngắt hơi ở dấu phẩy",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "spreadsheet": {
       "name": "Phim trong bảng tính",
@@ -2466,7 +4027,14 @@
         "cong-so"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "người giảng giải bình tĩnh",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "spy-titles": {
       "name": "Mở đầu phim điệp viên",
@@ -2481,7 +4049,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "lời chỉ thị qua băng từ, rất ít câu ngắn",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "stained-glass": {
       "name": "Kính màu nhà thờ",
@@ -2496,7 +4071,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "người kể nhẹ nhàng, đều giọng, ít câu",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "stick-explainer": {
       "name": "Người que giải thích",
@@ -2511,7 +4093,14 @@
         "hai"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "ấm, tò mò, chậm rãi",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "swiss-motion": {
       "name": "Đồ hoạ kiểu Thuỵ Sĩ",
@@ -2525,7 +4114,14 @@
         "san-pham"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "lạnh, sắc, câu như quy tắc",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "teardown": {
       "name": "Bóc tách sản phẩm",
@@ -2540,7 +4136,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, gần, thong thả, câu ngắn",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "telestrator": {
       "name": "Phân tích trận bóng",
@@ -2555,7 +4158,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình luận phân tích, mỗi lần dừng hình một câu",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "text-flash-cuts": {
       "name": "Chữ loé cắt nhanh",
@@ -2570,7 +4180,14 @@
         "ban-hang"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "thermal-camera": {
       "name": "Camera đo nhiệt",
@@ -2585,7 +4202,14 @@
         "canh-bao"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "tilt-shift": {
       "name": "Phố như mô hình",
@@ -2599,7 +4223,14 @@
         "ban-hang"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "thư thái, ít câu ngắn",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "transit-map": {
       "name": "Sơ đồ tàu điện",
@@ -2614,7 +4245,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "ukiyoe": {
       "name": "Tranh khắc gỗ Nhật",
@@ -2629,7 +4267,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, ít câu, như bài thơ đề cạnh tranh",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "urban-sketch": {
       "name": "Ký hoạ đường phố",
@@ -2643,7 +4288,14 @@
         "ban-hang"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "none",
+        "gender": "",
+        "tone": "",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "vintage-collage": {
       "name": "Cắt dán tranh khắc cổ",
@@ -2658,7 +4310,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "rõ ràng, nằm trên nền nhạc",
+        "pace": "vua",
+        "optional": true
+      }
     },
     "visual-investigation": {
       "name": "Điều tra bằng hình ảnh",
@@ -2673,7 +4332,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "nam",
+        "tone": "bình tĩnh, đều giọng, khách quan",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "watercolor": {
       "name": "Màu nước cọ lông",
@@ -2687,7 +4353,14 @@
         "kien-thuc"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "ấm, thong thả kiểu đọc phim tài liệu, mỗi câu một ý",
+        "pace": "cham",
+        "optional": false
+      }
     },
     "white-model": {
       "name": "Mô hình trắng chiếu sáng",
@@ -2702,7 +4375,14 @@
         "van-hoa"
       ],
       "vertical": false,
-      "needsMaterial": true
+      "needsMaterial": true,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "bình tĩnh, câu khẳng định ngắn, đọc số rõ ràng",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "whiteboard": {
       "name": "Giải thích trên bảng trắng",
@@ -2716,7 +4396,14 @@
         "cong-so"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "người giảng rõ ràng, chữ hiện đúng lúc nói",
+        "pace": "vua",
+        "optional": false
+      }
     },
     "woodcut": {
       "name": "Tranh khắc gỗ",
@@ -2730,7 +4417,14 @@
         "ke-chuyen"
       ],
       "vertical": false,
-      "needsMaterial": false
+      "needsMaterial": false,
+      "voice": {
+        "mode": "narrator",
+        "gender": "",
+        "tone": "trầm, mộc, ít câu như lời chú thích tranh",
+        "pace": "vua",
+        "optional": false
+      }
     }
   },
   "mine": {
@@ -2745,7 +4439,14 @@
         "cong-so",
         "canh-bao",
         "ke-chuyen"
-      ]
+      ],
+      "voice": {
+        "mode": "dialogue",
+        "gender": "",
+        "tone": "mỗi nhân vật một giọng cố định, kiểu sitcom công sở",
+        "pace": "vua",
+        "optional": false
+      }
     }
   }
 }

@@ -21,14 +21,14 @@ export function buildStylesDoc() {
     ...c.remotion.map((s) => `| \`${s.id}\` | ${cell(s.name)} | ${cell(s.blurb)} |`),
     '', `## Của tôi (\`engine: "lemo"\`, mã \`my/<slug>\`) — ${mine.length}`, '', '| Mã | Phong cách | Dựa trên |', '|---|---|---|',
     ...mine.map((s) => `| \`${s.id}\` | ${cell(s.name)} | ${s.basedOn ? `\`${s.basedOn}\`` : ''} |`),
-    '', `## LumReels (\`engine: "lumreels"\`) — ${c.lumreels.length}`, '', 'AI của LumReels viết cảnh HTML/SVG/WebGL theo bản mô tả mẫu, tự kiểm khung xem thử rồi render; nhạc + SFX khớp chuyển động. "Lời" = mẫu vốn thiết kế có giọng đọc (Xưởng phim luôn ghép giọng VieNeu của mình). Độ khó 2–5.', '',
-    '| Mã | Phong cách | Loại | Nhãn | Lời | Khó |', '|---|---|---|---|---|---|'];
-  for (const s of c.lumreels) out.push(`| \`${s.id}\` | ${cell(s.name)} | ${CATS[s.cat] ?? s.cat} | ${cell(tags(s))} | ${s.narration ? '✓' : ''} | ${s.difficulty} |`);
+    '', `## LumReels (\`engine: "lumreels"\`) — ${c.lumreels.length}`, '', 'AI của LumReels viết cảnh HTML/SVG/WebGL theo bản mô tả mẫu, tự kiểm khung xem thử rồi render; nhạc + SFX khớp chuyển động. "Giọng" = cách dùng giọng mặc định của phong cách (một người dẫn / không lời — chữ trên hình + nhạc); người dùng đổi được ở form, giọng luôn là VieNeu. Độ khó 2–5.', '',
+    '| Mã | Phong cách | Loại | Nhãn | Giọng | Khó |', '|---|---|---|---|---|---|'];
+  for (const s of c.lumreels) out.push(`| \`${s.id}\` | ${cell(s.name)} | ${CATS[s.cat] ?? s.cat} | ${cell(tags(s))} | ${cell(s.voiceText)} | ${s.difficulty} |`);
   out.push('', `## lemo-opuscar (\`engine: "lemo"\`) — ${lemo.length}`, '', 'Claude đạo diễn theo `STYLE.md` của phong cách (đọc trên máy, không chép vào repo), dựng bằng công cụ `core/` của thư viện — 30–60 phút/tập. ✦ = cần AI tạo ảnh → xưởng không dùng. 📁 = cần tư liệu thật. ↕ = STYLE.md có bố cục dọc 9:16.', `${LEMO_CREDIT}.`, '');
   let g = '';
   for (const s of lemo) {
-    if (s.group !== g) { g = s.group; out.push('', `### ${g}`, '', '| Mã | Phong cách | Nhãn | Mô tả |', '|---|---|---|---|'); }
-    out.push(`| \`${s.id}\` | ${cell(s.name)}${s.needsImages ? ' ✦' : ''}${s.needsMaterial ? ' 📁' : ''}${s.vertical ? ' ↕' : ''} | ${cell(tags(s))} | ${cell(s.blurb)} |`);
+    if (s.group !== g) { g = s.group; out.push('', `### ${g}`, '', '| Mã | Phong cách | Nhãn | Giọng | Mô tả |', '|---|---|---|---|---|'); }
+    out.push(`| \`${s.id}\` | ${cell(s.name)}${s.needsImages ? ' ✦' : ''}${s.needsMaterial ? ' 📁' : ''}${s.vertical ? ' ↕' : ''} | ${cell(tags(s))} | ${cell(s.voiceText)} | ${cell(s.blurb)} |`);
   }
   fs.writeFileSync(path.join(ROOT, 'docs/phong-cach.md'), out.join('\n') + '\n');
   return { remotion: c.remotion.length, mine: mine.length, lumreels: c.lumreels.length, lemo: lemo.length };

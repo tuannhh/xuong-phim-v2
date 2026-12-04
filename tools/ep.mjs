@@ -97,7 +97,7 @@ function check() {
   if (episode.target) {
     const r = buildTiming(epDir);
     const over = r.seconds / episode.target;
-    if (over > 1.1) warns.push(`dài ${r.seconds.toFixed(0)}s so với mục tiêu ${episode.target}s (+${Math.round((over - 1) * 100)}%) — rút gọn lời đọc`);
+    if (over > 1.1) warns.push(`dài ${r.seconds.toFixed(0)}s so với mục tiêu ${episode.target}s (+${Math.round((over - 1) * 100)}%) — ${engines.voiceModeOf(bible, episode) === 'none' ? 'giảm số cảnh hoặc thời gian giữ cảnh (hold)' : 'rút gọn lời đọc'}`);
     if (over < 0.8) warns.push(`ngắn ${r.seconds.toFixed(0)}s so với mục tiêu ${episode.target}s`);
   }
   warns.forEach((w) => console.log(`  ! ${w}`));

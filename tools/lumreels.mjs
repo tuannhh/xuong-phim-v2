@@ -65,6 +65,24 @@ export function buildContent(bible, episode, timed) {
   const fps = timed.fps;
   const sec = (f) => (f / fps).toFixed(1);
   const lr = episode.lumreels ?? {};
+  // phim không lời (series chọn "Không lời", thường theo phong cách thiết kế không giọng): chữ trên hình + nhạc + SFX mang thông điệp
+  if ((episode.voiceMode ?? bible.voiceMode) === 'none') {
+    const body = timed.scenes.map((s) => {
+      const src = episode.scenes.find((x) => x.id === s.id) ?? {};
+      return [`## Nhịp ${s.id} (${sec(s.from)}s–${sec(s.from + s.duration)}s)`, src.props?.visual ? `Hình: ${String(src.props.visual).slice(0, 260)}` : '', src.props?.text ? `Chữ trên hình: ${String(src.props.text).slice(0, 200)}` : ''].filter(Boolean).join('\n');
+    });
+    const tail = [
+      ...(bible.visualNotes ? ['', `Ghi chú hình chung của cả series (giữ giống nhau mọi tập): ${String(bible.visualNotes).slice(0, 500)}`] : []),
+      ...(lr.notes ? ['', `Chỉ đạo hình ảnh: ${String(lr.notes).slice(0, 800)}`] : []),
+      '', 'Không vẽ logo MISA hay logo thương hiệu nào (thẻ logo do hệ thống ghép riêng).',
+    ];
+    const head = [`${episode.title}${episode.logline ? ` — ${episode.logline}` : ''}`, '',
+      `Video ${(timed.durationInFrames / fps).toFixed(1)} giây, KHÔNG CÓ LỜI ĐỌC (đúng thiết kế của mẫu). Thông điệp nằm ở chữ trên hình + nhạc + SFX:`,
+      '- KHÔNG viết voice trong audio.json. Nhạc + SFX là tiếng chính của phim.',
+      '- Mỗi nhịp đổi hình đúng mốc dưới đây; "Chữ trên hình" hiện đúng nguyên văn tiếng Việt, đủ to và đủ lâu để đọc kịp.',
+      '- Giữ đúng số liệu, tên riêng như trong chữ; không thêm số liệu khác.', ''];
+    return [...head, ...body, ...tail].join('\n').slice(0, 3950);
+  }
   const head = [
     `${episode.title}${episode.logline ? ` — ${episode.logline}` : ''}`,
     '',
@@ -220,10 +238,26 @@ const hasAudio = (f) => {
 };
 
 // ───────── ghép: hình LumReels + giọng Xưởng phim + phụ đề → out/<id>.mp4
-export function muxLumreels(epDir, { timed, audio, hinh, out, captions = true, engine = 'lumreels', log = console.log }) {
+export function muxLumreels(epDir, { timed, audio, hinh, out, captions = true, silent = false, engine = 'lumreels', log = console.log }) {
   const D = dirs();
   const b = path.join(epDir, D.build);
   const dur = (timed.durationInFrames / timed.fps).toFixed(3);
+  if (silent) {
+    // phim không lời: giữ nguyên nhạc + SFX của hình, chỉ chuẩn hoá -14 LUFS (không giọng, không phụ đề)
+    const bg = hasAudio(hinh);
+    const args = ['-y', '-v', 'error', '-i', hinh];
+    if (!bg) args.push('-f', 'lavfi', '-t', dur, '-i', 'anullsrc=r=48000:cl=stereo');
+    const fc = `[${bg ? '0:a' : '1:a'}]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:${dur}${bg ? ',loudnorm=I=-14:TP=-1.5:LRA=11' : ''}[a];[0:v]tpad=stop_mode=clone:stop_duration=5,trim=0:${dur}[v]`;
+    const tmp = path.join(b, 'lr-final.mp4');
+    args.push('-filter_complex', fc, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', dur, '-movflags', '+faststart', tmp);
+    log(`${engine}: phim không lời — giữ nhạc + SFX của hình…`);
+    const r = spawnSync('ffmpeg', args, { encoding: 'utf8', cwd: b });
+    if (r.status !== 0 || !fs.existsSync(tmp)) throw new Error(`ffmpeg ghép phim lỗi: ${r.stderr.slice(-600)}`);
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.copyFileSync(tmp, out);
+    fs.rmSync(tmp, { force: true });
+    return out;
+  }
   // 1) giọng: mọi câu đặt đúng mốc → một track
   const voices = audio.voiceLines.filter((v) => fs.existsSync(path.join(epDir, v.file)));
   if (!voices.length) throw new Error('chưa có file giọng (chạy bước voice trước)');

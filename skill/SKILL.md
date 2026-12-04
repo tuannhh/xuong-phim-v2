@@ -125,7 +125,12 @@ Người dùng chọn phong cách TRƯỚC ở trang thư viện rồi mới đi
   ] }
 ```
 - Chỉ dùng cảnh `type: "beat"` (một nhịp hình, 1–3 câu). Không có template, nhân vật vẽ, tư thế, bối cảnh, nhãn bật — hình do động cơ phong cách vẽ theo `props.visual` + đúng mốc lời đọc.
-- Lời thoại, giọng (nam/nữ đúng giới), hook 3 giây, không bịa số liệu, quy tắc an ninh mạng… vẫn như Remotion. Nhân vật trong `bible.characters` chỉ còn là **giọng đọc** (không vẽ người MISA, trừ khi phong cách có nhân vật và `notes` mô tả).
+- **Giọng theo phong cách** (`bible.voiceMode`, chi tiết ở mục "Giọng của series" trong `.studio/phong-cach.md` — làm đúng, không áp luật "mỗi tập nam + nữ" của phim tình huống):
+  - `narrator` — **một người dẫn** (`bible.characters[0]`), đọc mọi câu: KHÔNG ghi `speaker`, không hội thoại, không thêm nhân vật nói. Viết lời đúng sắc thái `bible.voiceTone` + nhịp `bible.voicePace` (vd giọng cho trẻ em: câu ngắn, từ dễ, vui; `cham`: câu ngắn, có khoảng lặng). `check` chặn nếu có > 1 người nói.
+  - `dialogue` — hội thoại nhân vật như phim tình huống (`speaker` từng câu, nam/nữ đúng giới).
+  - Cả giai đoạn `plan`: KHÔNG thêm/sửa `bible.characters` khi series là `narrator` (đã có đúng một người dẫn) hoặc `none` (không có nhân vật nói) — bảng "Dàn nhân vật nhiều người, có nam có nữ" ở mục 0 chỉ dành cho phong cách Xưởng phim.
+  - `none` — **không lời**: KHÔNG có `lines`; mỗi nhịp `{ "id", "type": "beat", "hold": <giây 2–6>, "props": { "visual": "…", "text": "chữ tiếng Việt hiện trên hình, ngắn" } }`. Tổng `hold` ≈ thời lượng mục tiêu. Thông điệp phải hiểu được chỉ bằng hình + chữ; không phụ đề, không giọng (nhạc + SFX của phong cách là tiếng chính). `check` chặn nếu còn `lines` hoặc thiếu `hold`.
+- Hook 3 giây, không bịa số liệu, quy tắc an ninh mạng… vẫn như Remotion. Nhân vật trong `bible.characters` chỉ còn là **giọng đọc** (không vẽ người MISA, trừ khi phong cách có nhân vật và `notes` mô tả).
 - `props.visual` viết theo ngôn ngữ của phong cách (đọc mô tả trong `docs/phong-cach.md`; lemo: đọc thêm `~/lemo-opuscar/styles/<slug>/STYLE.md`). Chữ trên hình ngắn, tiếng Việt.
 - Chừa đáy khung cho phụ đề (Xưởng phim tự ghép phụ đề + giọng + hạ nhạc).
 - `check` → `script` → `storyboard` (storyboard = ảnh mẫu phong cách + bảng nhịp/lời/hình; không tốn AI, báo `✓ bố cục`).

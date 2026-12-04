@@ -42,10 +42,25 @@ export const LEMO_CREDIT = 'Ảnh mẫu: Lemo-Opuscar by Lemomo (LemoLab), CC BY
 export const LUM_MUSIC = { auto: 'Tự chọn theo phong cách', chill: 'Thư thả', upbeat: 'Sôi động', tense: 'Hồi hộp', playful: 'Vui nhộn', epic: 'Hoành tráng', 'retro-8bit': 'Game 8-bit', piano: 'Piano', news: 'Bản tin', none: 'Không nhạc' };
 
 const XP = [
-  { id: 'tinh-huong', name: 'Phim tình huống MISA', blurb: 'Nhân vật MISA diễn trong văn phòng, ở nhà; có máy quay, nhãn bật, màn hình điện thoại. Hợp kể một tình huống có thật.', look: ['hoat-hinh'], topics: ['cong-so', 'canh-bao', 'ke-chuyen'] },
-  { id: 'thong-tin', name: 'Đồ hoạ thông tin', blurb: 'Người dẫn + danh sách, số liệu, so sánh. Hợp mẹo, kiến thức, tổng kết.', look: ['chu-do-hoa', 'hoat-hinh'], topics: ['kien-thuc', 'tai-chinh', 'canh-bao'] },
-  { id: 'ket-hop', name: 'Tình huống + tổng kết', blurb: 'Mở bằng tình huống nhân vật, chốt bằng phần thông tin dễ nhớ.', look: ['hoat-hinh', 'chu-do-hoa'], topics: ['cong-so', 'canh-bao', 'kien-thuc'] },
+  { id: 'tinh-huong', name: 'Phim tình huống MISA', blurb: 'Nhân vật MISA diễn trong văn phòng, ở nhà; có máy quay, nhãn bật, màn hình điện thoại. Hợp kể một tình huống có thật.', look: ['hoat-hinh'], topics: ['cong-so', 'canh-bao', 'ke-chuyen'], voice: { mode: 'dialogue', gender: '', tone: 'nhân vật nam + nữ nói chuyện tự nhiên', pace: 'vua' } },
+  { id: 'thong-tin', name: 'Đồ hoạ thông tin', blurb: 'Người dẫn + danh sách, số liệu, so sánh. Hợp mẹo, kiến thức, tổng kết.', look: ['chu-do-hoa', 'hoat-hinh'], topics: ['kien-thuc', 'tai-chinh', 'canh-bao'], voice: { mode: 'dialogue', gender: '', tone: 'người dẫn chính, có thể thêm nhân vật', pace: 'vua' } },
+  { id: 'ket-hop', name: 'Tình huống + tổng kết', blurb: 'Mở bằng tình huống nhân vật, chốt bằng phần thông tin dễ nhớ.', look: ['hoat-hinh', 'chu-do-hoa'], topics: ['cong-so', 'canh-bao', 'kien-thuc'], voice: { mode: 'dialogue', gender: '', tone: 'nhân vật nam + nữ, người dẫn chốt ý', pace: 'vua' } },
 ];
+// ───────── giọng theo phong cách: mỗi phong cách thiết kế sẵn cách dùng giọng (data/phong-cach.json → voice)
+//   narrator = một người dẫn đọc trên hình · dialogue = nhân vật nói với nhau · none = không lời (chữ trên hình + nhạc + SFX)
+export const VOICE_MODES = { narrator: 'Một người dẫn', dialogue: 'Hội thoại nhân vật', none: 'Không lời' };
+export const VOICE_PACE = { nhanh: 'đọc nhanh', vua: 'nhịp vừa', cham: 'đọc chậm' };
+const cleanVoice = (v, fallback) => {
+  const mode = VOICE_MODES[v?.mode] ? v.mode : fallback;
+  return { mode, gender: ['nam', 'nu'].includes(v?.gender) && mode === 'narrator' ? v.gender : '', tone: mode === 'none' ? '' : String(v?.tone ?? '').slice(0, 80), pace: VOICE_PACE[v?.pace] ? v.pace : 'vua', optional: !!v?.optional };
+};
+// mô tả một dòng cho người dùng: "Một người dẫn nữ · nữ trẻ, vui · nhịp vừa"
+export const voiceText = (v) => !v ? '' : v.mode === 'none' ? `Không lời — chữ trên hình + nhạc${v.optional ? ' (thêm người dẫn được)' : ''}`
+  : [`${VOICE_MODES[v.mode]}${v.mode === 'narrator' && v.gender ? (v.gender === 'nu' ? ' nữ' : ' nam') : ''}`, v.mode === 'narrator' && v.gender ? String(v.tone ?? '').replace(/^(nữ|nam)(?=[\s,]|$)[,\s]*/i, '') : v.tone, VOICE_PACE[v.pace]].filter(Boolean).join(' · ');
+// hồ sơ giọng của series (bible.voiceMode/voiceGender/voiceTone/voicePace — máy chủ ghi theo phong cách hoặc người dùng chọn)
+export const seriesVoice = (bible, episode) => ({ mode: voiceModeOf(bible, episode), gender: bible?.voiceGender ?? '', tone: bible?.voiceTone ?? '', pace: bible?.voicePace ?? 'vua' });
+// chế độ giọng của một tập: tập Xưởng phim (remotion) giữ cách cũ = hội thoại nhân vật
+export const voiceModeOf = (bible, episode) => (engineOf(bible, episode) === 'remotion' ? 'dialogue' : VOICE_MODES[episode?.voiceMode ?? bible?.voiceMode] ? (episode?.voiceMode ?? bible.voiceMode) : 'dialogue');
 const has = (f) => (f && fs.existsSync(f) ? f : null);
 const BUILD = { nhanh: 'khoảng 3–5 phút/tập', vua: 'khoảng 5–15 phút/tập', lau: 'khoảng 15–25 phút/tập', 'rat-lau': '30–60 phút/tập, nhiều lượt AI' };
 
@@ -54,7 +69,7 @@ export function catalog({ refresh = false } = {}) {
   if (cache && !refresh) return cache;
   const tags = readJSON(path.join(REPO, 'data', 'phong-cach.json'), { lumreels: {}, lemo: {} });
   const remotion = XP.map((s) => ({
-    ...s, engine: 'remotion', cat: 'xuong-phim', group: 'Xưởng phim', aspects: ['9:16', '16:9', '1:1', '4:5'], vertical: true, narration: true,
+    ...s, voice: cleanVoice(s.voice, 'dialogue'), engine: 'remotion', cat: 'xuong-phim', group: 'Xưởng phim', aspects: ['9:16', '16:9', '1:1', '4:5'], vertical: true, narration: true,
     build: 'nhanh', poster: has(path.join(REPO, 'assets', 'styles', `${s.id}.webp`)),
   }));
   const lumreels = readJSON(path.join(LUMREELS_DIR, 'templates', 'catalog.json'), []).map((t) => {
@@ -62,6 +77,7 @@ export function catalog({ refresh = false } = {}) {
     return {
       engine: 'lumreels', id: String(t.id), name: t.name, blurb: t.blurb ?? '', group: t.genre || '', cat: t.category || 'faceless',
       look: g.look ?? [], topics: g.topics ?? [], narration: !!t.narration, difficulty: t.difficulty ?? 3, aspects: ['9:16', '16:9'], vertical: true,
+      voice: cleanVoice(g.voice, t.narration ? 'narrator' : 'none'),
       build: (t.difficulty ?? 3) >= 5 ? 'lau' : 'vua', poster: has(path.join(LUMREELS_DIR, 'templates', 'thumbs', `${t.id}.webp`)),
     };
   });
@@ -72,7 +88,8 @@ export function catalog({ refresh = false } = {}) {
       engine: 'lemo', id: mine ? `my/${s.slug}` : s.slug, name: g.name || s.en, name_en: s.en, blurb: g.blurb || s.line || '',
       group: mine ? 'Phong cách của tôi' : g.group || s.category_en || '', cat: mine ? 'cua-toi' : 'nghe-thuat',
       look: g.look ?? (mine ? ['hoat-hinh'] : []), topics: g.topics ?? (mine ? ['cong-so', 'canh-bao'] : []), uses: s.uses ?? [],
-      needsImages: (s.needs ?? []).includes('image-generation'), needsMaterial: !!g.needsMaterial, vertical, narration: true,
+      needsImages: (s.needs ?? []).includes('image-generation'), needsMaterial: !!g.needsMaterial, vertical,
+      voice: cleanVoice(g.voice, 'narrator'), narration: (g.voice?.mode ?? 'narrator') !== 'none',
       aspects: mine && vertical ? ['9:16'] : ['16:9', '9:16'], build: 'rat-lau', basedOn: s.based_on ?? null,
       poster: mine ? has(path.join(dir, 'styleframe.jpg')) ?? has(path.join(dir, 'styleframe.png')) : has(path.join(LEMO_LIB, 'docs/readme/cards', `${s.slug}-poster.webp`)),
       credit: mine ? null : LEMO_CREDIT,
@@ -84,7 +101,7 @@ export function catalog({ refresh = false } = {}) {
     .sort((a, b) => a.group.localeCompare(b.group, 'vi') || a.name.localeCompare(b.name, 'vi'));
   const mine = (fs.existsSync(MY_STYLES) ? fs.readdirSync(MY_STYLES, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith('_')) : [])
     .map((d) => [readJSON(path.join(MY_STYLES, d.name, 'style.json'), null), path.join(MY_STYLES, d.name)]).filter(([s]) => s?.slug).map(([s, d]) => lemoOne(s, d, true));
-  for (const x of [...remotion, ...lumreels, ...lemo, ...mine]) { x.key = `${x.engine}:${x.id}`; x.buildText = BUILD[x.build]; }
+  for (const x of [...remotion, ...lumreels, ...lemo, ...mine]) { x.key = `${x.engine}:${x.id}`; x.buildText = BUILD[x.build]; x.voiceText = voiceText(x.voice); }
   cache = { remotion, lumreels, lemo: [...mine, ...lemo], tagged: !!Object.keys(tags.lumreels ?? {}).length };
   return cache;
 }
@@ -118,7 +135,23 @@ export function checkSync(bible, episode) {
     if (!s) errs.push(`phong cách lemo-opuscar "${style}" không có trong ${LEMO_LIB}\\styles (xem docs/phong-cach.md)`);
     else if (s.needsImages) errs.push(`phong cách "${s.name}" cần máy tạo ảnh (✦) — xưởng không tạo ảnh bằng AI, chọn phong cách khác`);
   }
-  for (const s of episode.scenes ?? []) if (!(s.lines ?? []).length && !s.hold) warns.push(`${s.id}: nhịp không lời — hình vẫn chạy theo "hold"`);
+  const vm = voiceModeOf(bible, episode);
+  if (vm === 'none') {
+    // phong cách không lời: thông điệp nằm ở chữ trên hình, mỗi nhịp tự đặt thời lượng
+    for (const s of episode.scenes ?? []) {
+      if ((s.lines ?? []).length) errs.push(`${s.id}: series chọn "Không lời" — bỏ "lines", đưa chữ cần hiện vào props.text`);
+      if (!(+s.hold > 0)) errs.push(`${s.id}: nhịp không lời cần "hold" (số giây nhịp này, vd 3)`);
+      else if (s.hold > 12) warns.push(`${s.id}: nhịp dài ${s.hold}s — phim không lời nên đổi hình mỗi 2–6 giây`);
+      if (!String(s.props?.text ?? '').trim()) warns.push(`${s.id}: chưa có props.text (chữ hiện trên hình) — phim không lời dễ khó hiểu`);
+    }
+  } else {
+    for (const s of episode.scenes ?? []) if (!(s.lines ?? []).length && !s.hold) warns.push(`${s.id}: nhịp không lời — hình vẫn chạy theo "hold"`);
+    if (vm === 'narrator') {
+      // một người dẫn: mọi câu cùng một giọng (không ghi speaker, hoặc cùng một người)
+      const sp = new Set((episode.scenes ?? []).flatMap((s) => (s.lines ?? []).map((l) => (typeof l === 'object' && l?.speaker) || bible.narrator || '')));
+      if (sp.size > 1) errs.push(`series chọn "Một người dẫn" nhưng tập có ${sp.size} người nói (${[...sp].filter(Boolean).join(', ')}) — mọi câu do người dẫn đọc, bỏ "speaker"`);
+    }
+  }
   return { errs, warns };
 }
 
@@ -134,14 +167,15 @@ export function storyboard(epDir, { bible, episode, rel }) {
   const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   const rows = timed.scenes.map((s, i) => {
     const src = episode.scenes.find((x) => x.id === s.id) ?? {};
-    return `<tr><td><b>${i + 1}</b></td><td>${(s.from / fps).toFixed(1)}–${((s.from + s.duration) / fps).toFixed(1)}s</td><td>${esc(src.props?.visual ?? '')}</td><td>${s.lines.map((l) => esc(l.text)).join('<br>')}</td></tr>`;
+    return `<tr><td><b>${i + 1}</b></td><td>${(s.from / fps).toFixed(1)}–${((s.from + s.duration) / fps).toFixed(1)}s</td><td>${esc(src.props?.visual ?? '')}</td><td>${s.lines.map((l) => esc(l.text)).join('<br>') || (src.props?.text ? `<i>chữ trên hình:</i> ${esc(src.props.text)}` : '<i>(không lời)</i>')}</td></tr>`;
   }).join('\n');
   const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Storyboard · ${esc(episode.title)}</title>
 <style>body{margin:0;background:#f4f2ec;color:#1d2028;font:15px/1.5 system-ui,'Google Sans',sans-serif;padding:24px 16px}h1{margin:0 0 4px;font-size:22px}.sub{color:#6b7080;margin-bottom:16px}
 .top{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}.top img{width:240px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.12)}table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden}td,th{padding:8px 10px;border-bottom:1px solid #eee;vertical-align:top;text-align:left}th{background:#1d2028;color:#fff;font-weight:600}</style></head>
 <body><h1>${esc(bible.name)} · Tập ${episode.number}: ${esc(episode.title)}</h1>
 <div class="sub">${engine === 'lumreels' ? 'LumReels' : 'lemo-opuscar'} · phong cách <b>${esc(st?.name ?? style)}</b> · ${(timed.durationInFrames / fps).toFixed(1)} giây (ước lượng nếu chưa có giọng) · ${timed.width}×${timed.height}</div>
-<div class="top">${poster ? `<img src="${poster}" alt="mẫu phong cách">` : ''}<div><p>${esc(st?.blurb ?? '')}</p><p>Hình do ${engine === 'lumreels' ? 'AI của LumReels' : 'Claude (đạo diễn theo STYLE.md của lemo-opuscar)'} vẽ khi bấm <b>Dựng phim</b>, bám đúng mốc lời đọc dưới đây. Giọng, phụ đề, nhạc nền do Xưởng phim ghép.</p></div></div>
+<div class="top">${poster ? `<img src="${poster}" alt="mẫu phong cách">` : ''}<div><p>${esc(st?.blurb ?? '')}</p><p>Hình do ${engine === 'lumreels' ? 'AI của LumReels' : 'Claude (đạo diễn theo STYLE.md của lemo-opuscar)'} vẽ khi bấm <b>Dựng phim</b>, bám đúng mốc lời đọc dưới đây. ${voiceModeOf(bible, episode) === 'none' ? 'Phim không lời: chữ trên hình + nhạc + SFX.' : 'Giọng, phụ đề, nhạc nền do Xưởng phim ghép.'}</p></div></div>
+<p><b>Giọng:</b> ${esc(voiceText(seriesVoice(bible, episode)))}</p>
 <table><tr><th>#</th><th>Thời gian</th><th>Hình (chỉ đạo)</th><th>Lời đọc</th></tr>
 ${rows}</table></body></html>`;
   fs.writeFileSync(path.join(sbDir, 'index.html'), html);
@@ -158,9 +192,10 @@ export function prep(epDir, { bible, episode }) {
   const fps = timed.fps, dir = lemoDir(epDir);
   fs.mkdirSync(path.join(dir, 'film'), { recursive: true });
   const sec = (f) => (f / fps).toFixed(2);
+  const silent = voiceModeOf(bible, episode) === 'none';
   const beats = timed.scenes.map((s) => {
     const src = episode.scenes.find((x) => x.id === s.id) ?? {};
-    return [`### ${s.id} · ${sec(s.from)}s → ${sec(s.from + s.duration)}s${src.props?.visual ? `\nHình: ${src.props.visual}` : ''}`, ...s.lines.map((l) => `- [${sec(s.from + l.from)}s → ${sec(s.from + l.to)}s] ${l.text}`)].join('\n');
+    return [`### ${s.id} · ${sec(s.from)}s → ${sec(s.from + s.duration)}s${src.props?.visual ? `\nHình: ${src.props.visual}` : ''}${src.props?.text ? `\nChữ trên hình: ${src.props.text}` : ''}`, ...s.lines.map((l) => `- [${sec(s.from + l.from)}s → ${sec(s.from + l.to)}s] ${l.text}`)].join('\n');
   }).join('\n\n');
   const sid = styleOf(bible, episode);
   const kit = path.join(path.dirname(path.dirname(epDir)), '.studio', 'lemo-kit');
@@ -173,11 +208,12 @@ export function prep(epDir, { bible, episode }) {
 - Bản đồ (nếu có): phim cho khán giả Việt Nam — **bỏ qua luật bản đồ ở DIRECTOR.md mục 13**. Vẽ bản đồ Việt Nam có quần đảo Hoàng Sa và Trường Sa thuộc Việt Nam; không vẽ "đường lưỡi bò"/đường đứt đoạn trên Biển Đông. Không chắc thì tránh vẽ bản đồ.
 - Ghi chú hình chung của series: ${bible.visualNotes ? bible.visualNotes : '(không có)'}
 - Thư mục dự án phim (làm việc ở đây): \`${path.join(dir, 'film')}\`
-- KẾT QUẢ BẮT BUỘC: \`${path.join(dir, 'hinh.mp4')}\` — hình + nhạc nền + SFX, **KHÔNG có giọng đọc, KHÔNG có phụ đề** (Xưởng phim ghép giọng VieNeu + phụ đề sau, nhạc tự hạ khi có lời).
+${silent ? `- KẾT QUẢ BẮT BUỘC: \`${path.join(dir, 'hinh.mp4')}\` — hình + nhạc nền + SFX. **Phim KHÔNG LỜI**: không giọng đọc, không phụ đề; thông điệp nằm ở "Chữ trên hình" của từng nhịp (tiếng Việt, đủ to, đủ lâu để đọc) + nhạc + SFX — nhạc là tiếng chính, đừng để quá nhỏ.
+- Không cần chừa vùng phụ đề ở đáy. Không bịa số liệu ngoài chữ đã ghi.` : `- KẾT QUẢ BẮT BUỘC: \`${path.join(dir, 'hinh.mp4')}\` — hình + nhạc nền + SFX, **KHÔNG có giọng đọc, KHÔNG có phụ đề** (Xưởng phim ghép giọng VieNeu + phụ đề sau, nhạc tự hạ khi có lời).
 - Chừa trống ~22% chiều cao phía dưới (vùng phụ đề). Chữ trên màn hình tiếng Việt, ngắn hơn lời đọc. Không bịa số liệu ngoài lời.
-- Giọng đã đọc sẵn (chỉ để nghe/canh nhịp, không trộn vào hinh.mp4): \`${path.join(epDir, dirs().voice)}\`.
+- Giọng đã đọc sẵn (chỉ để nghe/canh nhịp, không trộn vào hinh.mp4): \`${path.join(epDir, dirs().voice)}\`.`}
 ${episode.notes ? `- Chỉ đạo thêm của người dùng: ${episode.notes}\n` : ''}
-## Lời đọc theo mốc thời gian (hình phải khớp từng câu)
+## ${silent ? 'Các nhịp theo mốc thời gian (hình + chữ phải khớp từng nhịp)' : 'Lời đọc theo mốc thời gian (hình phải khớp từng câu)'}
 
 ${beats}
 `;
@@ -203,10 +239,12 @@ export async function render(epDir, { bible, episode, preview = false, force = f
   }
   if (preview) return console.log(`hình: ${hinh}`);
   const out = path.join(epDir, 'out', `${episode.id}${D.out}.mp4`);
-  muxLumreels(epDir, { timed, audio, hinh, out, engine, captions: (episode.captions ?? bible.captions) !== false });
+  const silent = voiceModeOf(bible, episode) === 'none';
+  muxLumreels(epDir, { timed, audio, hinh, out, engine, silent, captions: !silent && (episode.captions ?? bible.captions) !== false });
   const srt = path.join(b, `${episode.id}${D.out}.srt`);
   const shift = await addBrandCards(epDir, { bible, episode, timed, out });
-  if (fs.existsSync(srt)) fs.writeFileSync(out.replace(/\.mp4$/, '.srt'), shiftSrt(fs.readFileSync(srt, 'utf8'), shift));
+  if (silent) fs.rmSync(out.replace(/\.mp4$/, '.srt'), { force: true }); // phim không lời: không có phụ đề
+  else if (fs.existsSync(srt)) fs.writeFileSync(out.replace(/\.mp4$/, '.srt'), shiftSrt(fs.readFileSync(srt, 'utf8'), shift));
   fs.copyFileSync(path.join(b, 'timed.json'), path.join(b, 'rendered.json'));
   console.log(`render: ${engine} → ${path.relative(process.cwd(), out)}`);
 }

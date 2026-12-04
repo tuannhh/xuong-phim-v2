@@ -84,12 +84,12 @@ tts-vi …                           xem tools/tts-vi/README.md
 | Phương thức | Đường dẫn | Mô tả |
 |---|---|---|
 | GET | `/api/meta` | thêm `engines` (danh sách động cơ) |
-| GET | `/api/styles` | thư viện chung `{ items, cats, looks, topics, music, credit, tagged, lumAlive, lemoLib }`. `items` theo thứ tự Xưởng phim → Của tôi → LumReels → lemo; mỗi mục `key (engine:id), engine, id, name, blurb, cat, look[], topics[], aspects[], vertical, narration, difficulty, needsMaterial, needsImages, build, buildText, poster, credit` |
+| GET | `/api/styles` | thư viện chung `{ items, cats, looks, topics, music, credit, tagged, lumAlive, lemoLib, voiceModes }`. `items` theo thứ tự Xưởng phim → Của tôi → LumReels → lemo; mỗi mục `key (engine:id), engine, id, name, blurb, cat, look[], topics[], aspects[], vertical, narration, difficulty, needsMaterial, needsImages, build, buildText, poster, credit` |
 | GET | `/api/styles/poster/(remotion\|lumreels\|lemo)/:id` | ảnh mẫu (webp/jpg) — đường dẫn file do máy chủ tự ghép từ mã (`my/<slug>` = phong cách của tôi) |
 | GET | `/api/styles/detail/(remotion\|lumreels\|lemo)/:id` | chi tiết cho cửa sổ xem: hợp / không hợp (LumReels đọc §2 bản hướng dẫn mẫu), nhãn, khung hình, thời gian dựng |
-| PUT | `/api/series/:slug/look` | `{ engine, style }` → sửa `brief.json` + `bible.json` (cần `x-xuong: 1`); chặn phong cách ✦; tự chỉnh khung hình theo `aspects` |
+| PUT | `/api/series/:slug/look` | `{ engine, look }` → sửa `brief.json` + `bible.json` (cần `x-xuong: 1`); chặn phong cách ✦; tự chỉnh khung hình theo `aspects`; tính lại giọng theo `brief.voiceMode` (trả `voice` = mô tả giọng) |
 | GET | `/api/try` | 6 lượt Thử nhanh gần nhất kèm trạng thái từng job LumReels |
 | POST | `/api/try` | `{ ids (≤ 4, LumReels), content (10–600 ký tự), aspect 9:16\|16:9, seconds 8–15 }` → gửi `POST /api/jobs/batch` của LumReels (không giọng, nhạc auto). Lưu `~/.config/xuong-phim-v2/thu-nhanh.json` (20 lượt) |
 | GET | `/api/try/video/:jobId` | phát clip thử (chuyển tiếp `Range` tới LumReels) — chỉ id có trong lượt đã lưu |
 | POST | `/api/series/:slug/jobs` `{ action: "music", episode, music }` | đổi nhạc nền tập LumReels: ghi `episodes/epNN/nhac.json` → `tools/ep.mjs <dir> music` (dùng lại hình, ~10 s) |
-Brief: `engine`, `look`, `brandCard` (`none`/`outro`/`both`), `lumMusic`, `visualNotes`. Bible: `engine`, `style`, `brandCard`, `lumMusic`, `visualNotes`. Tập: `episode.style` (tuỳ chọn, cùng động cơ), `nhac.json`. Trước mỗi việc AI máy chủ ghi `series/<slug>/.studio/phong-cach.md` (LumReels: nguyên bản hướng dẫn mẫu; lemo: trỏ tới STYLE.md trên máy).
+Brief: `engine`, `look`, `voiceMode` (`style` mặc định / `narrator` / `dialogue` / `none`), `brandCard` (`none`/`outro`/`both`), `lumMusic`, `visualNotes`. Bible: `engine`, `style`, `voiceMode` / `voiceGender` / `voiceTone` / `voicePace` (giọng đã quy đổi theo phong cách — remotion luôn hội thoại), `brandCard`, `lumMusic`, `visualNotes`. Tập: `episode.style` (tuỳ chọn, cùng động cơ), `nhac.json`. Trước mỗi việc AI máy chủ ghi `series/<slug>/.studio/phong-cach.md` (LumReels: nguyên bản hướng dẫn mẫu; lemo: trỏ tới STYLE.md trên máy).

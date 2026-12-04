@@ -18,7 +18,7 @@ import { saveStream } from './upload.mjs';
 import { suggest } from './suggest.mjs';
 import * as ai from './ai.mjs';
 import * as autostart from '../autostart.mjs';
-import { VIENEU } from '../voices.mjs';
+import { VIENEU, castVoices } from '../voices.mjs';
 import * as drive from './drive.mjs';
 import { checks as doctorChecks } from '../doctor.mjs';
 import * as output from '../output.mjs';
@@ -108,7 +108,7 @@ const seriesInfo = (slug, full = false) => {
   const episodes = [...plan.episodes, ...extra].sort((a, b) => a.number - b.number).map((e) => episodeState(slug, e));
   const engine = engines.engineOf(bible), styleId = engine === 'remotion' ? readJSON(path.join(dir, 'brief.json'), {}).style ?? 'tinh-huong' : engines.styleOf(bible);
   const base = { slug, name: bible.name, channel: bible.channel, total: bible.episodes, format: bible.format, theme: bible.theme?.preset ?? bible.theme, characters: (bible.characters ?? []).length,
-    engine, styleId, styleName: engines.findStyle(engine, styleId)?.name ?? styleId, planned: plan.episodes.length, done: episodes.filter((e) => e.mp4).length, episodes: episodes.length };
+    engine, styleId, styleName: engines.findStyle(engine, styleId)?.name ?? styleId, voiceText: engine !== 'remotion' && bible.voiceMode ? engines.voiceText(engines.seriesVoice(bible)) : null, planned: plan.episodes.length, done: episodes.filter((e) => e.mp4).length, episodes: episodes.length };
   if (!full) return base;
   const pic = path.join(dir, 'characters.png');
   const aDir = path.join(dir, 'assets');
@@ -182,6 +182,18 @@ const cleanLook = (f) => {
     visualNotes: String(f.visualNotes ?? '').trim().slice(0, 500),
   };
 };
+// Giọng theo phong cách (v2, chỉ phong cách LumReels / lemo): brief.voiceMode = "style" (mặc định — theo hồ sơ giọng của phong cách)
+// | narrator (một người dẫn) | dialogue (hội thoại nhân vật) | none (không lời). Bible nhận chế độ đã chốt + giới tính / sắc thái / nhịp đọc.
+const VOICE_CHOICES = ['style', 'narrator', 'dialogue', 'none'];
+export const resolveVoice = (engine, look, choice, characters = []) => {
+  const st = engine === 'remotion' ? null : engines.findStyle(engine, look);
+  if (!st) return { voiceMode: undefined, voiceGender: undefined, voiceTone: undefined, voicePace: undefined };
+  const sv = st.voice ?? { mode: 'narrator', gender: '', tone: '', pace: 'vua' };
+  const mode = VOICE_CHOICES.includes(choice) && choice !== 'style' ? choice : sv.mode;
+  const nar = mode === 'narrator' ? characters[0] : null;
+  return { voiceMode: mode, voiceGender: nar?.gender ?? (mode === 'narrator' ? sv.gender || undefined : undefined), voiceTone: mode === sv.mode ? sv.tone || undefined : undefined, voicePace: mode === 'none' ? undefined : sv.pace };
+};
+const narratorChar = (gender) => cleanChar({ name: 'Người dẫn', role: 'người dẫn chuyện', gender: gender === 'nam' ? 'nam' : 'nu' });
 const saveBrief = (slug, f, isNew) => {
   const dir = seriesDir(slug);
   fs.mkdirSync(path.join(dir, 'episodes'), { recursive: true });
@@ -189,9 +201,17 @@ const saveBrief = (slug, f, isNew) => {
   const plan0 = readJSON(path.join(dir, 'plan.json'), { episodes: [] });
   // tập của đợt thêm tập luôn được tính vào tổng (sửa đề bài không làm mất tập đã thêm)
   const floor = Math.max(0, ...(plan0.episodes ?? []).filter((e) => e.batch).map((e) => +e.number || 0));
-  const mode = ['dong-nhat', 'moi-tap', 'khong'].includes(f.characterMode) ? f.characterMode : 'dong-nhat';
+  const lk = cleanLook(f);
+  const voiceChoice = lk.engine === 'remotion' ? undefined : VOICE_CHOICES.includes(f.voiceMode) ? f.voiceMode : 'style';
+  const vm0 = resolveVoice(lk.engine, lk.look, voiceChoice).voiceMode;
+  // không lời → không nhân vật; một người dẫn → đúng một giọng
+  let mode = ['dong-nhat', 'moi-tap', 'khong'].includes(f.characterMode) ? f.characterMode : 'dong-nhat';
+  if (vm0 === 'none') mode = 'khong';
+  else if (vm0 === 'narrator') mode = 'dong-nhat';
   const seen = new Set();
-  const characters = mode === 'khong' ? [] : (f.characters ?? []).slice(0, 8).map(cleanChar).map((c) => { let id = c.id; for (let k = 2; seen.has(id); k++) id = `${c.id}${k}`; seen.add(id); return { ...c, id }; });
+  let characters = mode === 'khong' ? [] : (f.characters ?? []).slice(0, 8).map(cleanChar).map((c) => { let id = c.id; for (let k = 2; seen.has(id); k++) id = `${c.id}${k}`; seen.add(id); return { ...c, id }; });
+  if (vm0 === 'narrator') characters = characters.length ? characters.slice(0, 1) : [narratorChar(engines.findStyle(lk.engine, lk.look)?.voice?.gender)];
+  const voiceProfile = resolveVoice(lk.engine, lk.look, voiceChoice, characters);
   const narrator = characters.find((c) => c.id === f.narrator || c.name === f.narrator)?.id ?? characters.find((c) => !c.villain)?.id ?? null;
   const brief = {
     name: String(f.name).slice(0, 80), channel: String(f.channel ?? '').slice(0, 60), idea: String(f.idea ?? ''), audience: String(f.audience ?? ''), platform: String(f.platform ?? ''),
@@ -200,7 +220,7 @@ const saveBrief = (slug, f, isNew) => {
     sets: (f.sets ?? []).filter((s) => SETS[s]), tone: String(f.tone ?? ''), music: String(f.music ?? 'tension'),
     characterMode: mode, narrator, logo: f.logo === 'none' ? 'none' : 'misa', cta: String(f.cta ?? ''), notes: String(f.notes ?? ''),
     sourceMode: mat.MODES[f.sourceMode] ? f.sourceMode : 'claude', materials: mat.cleanMaterials(f.materials),
-    ...cleanLook(f),
+    ...lk, ...(voiceChoice ? { voiceMode: voiceChoice } : {}),
     driveAuto: !!f.driveAuto, driveFolder: String(f.driveFolder ?? '').replace(/[\\/]+/g, ' ').trim().slice(0, 80), updated: new Date().toISOString(),
     ...(oldBrief.batches?.length ? { batches: oldBrief.batches } : {}), ...(oldBrief.clonedFrom ? { clonedFrom: oldBrief.clonedFrom } : {}),
   };
@@ -208,9 +228,10 @@ const saveBrief = (slug, f, isNew) => {
   const old = readJSON(path.join(dir, 'bible.json'), {});
   writeJSON(path.join(dir, 'bible.json'), {
     ...old, name: brief.name, slug, channel: brief.channel, episodes: brief.episodes, format: brief.format, fps: old.fps ?? 30, engine: brief.engine, style: brief.engine === 'remotion' ? undefined : brief.look,
-    brandCard: brief.brandCard, lumMusic: brief.lumMusic, visualNotes: brief.visualNotes || undefined,
+    brandCard: brief.brandCard, lumMusic: brief.lumMusic, visualNotes: brief.visualNotes || undefined, ...voiceProfile,
     theme: { ...(typeof old.theme === 'object' ? old.theme : {}), preset: brief.theme }, captions: old.captions ?? 'pill',
-    voice: characters.find((c) => c.id === narrator)?.voice ?? old.voice ?? 'Hải Đăng', narrator, characterMode: mode, characters,
+    // voice: giọng của người dẫn (đúng giới tính) — chỉ để hiển thị + dự phòng, lời đọc lấy giọng theo nhân vật
+    voice: (narrator && castVoices(characters, old).voices[narrator]?.voice) || old.voice || 'Hải Đăng', narrator, characterMode: mode, characters,
     music: cleanMusic(f, old.music),
     watermark: 'watermark' in f ? cleanWatermark(f.watermark) : old.watermark ?? null, sfx: old.sfx ?? { auto: true, volume: 0.6 }, transition: old.transition ?? { type: 'slide', frames: 12 },
     chrome: old.chrome ?? { handle: false, progress: true, tag: true }, pronounce: old.pronounce ?? {},
@@ -290,7 +311,14 @@ function styleNote(slug) {
   const engine = engines.engineOf(bible), id = engines.styleOf(bible), st = engine === 'remotion' ? null : engines.findStyle(engine, id);
   if (!st) { fs.rmSync(f, { force: true }); return { note: '', dirs: [] }; }
   fs.mkdirSync(path.dirname(f), { recursive: true });
-  const head = `# Phong cách hình của series: ${st.name} (${engine} \`${st.id}\`)\n\n${st.blurb}\n\n${bible.visualNotes ? `Ghi chú hình chung của series: ${bible.visualNotes}\n\n` : ''}`;
+  const sv = engines.seriesVoice(bible);
+  const nar = (bible.characters ?? []).find((c) => c.id === bible.narrator) ?? bible.characters?.[0];
+  const VOICE_RULE = {
+    narrator: `**Một người dẫn**${nar ? ` — ${nar.name} (${nar.gender === 'nu' ? 'nữ' : 'nam'})` : ''}${sv.tone ? `, giọng ${sv.tone}` : ''}, ${engines.VOICE_PACE[sv.pace] ?? 'nhịp vừa'}. Mọi câu do người dẫn đọc: KHÔNG ghi \`speaker\`, không hội thoại, không thêm nhân vật nói. Viết lời đúng sắc thái đó (vd giọng cho trẻ em: câu ngắn, từ dễ, vui). Không áp luật "mỗi tập nam + nữ" của phim tình huống.`,
+    dialogue: `**Hội thoại nhân vật** — các nhân vật trong \`bible.characters\` nói với nhau (\`speaker\` từng câu), giọng đúng giới tính.${sv.tone ? ` Sắc thái: ${sv.tone}.` : ''}`,
+    none: '**Không lời** — đúng thiết kế của phong cách. KHÔNG viết `lines`; mỗi nhịp có `hold` (số giây, 2–6 s) + `props.visual` (hình) + `props.text` (chữ tiếng Việt hiện trên hình, ngắn, đọc kịp trong nhịp). Thông điệp phải hiểu được chỉ bằng hình + chữ. Không phụ đề, không giọng VieNeu.',
+  };
+  const head = `# Phong cách hình của series: ${st.name} (${engine} \`${st.id}\`)\n\n${st.blurb}\n\n${bible.visualNotes ? `Ghi chú hình chung của series: ${bible.visualNotes}\n\n` : ''}## Giọng của series (bắt buộc theo)\n\n${VOICE_RULE[sv.mode] ?? VOICE_RULE.dialogue}\n\nPhong cách thiết kế giọng: ${st.voiceText || '—'}${sv.mode !== st.voice?.mode ? ' — người dùng đã chọn cách khác, làm theo chế độ ở trên.' : ''}\n\n`;
   if (engine === 'lumreels') {
     fs.writeFileSync(f, `${head}Kịch bản phải hợp mẫu này: mỗi nhịp (\`props.visual\`) điền đúng các "Ô nội dung" (mục 3) và chia cảnh theo mục 10 bên dưới; nội dung thuộc "Không hợp" (mục 2) thì chọn cách kể khác hoặc báo trong ghi chú.\n\n---\n\n${engines.lumGuidance(st.id) || '(không đọc được bản mô tả của mẫu)'}\n`);
     return { note: ` Phong cách hình: đọc series/${slug}/.studio/phong-cach.md (bản mô tả mẫu LumReels ${st.id}) trước khi viết.`, dirs: [] };
@@ -647,7 +675,7 @@ const handler = async (req, res) => {
       const strip = (x) => ({ ...x, poster: x.poster ? `/api/styles/poster/${x.engine}/${encodeURIComponent(x.id)}` : null });
       return send(res, 200, {
         items: [...c.remotion, ...c.lemo.filter((x) => x.cat === 'cua-toi'), ...c.lumreels, ...c.lemo.filter((x) => x.cat !== 'cua-toi')].map(strip),
-        cats: engines.CATS, looks: engines.LOOKS, topics: engines.TOPICS, music: engines.LUM_MUSIC, credit: engines.LEMO_CREDIT, tagged: c.tagged,
+        cats: engines.CATS, looks: engines.LOOKS, topics: engines.TOPICS, music: engines.LUM_MUSIC, voiceModes: engines.VOICE_MODES, credit: engines.LEMO_CREDIT, tagged: c.tagged,
         lumAlive: await lumAlive(), lemoLib: fs.existsSync(engines.LEMO_LIB),
       });
     }
@@ -808,9 +836,17 @@ const handler = async (req, res) => {
         if (st.needsImages) return fail(res, 400, 'phong cách này cần AI tạo ảnh — xưởng không dùng');
         const dir = seriesDir(slug), br = readJSON(path.join(dir, 'brief.json'), {}), bi = readJSON(path.join(dir, 'bible.json'), {});
         const fmt = st.aspects.includes(br.format) ? br.format : st.aspects[0];
-        writeJSON(path.join(dir, 'brief.json'), { ...br, engine, look, ...(engine === 'remotion' ? { style: look } : {}), format: fmt, updated: new Date().toISOString() });
-        writeJSON(path.join(dir, 'bible.json'), { ...bi, engine, style: engine === 'remotion' ? undefined : look, format: fmt });
-        return send(res, 200, { engine, look, name: st.name, format: fmt });
+        // giọng: series để "theo phong cách" thì đổi phong cách là đổi luôn cách dùng giọng; người dùng đã chọn riêng thì giữ
+        const choice = engine === 'remotion' ? undefined : br.voiceMode ?? 'style';
+        let chars = bi.characters ?? [];
+        const vp = resolveVoice(engine, look, choice, chars);
+        if (vp.voiceMode === 'narrator' && !chars.length) chars = [narratorChar(st.voice?.gender)];
+        const vp2 = resolveVoice(engine, look, choice, chars);
+        writeJSON(path.join(dir, 'brief.json'), { ...br, engine, look, ...(engine === 'remotion' ? { style: look } : {}), ...(choice ? { voiceMode: choice } : {}), format: fmt, updated: new Date().toISOString() });
+        const nar = chars.some((c) => c.id === bi.narrator) ? bi.narrator : chars[0]?.id ?? null;
+        writeJSON(path.join(dir, 'bible.json'), { ...bi, engine, style: engine === 'remotion' ? undefined : look, format: fmt, ...vp2, characters: chars,
+          narrator: nar, voice: (nar && castVoices(chars, bi).voices[nar]?.voice) || bi.voice, characterMode: vp2.voiceMode === 'none' ? 'khong' : bi.characterMode === 'khong' ? 'dong-nhat' : bi.characterMode });
+        return send(res, 200, { engine, look, name: st.name, format: fmt, voice: vp2.voiceMode ? engines.voiceText({ mode: vp2.voiceMode, gender: vp2.voiceGender, tone: vp2.voiceTone, pace: vp2.voicePace }) : null });
       }
       if (req.method === 'POST' && m[2] === '/clone') {
         try { return send(res, 200, { slug: cloneSeries(slug, await readBody(req)) }); } catch (e) { return fail(res, e.code ?? 500, e.message); }
