@@ -161,21 +161,24 @@ code.cmd{display:block;background:var(--soft);border-radius:9px;padding:9px 11px
 .lk.on{border-color:var(--ac,#e2342b);box-shadow:0 0 0 3px rgba(226,52,43,.18)}.lk.dis{opacity:.45;cursor:not-allowed}
 /* thư viện phong cách (v2) — lọc theo loại kiểu LumReels */
 .gtools{display:grid;gap:10px;margin:0 0 18px}
-.gtools .srow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.gtools .srow input[type=search]{flex:1;min-width:220px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:10px 16px;outline:none}
-.gtools .srow select{width:auto;border-radius:999px;padding:9px 14px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.chips .lbl{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;min-width:92px}
-.chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;font-size:14px;color:var(--ink);white-space:nowrap}
-.chip:hover{border-color:var(--mut)}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip small{font-weight:500;opacity:.65;margin-left:5px}
-.chips.sub .chip{min-height:32px;padding:0 12px;font-size:13px;font-weight:550}.chips.sub .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fbar input[type=search]{flex:1 1 260px;min-width:220px;height:42px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:0 18px;outline:none}
+.dd{position:relative}
+.ddb{height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font:inherit;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.ddb:hover{border-color:var(--mut)}.ddb.has{border-color:var(--ink);background:var(--soft)}.ddb::after{content:"\25BE";margin-left:8px;font-size:11px;opacity:.6}
+.dd .pn{position:absolute;top:48px;left:0;z-index:30;min-width:250px;max-height:360px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.2);padding:6px}
+.dd .pn button{display:flex;justify-content:space-between;gap:16px;width:100%;text-align:left;padding:9px 12px;border:0;background:none;border-radius:9px;font:inherit;font-size:14px;cursor:pointer;color:inherit}
+.dd .pn button:hover{background:var(--soft)}.dd .pn button.on{font-weight:700;background:var(--soft)}.dd .pn button small{color:var(--mut);font-weight:500}
+.dd .pn button.on::before{content:"\2713";margin-right:8px}
+.afl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.afl .tg{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 8px 0 12px;border-radius:999px;background:var(--navy);color:#fff;font-size:13px;font-weight:600;border:0;cursor:pointer}
+.afl .tg i{font-style:normal;opacity:.75;font-size:15px;line-height:1}.afl .clr{background:none;border:0;color:var(--mut);cursor:pointer;font:inherit;font-size:13px;text-decoration:underline}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:14px}
 .st{position:relative;background:var(--panel);border:2px solid transparent;border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;padding:0;box-shadow:var(--sh);transition:transform .12s,border-color .12s;font:inherit;color:inherit;display:flex;flex-direction:column}
 .st:hover{transform:translateY(-2px);border-color:var(--line)}.st.cur{border-color:var(--yd);box-shadow:0 0 0 3px rgba(244,216,28,.35)}.st.pick{border-color:var(--navy);box-shadow:0 0 0 3px rgba(16,58,122,.25)}
 .st.off{cursor:not-allowed}.st.off .th,.st.off .mt{opacity:.4;filter:grayscale(.8)}.st.off:hover{transform:none}
 .st .th{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#1d2028}.st .th.wide{object-fit:contain}.st .th.ph{display:grid;place-items:center;color:#9aa0ad;font-size:12px}
-.st .src{position:absolute;top:8px;left:8px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:rgba(10,12,18,.72);color:#fff;border-radius:6px;padding:2px 7px}
-.st .src.xp{background:var(--y);color:#141826}.st .src.mine{background:#15884B}
 .st .ord{position:absolute;top:8px;right:8px;min-width:28px;height:28px;border-radius:999px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}
-.st .mt{padding:8px 10px 10px;display:grid;gap:4px}.st .mt b{font-size:13.5px;line-height:1.25}.st .mt small{color:var(--mut);font-size:11.5px;line-height:1.3}
+.st .mt{padding:10px 12px 12px;display:grid;gap:5px}.st .mt b{font-size:13.5px;line-height:1.25}.st .mt small{color:var(--mut);font-size:11.5px;line-height:1.3}
 .bdg{display:flex;flex-wrap:wrap;gap:4px}.bdg span{font-size:10.5px;font-weight:650;border-radius:5px;padding:1px 6px;background:var(--soft);color:var(--mut)}
 .bdg .fast{background:#DDF5E7;color:#0E6B3A}.bdg .slow{background:#FFF1D6;color:#7A4A00}.bdg .warn{background:#FDE4E1;color:#8E1B12}
 @media (prefers-color-scheme:dark){.bdg .fast{background:#10381F;color:#9BE8BC}.bdg .slow{background:#3D2C08;color:#FFD591}.bdg .warn{background:#4A1712;color:#FFB4AB}}
@@ -973,16 +976,15 @@ let STYLES = null;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const loadStyles = async (refresh) => (STYLES && !refresh ? STYLES : (STYLES = await api('GET', `/api/styles${refresh ? '?refresh=1' : ''}`)));
 const findSt = (engine, id) => STYLES?.items.find((x) => x.engine === engine && x.id === String(id)) ?? null;
-const GAL = { cat: '', look: '', topic: '', q: '', fmt: '', narr: false, noMat: false, multi: false, picks: [], tryText: '', tryAspect: '9:16' };
+if (!window._ddOut) { window._ddOut = true; document.addEventListener('click', () => { if (GAL.open) { GAL.open = ''; GAL.redraw?.(); } }); }
+const GAL = { open: '', cat: '', look: '', topic: '', q: '', fmt: '', narr: false, noMat: false, multi: false, picks: [], tryText: '', tryAspect: '9:16' };
 const BUILD_SHORT = { nhanh: ['fast', 'Dựng nhanh'], vua: ['', 'Dựng 5–15 phút'], lau: ['slow', 'Dựng 15–25 phút'], 'rat-lau': ['slow', 'Dựng 30–60 phút'] };
-const SRC_TAG = { remotion: ['xp', 'Xưởng phim'], lumreels: ['', 'LumReels'], lemo: ['', 'lemo'] };
-const stBadges = (x) => h('div', { class: 'bdg' }, ...[
+const stBadges = (x, full) => h('div', { class: 'bdg' }, ...[
   BUILD_SHORT[x.build] ? h('span', { class: BUILD_SHORT[x.build][0] }, BUILD_SHORT[x.build][1]) : null,
-  x.engine === 'lumreels' && x.narration ? h('span', {}, 'Hợp lời đọc') : null,
-  x.engine === 'lumreels' && x.difficulty >= 5 ? h('span', { class: 'slow' }, 'Khó dựng') : null,
-  x.engine === 'lemo' && !x.vertical ? h('span', {}, 'Thiết kế khung ngang') : null,
+  full && x.engine === 'lumreels' && x.narration ? h('span', {}, 'Hợp lời đọc') : null,
+  full && x.engine === 'lumreels' && x.difficulty >= 5 ? h('span', { class: 'slow' }, 'Khó dựng') : null,
+  full && x.engine === 'lemo' && !x.vertical ? h('span', {}, 'Thiết kế khung ngang') : null,
   x.needsMaterial ? h('span', { class: 'warn' }, 'Cần tư liệu thật') : null,
-  x.needsImages ? h('span', { class: 'warn' }, 'Cần AI tạo ảnh') : null,
 ].filter(Boolean));
 const stThumb = (x) => x.poster ? h('img', { class: `th ${x.engine === 'lemo' && x.cat !== 'cua-toi' ? 'wide' : ''}`, src: x.poster, loading: 'lazy', decoding: 'async', alt: '' }) : h('div', { class: 'th ph' }, 'chưa có ảnh');
 const useStyle = async (x, slug) => {
@@ -1005,8 +1007,8 @@ const openDetail = async (x, slug, onPick) => {
     h('div', { class: 'grid', style: { gap: '8px', alignContent: 'start' } }, d.poster ? h('img', { src: d.poster, alt: '', onclick: (ev) => zoom(ev.target.src), style: { cursor: 'zoom-in' } }) : null,
       d.credit ? h('div', { class: 'mut', style: { fontSize: '11px' } }, d.credit) : null),
     h('div', { class: 'grid', style: { gap: '12px', alignContent: 'start' } },
-      h('div', {}, h('div', { class: 'mut small' }, `${SRC_TAG[d.engine][1]} · ${STYLES.cats[d.cat] ?? ''}${d.group && d.group !== STYLES.cats[d.cat] ? ` · ${d.group}` : ''} · mã ${d.id}`), h('h2', { style: { fontSize: '22px', margin: '4px 0 6px' } }, d.name), h('p', { style: { margin: 0 } }, d.blurb)),
-      stBadges(d),
+      h('div', {}, h('div', { class: 'mut small' }, `${STYLES.cats[d.cat] ?? ''}${d.group && d.group !== STYLES.cats[d.cat] ? ` · ${d.group}` : ''} · mã ${d.id}`), h('h2', { style: { fontSize: '22px', margin: '4px 0 6px' } }, d.name), h('p', { style: { margin: 0 } }, d.blurb)),
+      stBadges(d, true),
       h('div', { class: 'small' }, h('b', {}, 'Chất liệu: '), (d.look ?? []).map((k) => L[k]).filter(Boolean).join(', ') || '—', h('br'), h('b', {}, 'Hợp làm phim về: '), (d.topics ?? []).map((k) => T[k]).filter(Boolean).join(', ') || '—', h('br'),
         h('b', {}, 'Khung hình: '), (d.aspects ?? []).join(', '), d.engine === 'lemo' && !d.vertical ? ' (dọc làm được nhưng phong cách thiết kế cho khung ngang)' : '', h('br'), h('b', {}, 'Thời gian dựng: '), d.buildText ?? ''),
       list('Hợp với', d.fits), list('Không hợp', d.avoid),
@@ -1024,8 +1026,9 @@ const galleryView = async (slug) => {
   const curKey = cur ? `${cur.engine}:${cur.styleId}` : '';
   const grid = h('div', { class: 'gal' }), count = h('span', { class: 'mut small' }), chipsBox = h('div', { class: 'grid', style: { gap: '10px' } });
   const tryBox = h('div');
+  const ITEMS = S.items.filter((x) => !x.needsImages); // phong cách cần AI tạo ảnh: ẩn hẳn
   const match = (x, skip) => (skip === 'cat' || !GAL.cat || x.cat === GAL.cat) && (skip === 'look' || !GAL.look || (x.look ?? []).includes(GAL.look)) && (skip === 'topic' || !GAL.topic || (x.topics ?? []).includes(GAL.topic))
-    && (!GAL.fmt || (GAL.fmt === '9:16' ? x.vertical && x.aspects.includes('9:16') : x.aspects.includes(GAL.fmt))) && (!GAL.narr || x.narration) && (!GAL.noMat || (!x.needsMaterial && !x.needsImages))
+    && (skip === 'fmt' || !GAL.fmt || (GAL.fmt === '9:16' ? x.vertical && x.aspects.includes('9:16') : x.aspects.includes(GAL.fmt))) && (!GAL.narr || x.narration) && (!GAL.noMat || !x.needsMaterial)
     && (!GAL.q || `${x.id} ${x.name} ${x.name_en ?? ''} ${x.blurb} ${x.group} ${(x.look ?? []).map((k) => S.looks[k]).join(' ')} ${(x.topics ?? []).map((k) => S.topics[k]).join(' ')} ${(x.uses ?? []).join(' ')}`.toLowerCase().includes(GAL.q.toLowerCase()));
   const togglePick = (x) => {
     if (x.engine !== 'lumreels') return toast('Thử nhanh chỉ có cho phong cách LumReels (Xưởng phim dựng nhanh, lemo quá lâu để thử).', true);
@@ -1035,18 +1038,32 @@ const galleryView = async (slug) => {
   };
   const card = (x) => {
     const k = x.engine === 'lumreels' ? GAL.picks.indexOf(x.id) : -1;
-    return h('button', { type: 'button', class: `st ${x.key === curKey ? 'cur' : ''} ${k >= 0 ? 'pick' : ''} ${x.needsImages ? 'off' : ''}`, title: `${x.name}\n${x.blurb ?? ''}`,
+    return h('button', { type: 'button', class: `st ${x.key === curKey ? 'cur' : ''} ${k >= 0 ? 'pick' : ''} `, title: `${x.name}\n${x.blurb ?? ''}`,
       onclick: () => (GAL.multi && x.engine === 'lumreels' ? togglePick(x) : openDetail(x, slug, togglePick)) },
-      stThumb(x), h('span', { class: `src ${SRC_TAG[x.engine][0]} ${x.cat === 'cua-toi' ? 'mine' : ''}` }, x.cat === 'cua-toi' ? 'Của tôi' : SRC_TAG[x.engine][1]),
+      stThumb(x),
       k >= 0 ? h('span', { class: 'ord' }, k + 1) : null,
-      h('div', { class: 'mt' }, h('b', {}, x.name), h('small', {}, [x.key === curKey ? 'đang dùng' : '', x.group].filter(Boolean).join(' · ')), stBadges(x)));
+      h('div', { class: 'mt' }, h('b', {}, x.name), x.key === curKey ? h('small', {}, 'đang dùng') : null, stBadges(x)));
   };
-  const chipRow = (label, key, entries, sub) => {
-    const n = (v) => S.items.filter((x) => match(x, key) && (key === 'cat' ? x.cat === v : key === 'look' ? (x.look ?? []).includes(v) : (x.topics ?? []).includes(v))).length;
-    const all = S.items.filter((x) => match(x, key)).length;
-    return h('div', { class: `chips ${sub ? 'sub' : ''}`, role: 'radiogroup', 'aria-label': label }, h('span', { class: 'lbl' }, label),
-      h('button', { type: 'button', class: `chip ${!GAL[key] ? 'on' : ''}`, role: 'radio', 'aria-checked': String(!GAL[key]), onclick: () => { GAL[key] = ''; draw(); } }, 'Tất cả', h('small', {}, all)),
-      ...entries.map(([v, t]) => { const c = n(v); return c || GAL[key] === v ? h('button', { type: 'button', class: `chip ${GAL[key] === v ? 'on' : ''}`, role: 'radio', 'aria-checked': String(GAL[key] === v), onclick: () => { GAL[key] = GAL[key] === v ? '' : v; draw(); } }, t, h('small', {}, c)) : null; }).filter(Boolean));
+  const memb = { cat: (x, v) => x.cat === v, look: (x, v) => (x.look ?? []).includes(v), topic: (x, v) => (x.topics ?? []).includes(v), fmt: (x, v) => (v === '9:16' ? x.vertical && x.aspects.includes('9:16') : x.aspects.includes(v)) };
+  const ddMenu = (label, key, entries) => {
+    const cnt = (v) => ITEMS.filter((x) => match(x, key) && memb[key](x, v)).length;
+    const open = GAL.open === key, cur1 = entries.find(([v]) => v === GAL[key]);
+    const pick = (v) => { GAL[key] = GAL[key] === v ? '' : v; GAL.open = ''; draw(); };
+    return h('div', { class: 'dd', onclick: (e) => e.stopPropagation() },
+      h('button', { type: 'button', class: `ddb ${GAL[key] ? 'has' : ''}`, 'aria-expanded': String(open), onclick: () => { GAL.open = open ? '' : key; draw(); } }, cur1 ? `${label}: ${cur1[1]}` : label),
+      open ? h('div', { class: 'pn' }, ...entries.map(([v, t]) => { const c = cnt(v); return c || GAL[key] === v ? h('button', { type: 'button', class: GAL[key] === v ? 'on' : '', onclick: () => pick(v) }, h('span', {}, t), h('small', {}, c)) : null; }).filter(Boolean)) : null);
+  };
+  const moreMenu = () => {
+    const open = GAL.open === 'more', on = (GAL.narr ? 1 : 0) + (GAL.noMat ? 1 : 0);
+    const opt = (key, t) => h('button', { type: 'button', class: GAL[key] ? 'on' : '', onclick: () => { GAL[key] = !GAL[key]; draw(); } }, h('span', {}, t));
+    return h('div', { class: 'dd', onclick: (e) => e.stopPropagation() },
+      h('button', { type: 'button', class: `ddb ${on ? 'has' : ''}`, onclick: () => { GAL.open = open ? '' : 'more'; draw(); } }, on ? `Lọc thêm · ${on}` : 'Lọc thêm'),
+      open ? h('div', { class: 'pn' }, opt('narr', 'Hợp lời đọc'), opt('noMat', 'Không cần tư liệu thật')) : null);
+  };
+  const activeTags = () => {
+    const tags = [['cat', S.cats[GAL.cat]], ['look', S.looks[GAL.look]], ['topic', S.topics[GAL.topic]], ['fmt', GAL.fmt && (GAL.fmt === '9:16' ? 'Dọc 9:16' : 'Ngang 16:9')], ['narr', GAL.narr && 'Hợp lời đọc'], ['noMat', GAL.noMat && 'Không cần tư liệu thật']].filter(([, t]) => t);
+    return tags.length ? h('div', { class: 'afl' }, ...tags.map(([k, t]) => h('button', { type: 'button', class: 'tg', title: 'Bỏ lọc này', onclick: () => { GAL[k] = typeof GAL[k] === 'boolean' ? false : ''; draw(); } }, t, h('i', {}, '×'))),
+      h('button', { type: 'button', class: 'clr', onclick: () => { Object.assign(GAL, { cat: '', look: '', topic: '', fmt: '', narr: false, noMat: false }); draw(); } }, 'Xoá hết')) : null;
   };
   const drawTry = () => {
     if (!GAL.multi) return tryBox.replaceChildren();
@@ -1061,18 +1078,15 @@ const galleryView = async (slug) => {
       h('button', { class: 'btn', onclick: () => { GAL.multi = false; GAL.picks = []; draw(); } }, 'Thôi')));
   };
   const draw = () => {
-    const list = S.items.filter((x) => match(x));
-    count.textContent = `${list.length} / ${S.items.length} phong cách`;
-    chipsBox.replaceChildren(
-      chipRow('Loại', 'cat', Object.entries(S.cats)),
-      chipRow('Chất liệu', 'look', Object.entries(S.looks), true),
-      chipRow('Làm phim về', 'topic', Object.entries(S.topics), true));
+    const list = ITEMS.filter((x) => match(x));
+    count.textContent = `${list.length} phong cách`;
+    chipsBox.replaceChildren(...[h('div', { class: 'fbar' }, q, ddMenu('Thể loại', 'cat', Object.entries(S.cats)), ddMenu('Chất liệu', 'look', Object.entries(S.looks)), ddMenu('Làm phim về', 'topic', Object.entries(S.topics)),
+      ddMenu('Khung hình', 'fmt', [['9:16', 'Dọc 9:16'], ['16:9', 'Ngang 16:9']]), moreMenu(), h('span', { class: 'sp' }), count), activeTags()].filter(Boolean));
+    GAL.redraw = draw;
     grid.replaceChildren(...(list.length ? list.map(card) : [h('div', { class: 'note' }, 'Không có phong cách nào khớp bộ lọc. ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); Object.assign(GAL, { cat: '', look: '', topic: '', q: '', fmt: '', narr: false, noMat: false }); q.value = ''; draw(); } }, 'Bỏ lọc'))]));
     drawTry();
   };
   const q = h('input', { type: 'search', placeholder: 'Tìm phong cách: tên, chất liệu, chủ đề, mã…', value: GAL.q, oninput: (e) => { GAL.q = e.target.value; clearTimeout(draw.t); draw.t = setTimeout(draw, 180); } });
-  const fmtSel = h('select', { onchange: (e) => { GAL.fmt = e.target.value; draw(); } }, [['', 'Mọi khung hình'], ['9:16', 'Dọc 9:16'], ['16:9', 'Ngang 16:9']].map(([v, t]) => h('option', { value: v, selected: GAL.fmt === v }, t)));
-  const ck = (key, t) => h('label', { class: 'ck' }, h('input', { type: 'checkbox', checked: GAL[key], onchange: (e) => { GAL[key] = e.target.checked; draw(); } }), t);
   draw();
   app.replaceChildren(...[
     h('div', { class: 'row' }, h('div', {}, h('h1', {}, slug ? `Đổi phong cách — ${cur.name}` : 'Chọn phong cách cho series mới'),
@@ -1080,7 +1094,7 @@ const galleryView = async (slug) => {
       h('span', { class: 'sp' }), h('a', { class: 'btn', href: '#/thu-nhanh' }, 'Các lượt thử nhanh'), h('button', { class: `btn ${GAL.multi ? 'dark' : ''}`, onclick: () => { GAL.multi = !GAL.multi; if (!GAL.multi) GAL.picks = []; draw(); } }, GAL.multi ? 'Đang chọn để thử nhanh' : 'Thử nhanh nhiều phong cách')),
     !S.tagged ? h('div', { class: 'note warn' }, 'Chưa có dữ liệu nhãn (data/phong-cach.json) — lọc theo chất liệu / chủ đề chưa dùng được.') : null,
     !S.lumAlive ? h('div', { class: 'note warn', style: { marginBottom: '12px' } }, 'LumReels chưa chạy (http://127.0.0.1:4400): vẫn chọn được phong cách LumReels, nhưng phải mở LumReels mới thử nhanh / dựng được.') : null,
-    h('div', { class: 'gtools' }, h('div', { class: 'srow' }, q, fmtSel, ck('narr', 'Hợp lời đọc'), ck('noMat', 'Không cần tư liệu thật'), count), chipsBox),
+    h('div', { class: 'gtools' }, chipsBox),
     grid, tryBox,
     h('p', { class: 'mut', style: { fontSize: '11.5px', marginTop: '18px' } }, STYLES.credit, ' · Mẫu LumReels: lumtekvn/lumreels (MIT).')].filter(Boolean));
 };
@@ -1154,7 +1168,7 @@ const formView = async (slug, preset) => {
   const drawStyle = () => {
     const st = findSt(F.engine, F.look);
     styleBox.replaceChildren(st?.poster ? h('img', { src: st.poster, alt: '' }) : null,
-      h('div', { class: 'grid', style: { gap: '4px', flex: 1 } }, h('b', {}, st?.name ?? F.look), h('span', { class: 'mut small' }, [...new Set([SRC_TAG[F.engine][1], st?.group, st?.buildText].filter(Boolean))].join(' · ')), st ? stBadges(st) : null),
+      h('div', { class: 'grid', style: { gap: '4px', flex: 1 } }, h('b', {}, st?.name ?? F.look), h('span', { class: 'mut small' }, [...new Set([st?.group, st?.buildText].filter(Boolean))].join(' · ')), st ? stBadges(st) : null),
       h('a', { class: 'btn sm', href: slug ? `#/s/${slug}/phong-cach` : '#/new' }, 'Đổi phong cách'));
   };
   drawStyle();
@@ -1810,7 +1824,7 @@ const openSeries = async (slug, keepScroll) => {
         h('div', { class: 'card', id: 'queuebox', style: { display: 'none' } }),
         h('div', { class: 'card grid', style: { gap: '10px' } }, h('div', { class: 'row' }, h('h3', {}, 'Phong cách'), h('span', { class: 'sp' }), h('a', { class: 'btn sm', href: `#/s/${slug}/phong-cach` }, 'Đổi phong cách')),
           h('div', { class: 'stylecard' }, h('img', { src: `/api/styles/poster/${d.engine}/${encodeURIComponent(d.styleId)}`, alt: '', onerror: (ev) => ev.target.remove() }),
-            h('div', { class: 'grid', style: { gap: '3px' } }, h('b', {}, d.styleName), h('span', { class: 'mut small' }, [SRC_TAG[d.engine]?.[1], findSt(d.engine, d.styleId)?.buildText].filter(Boolean).join(' · '))))),
+            h('div', { class: 'grid', style: { gap: '3px' } }, h('b', {}, d.styleName), h('span', { class: 'mut small' }, [findSt(d.engine, d.styleId)?.buildText].filter(Boolean).join(' · '))))),
         d.notes ? h('div', { class: 'card' }, h('h3', {}, 'Ghi chú của AI'), h('div', { class: 'sum small', style: { marginTop: '8px' } }, d.notes)) : null,
         d.characters ? h('div', { class: 'card grid', style: { gap: '12px' } }, h('div', { class: 'row' }, h('h3', {}, 'Nhân vật'), h('span', { class: 'sp' }), h('button', { class: 'btn sm', 'data-job': 1, disabled: busy(), onclick: () => runJob(slug, 'characters') }, d.charactersPng ? 'Vẽ lại' : 'Vẽ bảng nhân vật')),
           d.charactersPng ? h('img', { class: 'chars', src: file('characters.png', d.charactersPng), alt: 'Bảng nhân vật', onclick: (ev) => zoom(ev.target.src) }) : h('p', { class: 'mut small', style: { margin: 0 } }, 'Chưa có bảng nhân vật.'),
