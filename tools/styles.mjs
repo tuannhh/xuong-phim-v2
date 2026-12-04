@@ -28,7 +28,7 @@ export function buildStylesDoc() {
   let g = '';
   for (const s of lemo) {
     if (s.group !== g) { g = s.group; out.push('', `### ${g}`, '', '| Mã | Phong cách | Nhãn | Giọng | Mô tả |', '|---|---|---|---|---|'); }
-    out.push(`| \`${s.id}\` | ${cell(s.name)}${s.needsImages ? ' ✦' : ''}${s.needsMaterial ? ' 📁' : ''}${s.vertical ? ' ↕' : ''} | ${cell(tags(s))} | ${cell(s.voiceText)} | ${cell(s.blurb)} |`);
+    out.push(`| \`${s.id}\` | ${cell(s.name)}${s.needsImages ? ' ✦' : ''}${s.needsMaterial ? ' 📁' : ''}${s.vertical ? ' ↕' : ''}${s.verticalTest ? ` (thử dọc: ${{ hop: 'hợp', 'tam-duoc': 'tạm được', 'khong-hop': 'không hợp' }[s.verticalTest.verdict] ?? s.verticalTest.verdict})` : ''} | ${cell(tags(s))} | ${cell(s.voiceText)} | ${cell(s.blurb)} |`);
   }
   fs.writeFileSync(path.join(ROOT, 'docs/phong-cach.md'), out.join('\n') + '\n');
   return { remotion: c.remotion.length, mine: mine.length, lumreels: c.lumreels.length, lemo: lemo.length };

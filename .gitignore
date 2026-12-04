@@ -42,3 +42,6 @@ series/*/nhac/
 # series của người dùng — không đưa lên GitHub (mỗi máy tự tạo); chỉ giữ video hướng dẫn dùng xưởng
 series/*
 !series/huong-dan-xuong-phim/
+
+# lượt xem thử phong cách lemo (một cảnh, sinh lại được)
+thu-lemo/

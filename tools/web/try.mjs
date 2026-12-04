@@ -12,7 +12,8 @@ import { findStyle } from '../engines.mjs';
 const MAX = 4, KEEP = 20;
 const err = (code, message) => Object.assign(new Error(message), { code });
 
-export function createTry(confDir) {
+// lemo: { dir, busy(id) } — dir = thư mục các lượt xem thử lemo (thu-lemo/<id>/clip.mp4), busy = việc của máy chủ còn đang dựng lượt đó
+export function createTry(confDir, lemo = null) {
   const file = path.join(confDir, 'thu-nhanh.json');
   const load = () => readJSON(file, { runs: [] }).runs ?? [];
   const save = (runs) => { fs.mkdirSync(confDir, { recursive: true }); writeJSON(file, { runs: runs.slice(0, KEEP) }); };
@@ -53,6 +54,15 @@ export function createTry(confDir) {
     let dirty = false;
     for (const run of runs.slice(0, 6)) for (const j of run.jobs) {
       if (j.status && DONE.has(j.status)) continue;
+      if (j.kind === 'lemo') {
+        const clip = lemo && path.join(lemo.dir, j.id, 'clip.mp4');
+        const st = clip && fs.existsSync(clip) && !lemo.busy(j.id) ? 'done' : lemo?.busy(j.id) ? 'rendering' : 'error';
+        if (st !== j.status) { j.status = st; dirty = true; }
+        if (st === 'error') j.error = 'Chưa dựng xong (việc bị dừng hoặc lỗi) — xem nhật ký việc gần nhất.';
+        const nx = lemo && path.join(lemo.dir, j.id, 'nhan-xet.md');
+        if (st === 'done' && nx && fs.existsSync(nx)) j.note = fs.readFileSync(nx, 'utf8').trim().slice(0, 600);
+        continue;
+      }
       if (!alive) { j.note = 'LumReels chưa chạy'; continue; }
       const v = await lum('GET', `/api/jobs/${j.id}`).catch(() => null);
       if (!v) { j.status = 'error'; j.error = 'LumReels không còn job này'; dirty = true; continue; }
@@ -60,12 +70,14 @@ export function createTry(confDir) {
       dirty = true;
     }
     if (dirty) save(runs);
-    return runs.map((r) => ({ ...r, jobs: r.jobs.map((j) => ({ ...j, name: findStyle('lumreels', j.style)?.name ?? j.style, video: j.status === 'done' ? `/api/try/video/${j.id}` : null })) }));
+    return runs.map((r) => ({ ...r, jobs: r.jobs.map((j) => ({ ...j, engine: j.kind === 'lemo' ? 'lemo' : 'lumreels', name: findStyle(j.kind === 'lemo' ? 'lemo' : 'lumreels', j.style)?.name ?? j.style, video: j.status === 'done' ? `/api/try/video/${j.id}` : null })) }));
   }
 
   // phát video: chỉ job thuộc một lượt thử đã lưu (không mở proxy tới mọi đường dẫn của LumReels)
   async function video(req, res, id) {
-    if (!load().some((r) => r.jobs.some((j) => j.id === id))) { res.writeHead(404); return res.end(); }
+    const job = load().flatMap((r) => r.jobs).find((j) => j.id === id);
+    if (!job) { res.writeHead(404); return res.end(); }
+    if (job.kind === 'lemo') return localVideo(req, res, path.join(lemo.dir, id, 'clip.mp4'));
     const headers = req.headers.range ? { range: req.headers.range } : {};
     let r;
     try { r = await fetch(`${LUM_URL}/jobs/${id}/out.mp4`, { headers, signal: AbortSignal.timeout(120000) }); } catch { res.writeHead(502); return res.end(); }
@@ -76,5 +88,20 @@ export function createTry(confDir) {
     Readable.fromWeb(r.body).on('error', () => res.destroy()).pipe(res);
   }
 
-  return { start, list, video };
+  // lượt xem thử lemo: máy chủ tạo việc (Claude dựng một cảnh) rồi ghi lượt vào danh sách
+  const addLemo = (run) => save([run, ...load()]);
+  return { start, list, video, addLemo };
+}
+
+// phát file MP4 trên máy (có Range để tua) — đường dẫn do máy chủ tự ghép từ mã lượt thử
+function localVideo(req, res, file) {
+  if (!fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+  const size = fs.statSync(file).size;
+  const m = /bytes=(\d*)-(\d*)/.exec(req.headers.range ?? '');
+  const head = { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'cache-control': 'no-store' };
+  if (!m) { res.writeHead(200, { ...head, 'content-length': size }); return req.method === 'HEAD' ? res.end() : fs.createReadStream(file).pipe(res); }
+  const a = m[1] ? +m[1] : 0, b = m[2] ? Math.min(+m[2], size - 1) : size - 1;
+  if (a > b || a >= size) { res.writeHead(416, { 'content-range': `bytes */${size}` }); return res.end(); }
+  res.writeHead(206, { ...head, 'content-length': b - a + 1, 'content-range': `bytes ${a}-${b}/${size}` });
+  return req.method === 'HEAD' ? res.end() : fs.createReadStream(file, { start: a, end: b }).pipe(res);
 }

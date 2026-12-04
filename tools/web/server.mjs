@@ -50,7 +50,7 @@ const readBody = (req) => new Promise((ok, no) => {
   req.on('data', (c) => { s += c; if (s.length > 2e6) { no(new Error('quá lớn')); req.destroy(); } });
   req.on('end', () => { try { ok(s ? JSON.parse(s) : {}); } catch { no(new Error('JSON không hợp lệ')); } });
 });
-const MIME = { '.webp': 'image/webp', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.srt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.wav': 'audio/wav' };
+const MIME = { '.webp': 'image/webp', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.srt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.wav': 'audio/wav', '.woff2': 'font/woff2' };
 const serveFile = (req, res, file) => {
   if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return fail(res, 404, 'không có file');
   const st = fs.statSync(file);
@@ -278,7 +278,7 @@ const cloneSeries = (from, f) => {
 // ───────── công việc chạy nền (mỗi lúc một việc)
 let job = null;
 let seq = 0;
-const LABEL = { plan: 'Lập kế hoạch', 'plan-add': 'Lập kế hoạch tập thêm', script: 'Viết kịch bản + storyboard', fix: 'Sửa theo góp ý', render: 'Dựng phim', voicefix: 'Chỉ sửa giọng', music: 'Đổi nhạc nền', characters: 'Vẽ bảng nhân vật', upload: 'Đẩy lên Google Drive', storyboard: 'Vẽ lại storyboard' };
+const LABEL = { plan: 'Lập kế hoạch', 'plan-add': 'Lập kế hoạch tập thêm', script: 'Viết kịch bản + storyboard', fix: 'Sửa theo góp ý', render: 'Dựng phim', voicefix: 'Chỉ sửa giọng', music: 'Đổi nhạc nền', characters: 'Vẽ bảng nhân vật', upload: 'Đẩy lên Google Drive', storyboard: 'Vẽ lại storyboard', 'try-lemo': 'Xem thử phong cách lemo' };
 const logLine = (j, s) => {
   for (const part of String(s).split(/\r?\n|\r/)) {
     const t = part.replace(/\s+$/, '');
@@ -397,7 +397,56 @@ const autoPost = (slug, n, title) => {
 
 // ───────── hàng đợi dựng phim (tools/web/queue.mjs): bấm dựng khi máy đang bận → xếp hàng; xong việc này tự dựng tập kế
 const queue = createQueue(path.join(output.CONF_DIR, 'queue.json'));
-const tryRuns = createTry(output.CONF_DIR);
+// Xem thử phong cách lemo: Claude dựng MỘT cảnh ~8 giây theo STYLE.md với câu nội dung của người dùng → thu-lemo/<id>/clip.mp4
+const LEMO_TRY_DIR = path.join(ROOT, 'thu-lemo');
+const tryRuns = createTry(output.CONF_DIR, { dir: LEMO_TRY_DIR, busy: (id) => !!job && job.tryId === id && ['running', 'stopping'].includes(job.status) });
+function startLemoTry(b) {
+  const st = engines.findStyle('lemo', String(b.style ?? ''));
+  if (!st) throw httpErr(400, 'Không có phong cách lemo này.');
+  if (st.needsImages) throw httpErr(400, 'Phong cách này cần AI tạo ảnh — xưởng không dùng.');
+  const content = String(b.content ?? '').trim();
+  if (content.length < 10) throw httpErr(400, 'Gõ một câu nội dung để thử (ít nhất 10 ký tự).');
+  if (content.length > 600) throw httpErr(400, 'Nội dung thử tối đa 600 ký tự.');
+  if (busyNow()) throw httpErr(409, `Đang chạy: ${job.label}. Chờ xong hoặc bấm Dừng.`);
+  const pk = ai.pick('script', 'claude');
+  if (!pk.bin) throw httpErr(400, 'Xem thử phong cách lemo cần Claude Code (lệnh `claude`).');
+  const aspect = b.aspect === '16:9' ? '16:9' : '9:16', seconds = 8;
+  const [W, H] = aspect === '16:9' ? [1920, 1080] : [1080, 1920];
+  const id = `lemo-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const dir = path.join(LEMO_TRY_DIR, id);
+  fs.mkdirSync(path.join(dir, 'film'), { recursive: true });
+  const styleMd = path.join(engines.lemoStyleDir(st.id), 'STYLE.md');
+  const based = st.basedOn ? path.join(engines.LEMO_LIB, 'styles', st.basedOn, 'STYLE.md') : null;
+  const abs = (p) => p.split(path.sep).join('/');
+  fs.writeFileSync(path.join(dir, 'BRIEF.md'), [
+    '# Xem thử phong cách lemo — MỘT cảnh', '',
+    `- Phong cách: ${st.name} (\`${st.id}\`) — đọc \`${abs(styleMd)}\`${based ? ` và phong cách gốc \`${abs(based)}\`` : ''}`,
+    `- Nội dung (một câu của người dùng): ${content}`,
+    `- Khung: ${W}×${H} (${aspect}), 30 fps, dài đúng ${seconds} giây`,
+    `- Thư mục làm việc: \`${abs(path.join(dir, 'film'))}\` · xuất: \`${abs(path.join(dir, 'clip.mp4'))}\` (H.264, yuv420p)`, '',
+    '## Làm gì',
+    '1. Đây là bản XEM THỬ để người dùng quyết định có chọn phong cách này không: dựng MỘT cảnh duy nhất thể hiện đúng chất của STYLE.md (màu, chất liệu, chữ, chuyển động) với nội dung trên. Không làm cả phim, không viết TREATMENT dài.',
+    '2. Chế độ không ai trả lời: bỏ mọi bước hỏi người dùng. Chữ trên hình tiếng Việt, ngắn. Không tạo ảnh bằng AI. Không giọng đọc, không phụ đề. Nhạc / tiếng động theo phong cách nếu công cụ có sẵn, không có thì để im lặng.',
+    `3. Đọc \`${abs(path.join(engines.LEMO_LIB, 'AGENTS.md'))}\` (phần Style and story, Workflow), \`core/README.md\` và STYLE.md; dựng bằng công cụ \`core/\` (đường dẫn tuyệt đối).`,
+    '4. Cố xong trong khoảng 5–10 phút: ưu tiên ra được clip đạt chất phong cách hơn là chi tiết.',
+    `5. ${aspect === '9:16' ? 'Khung DỌC 9:16: nếu STYLE.md thiết kế cho khung ngang thì bố trí lại cho dọc. ' : ''}Viết 2–4 câu tiếng Việt vào \`${abs(path.join(dir, 'nhan-xet.md'))}\`: phong cách này lên khung ${aspect} có đẹp không (\`Hợp\` / \`Tạm được\` / \`Không hợp\` ở đầu dòng đầu), cần chú ý gì khi làm phim thật.`,
+    '6. Tự kiểm: trích 2 khung xem đúng phong cách, chữ không tràn khung. Không sửa thư viện lemo-opuscar. Không để tiến trình nền chạy sau khi xong.', '',
+  ].join('\n'));
+  const args = claudeArgs(`Xem thử phong cách lemo (chế độ không ai trả lời — không hỏi lại, không Artifact/SendUserFile/commit). Đọc ${abs(path.relative(ROOT, path.join(dir, 'BRIEF.md')))} và làm đúng.`,
+    { addDirs: [engines.LEMO_LIB, engines.MY_STYLES].filter((d) => fs.existsSync(d)), model: pk.model, effort: pk.effort, extraTools: ['Bash(node:*)', 'Bash(npm:*)', 'Bash(npx:*)', 'Bash(sh:*)', 'Bash(bash:*)', 'Bash(python:*)', 'Bash(cd:*)'] });
+  const run = { id: id.slice(5), at: Date.now(), content, aspect, seconds, jobs: [{ id, kind: 'lemo', style: st.id, status: 'rendering' }] };
+  tryRuns.addLemo(run);
+  const j = startJob({ action: 'try-lemo', slug: null, episode: null }, pk.bin, args, {
+    claude: true, who: `Claude${pk.model ? ` ${pk.model}` : ''} · lemo-opuscar`,
+    after: async (jj) => {
+      const clip = path.join(dir, 'clip.mp4');
+      if (!fs.existsSync(clip)) throw new Error('AI chưa xuất được clip.mp4.');
+      jj.summary = `Đã dựng xong cảnh xem thử phong cách ${st.name}.`;
+    },
+  });
+  j.tryId = id;
+  return run;
+}
 const queueTitle = (i) => {
   const ep = readJSON(path.join(seriesDir(i.slug), 'episodes', epId(i.episode), 'episode.json'), null);
   const pe = ep ? null : readJSON(path.join(seriesDir(i.slug), 'plan.json'), { episodes: [] }).episodes?.find((e) => +e.number === i.episode);
@@ -656,6 +705,8 @@ const handler = async (req, res) => {
     if (!['localhost', '127.0.0.1'].includes(host)) return fail(res, 403, 'chỉ dùng tại máy');
     if (req.method !== 'GET' && !sameOrigin()) return fail(res, 403, 'yêu cầu không hợp lệ');
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) return serveFile(req, res, path.join(WEB, 'index.html'));
+    // bộ MISA Design System (token, font Inter, icon) — chép bằng tools/mds-sync.mjs; chỉ file trong web/mds/
+    if (req.method === 'GET' && /^\/mds\/(fonts\/)?[\w-]+\.(css|js|woff2)$/.test(p)) return serveFile(req, res, path.join(WEB, p.slice(1)));
     if (req.method === 'GET' && p.startsWith('/files/')) {
       const [slug, ...rest] = p.slice(7).split('/');
       if (!SLUG.test(slug)) return fail(res, 400, 'slug sai');
@@ -689,6 +740,7 @@ const handler = async (req, res) => {
       } }
     // Thử nhanh: một câu nội dung × tối đa 4 phong cách LumReels → clip ngắn để so (tools/web/try.mjs)
     if (p === '/api/try' && req.method === 'GET') return send(res, 200, { runs: await tryRuns.list() });
+    if (p === '/api/try/lemo' && req.method === 'POST') { try { return send(res, 200, { run: startLemoTry(await readBody(req)) }); } catch (e) { return fail(res, typeof e.code === 'number' ? e.code : 500, e.message); } }
     if (p === '/api/try' && req.method === 'POST') { try { return send(res, 200, { run: await tryRuns.start(await readBody(req)) }); } catch (e) { return fail(res, e.code ?? 500, e.message); } }
     { const m = /^\/api\/try\/video\/([\w-]{4,64})$/.exec(p);
       if (req.method === 'GET' && m) return tryRuns.video(req, res, m[1]); }

@@ -8,7 +8,7 @@
 - Dựng DOM bằng hàm `h()`; mọi chữ đi qua `textContent` (không chèn HTML thô).
 - Trang series: thanh 3 bước, thẻ từng tập theo trạng thái (`de-xuat` → duyệt; `duyet` → viết kịch bản; `kich-ban` → storyboard + duyệt dựng phim + góp ý; `phim` → video, tải MP4/SRT, dựng lại, góp ý), cột phải: tiến trình (log trực tiếp, nút Dừng), ghi chú Claude, bảng nhân vật, đề bài, câu lệnh thay thế.
 - Hỏi trạng thái việc nền mỗi 1 giây khi đang chạy, 4 giây khi rảnh; góp ý đang gõ được giữ khi trang vẽ lại.
-- Không theo MISA Design System (công cụ cá nhân, chạy tại máy) — quyết định có chủ đích.
+- **Từ 05/12/2026 (v2) theo MISA Design System 2.0 — chỉ giao diện máy tính** (người dùng không cần giao diện điện thoại; cổng P0 "mobile native" của MDS bỏ qua theo quyết định này). Xem mục "MDS" dưới.
 
 ## B. Phần hình Remotion
 
@@ -47,3 +47,12 @@
 ## Thêm tập + Nhân bản (2026-11-24)
 - Trang series: thẻ "+ Thêm tập cho series" (`addCard`) dưới danh sách tập — số tập, nội dung (Gợi ý `batchIdea`), nguồn (`segPick`), tư liệu (`matWidget`: file chọn trước được giữ rồi tải lên khi bấm, link Drive/đường dẫn). Bấm "Lập kế hoạch tập thêm" = PUT batch → tải file `?batch=` → `runJob(…'plan-add', …, { batch })`. Đợt nháp (chưa lập) tự mở lại; danh sách "Các đợt đã thêm" có "Lập lại đợt này" theo góp ý. Thẻ tập thêm ghi "tập thêm · đợt N".
 - Nút "Nhân bản" ở đầu trang series → `#/s/<slug>/clone` (`cloneView`): tên, ý tưởng, khán giả, số tập, thời lượng, khung hình, ghi chú, (ô mang tư liệu nếu series có); liệt kê những gì giữ nguyên / không mang sang.
+
+## MDS 2.0 — giao diện máy tính (2026-12-05, v2)
+- Bộ MDS chép vào `web/mds/` bằng `node tools/mds-sync.mjs` (`pnpm mds`) từ skill `misa-design-system`: `tokens.css` NGUYÊN VĂN, font Inter Variable, `icons.js` (registry icon Tabler stroke 1.5 → `window.MDS_ICONS`). Máy chủ phục vụ `GET /mds/(fonts/)?<tên>.(css|js|woff2)`. Không sửa tay `web/mds/`; CSS trang chỉ dùng `var(--mds-*)`, KHÔNG khai báo lại biến `--mds-*` hay bộ biến song song (đã bỏ `--navy/--y/--mut…` và chế độ tối).
+- Khung app: `html,body{height:100%;overflow:hidden}` → `.shell` = header `.hb` 48px nền brand (nút 9 chấm "Chuyển ứng dụng" mở danh sách ứng dụng trên máy: v2 / LumReels 4400 / v1 4710 · logo MISA đầy đủ trên tấm trắng + "Xưởng phim" 20px · nhãn việc đang chạy · Thiết lập cuối cụm) + sidebar trắng `.sb` 200/64px (Series của tôi · Series mới · Thử nhanh · Lịch đăng · Thiết lập; nút Thu gọn nhớ ở `localStorage xp2-sb`; thu gọn thì rê chuột hiện tên mục nổi đè) + vùng nội dung cuộn `main#scroller` (chứa `#app`). Body KHÔNG cuộn: code cuộn dùng `SCR.scrollTo/scrollTop`, không `window.scrollTo`.
+- Icon: hàm `icon(name, size)` dựng SVG từ `MDS_ICONS` (không chèn HTML); phần tử tĩnh dùng `data-ic="tên"`.
+- Nút `.btn` = MButton neutral (cao tối thiểu 32, rộng tối thiểu 80, bo 8, chữ 13 medium) · `.btn.pri` = Primary brand-600/700/800 · `.btn.dark` = nút bật/tắt đang bật (nền brand-50). **Primary luôn ngoài cùng bên phải**: `priRight()` (MutationObserver trên `#app`) tự dời `.btn.pri` ra sau nút cuối cùng cùng hàng — viết mã mới vẫn nên đặt Primary cuối.
+- Ô nhập 36px bo 8, viền `--mds-border`, focus viền brand; thẻ `.card` trắng bo 8 + `--mds-shadow-card` (không viền); nhãn `.pill`/`.bdg` kiểu MTag soft; toast góc trên phải nền trắng có icon; hộp chi tiết phong cách kiểu MDialog; thanh Lưu/Huỷ `.sticky` ghim đáy vùng cuộn.
+- **Parity một phần** (báo người dùng): `<select>`, checkbox, radio vẫn là phần tử gốc của trình duyệt, chỉ ép CSS cho giống MSelect/MCheckbox (chevron, 16px bo 4, tô brand) — bảng xổ của `<select>` vẫn là của trình duyệt. Menu lọc thư viện (`.dd`) là bảng xổ tự dựng theo MSelect.
+- Ảnh mẫu lemo ngang 16:9 trong thẻ dọc 3:4: `.thw` = ảnh nguyên khung ở giữa + nền là chính ảnh phóng to làm mờ (biến `--bgimg`), không cắt hình, không viền đen.

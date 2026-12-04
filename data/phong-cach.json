@@ -3194,6 +3194,11 @@
         "tone": "bình tĩnh, đọc gọn, mỗi câu một hành động",
         "pace": "nhanh",
         "optional": false
+      },
+      "verticalTest": {
+        "verdict": "tam-duoc",
+        "note": "Dựng được ở khung dọc nhưng chữ nằm chéo theo mặt sàn nên phải ngắn và nhỏ, khung còn nhiều khoảng trống. Mỗi ý một cụm chữ ngắn (≤ 8 ký tự chữ lớn), đặt chữ ở chỗ vật cao không che.",
+        "at": "2026-12-05"
       }
     },
     "kino-montage": {
@@ -3473,6 +3478,11 @@
         "tone": "người dẫn bản tin, mỗi đồ hoạ một câu",
         "pace": "vua",
         "optional": false
+      },
+      "verticalTest": {
+        "verdict": "hop",
+        "note": "Thẻ tin mép vàng, dải tin và tem xếp chồng dọc rất tự nhiên, mỗi thẻ một ý nên dễ đọc trên điện thoại. Phim thật: mỗi màn một sự kiện, dòng phụ ≤ 38 ký tự, tối đa hai dòng; chừa khoảng hở giữa các dòng chữ lớn vì dấu tiếng Việt cao.",
+        "at": "2026-12-05"
       }
     },
     "newsreel": {
@@ -3623,6 +3633,11 @@
         "tone": "người kể ấm, ít câu",
         "pace": "vua",
         "optional": false
+      },
+      "verticalTest": {
+        "verdict": "hop",
+        "note": "Thẻ giấy đỏ răng cưa xếp chồng theo chiều dọc trên nền chàm, rất hợp nội dung cảnh báo dạng danh sách. Cảnh nhiều hành động (nhân vật chạy, gấp–mở giấy) tốn công dựng hơn.",
+        "at": "2026-12-05"
       }
     },
     "pen-plotter": {
@@ -4360,6 +4375,11 @@
         "tone": "ấm, thong thả kiểu đọc phim tài liệu, mỗi câu một ý",
         "pace": "cham",
         "optional": false
+      },
+      "verticalTest": {
+        "verdict": "hop",
+        "note": "Mảng màu loang và nét cọ hợp bố cục xếp từ trên xuống. Mỗi cảnh một chủ thể + 1–2 dòng chữ ngắn, chừa lề giấy rộng; hợp nội dung nhẹ nhàng, ít hợp cảnh nhanh, căng.",
+        "at": "2026-12-05"
       }
     },
     "white-model": {
@@ -4403,6 +4423,11 @@
         "tone": "người giảng rõ ràng, chữ hiện đúng lúc nói",
         "pace": "vua",
         "optional": false
+      },
+      "verticalTest": {
+        "verdict": "hop",
+        "note": "Xếp dọc từng ý (tiêu đề → biểu tượng + ý chính → vòng khoanh kết), đọc rõ trên điện thoại. Phim thật: mỗi ý một vùng trên bảng, máy quay trượt dọc giữa các vùng; tiêu đề ≤ 30 ký tự mỗi dòng.",
+        "at": "2026-12-05"
       }
     },
     "woodcut": {

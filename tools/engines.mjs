@@ -89,6 +89,8 @@ export function catalog({ refresh = false } = {}) {
       group: mine ? 'Phong cách của tôi' : g.group || s.category_en || '', cat: mine ? 'cua-toi' : 'nghe-thuat',
       look: g.look ?? (mine ? ['hoat-hinh'] : []), topics: g.topics ?? (mine ? ['cong-so', 'canh-bao'] : []), uses: s.uses ?? [],
       needsImages: (s.needs ?? []).includes('image-generation'), needsMaterial: !!g.needsMaterial, vertical,
+      // kết quả dựng thử thật ở khung dọc 9:16 (Xem thử 1 cảnh): hop | tam-duoc | khong-hop + ghi chú cách làm
+      verticalTest: g.verticalTest?.verdict ? { verdict: g.verticalTest.verdict, note: g.verticalTest.note ?? '', at: g.verticalTest.at ?? '' } : null,
       voice: cleanVoice(g.voice, 'narrator'), narration: (g.voice?.mode ?? 'narrator') !== 'none',
       aspects: mine && vertical ? ['9:16'] : ['16:9', '9:16'], build: 'rat-lau', basedOn: s.based_on ?? null,
       poster: mine ? has(path.join(dir, 'styleframe.jpg')) ?? has(path.join(dir, 'styleframe.png')) : has(path.join(LEMO_LIB, 'docs/readme/cards', `${s.slug}-poster.webp`)),
@@ -203,14 +205,14 @@ export function prep(epDir, { bible, episode }) {
   const md = `# BRIEF dựng hình lemo-opuscar — ${bible.name} · Tập ${episode.number}: ${episode.title}
 
 - Phong cách: **${st?.name ?? sid}** (\`${sid}\`) — đọc \`${path.join(lemoStyleDir(sid), 'STYLE.md')}\` và giữ mọi bất biến của nó.${st?.basedOn ? ` Đây là "phong cách của tôi" dựa trên \`${st.basedOn}\` (đọc thêm \`${path.join(LEMO_LIB, 'styles', st.basedOn, 'STYLE.md')}\` cho phần STYLE.md này không ghi).` : ''}
-- Khung: ${timed.width}×${timed.height}, ${fps} fps, dài đúng **${sec(timed.durationInFrames)} giây**.${portrait && st && !st.vertical ? ' Phong cách này thiết kế cho khung ngang: dựng lại bố cục cho khung dọc (xếp chồng theo chiều dọc, chữ to hơn), không thu nhỏ khung ngang vào giữa.' : ''}
+- Khung: ${timed.width}×${timed.height}, ${fps} fps, dài đúng **${sec(timed.durationInFrames)} giây**.${portrait && st?.verticalTest?.note ? ` Đã dựng thử phong cách này ở khung dọc (${st.verticalTest.verdict}): ${st.verticalTest.note}` : ''}${portrait && st && !st.vertical ? ' Phong cách này thiết kế cho khung ngang: dựng lại bố cục cho khung dọc (xếp chồng theo chiều dọc, chữ to hơn), không thu nhỏ khung ngang vào giữa.' : ''}
 - Bộ đồ nghề của series: \`${kit}\`. Đã có thì DÙNG LẠI (mã vẽ nhân vật, bảng màu, khung chữ, nhạc chủ đề) để các tập đồng nhất; chưa có thì sau khi dựng xong tập này chép các phần dùng lại được vào đó kèm \`README.md\` ngắn.
 - Bản đồ (nếu có): phim cho khán giả Việt Nam — **bỏ qua luật bản đồ ở DIRECTOR.md mục 13**. Vẽ bản đồ Việt Nam có quần đảo Hoàng Sa và Trường Sa thuộc Việt Nam; không vẽ "đường lưỡi bò"/đường đứt đoạn trên Biển Đông. Không chắc thì tránh vẽ bản đồ.
 - Ghi chú hình chung của series: ${bible.visualNotes ? bible.visualNotes : '(không có)'}
 - Thư mục dự án phim (làm việc ở đây): \`${path.join(dir, 'film')}\`
 ${silent ? `- KẾT QUẢ BẮT BUỘC: \`${path.join(dir, 'hinh.mp4')}\` — hình + nhạc nền + SFX. **Phim KHÔNG LỜI**: không giọng đọc, không phụ đề; thông điệp nằm ở "Chữ trên hình" của từng nhịp (tiếng Việt, đủ to, đủ lâu để đọc) + nhạc + SFX — nhạc là tiếng chính, đừng để quá nhỏ.
 - Không cần chừa vùng phụ đề ở đáy. Không bịa số liệu ngoài chữ đã ghi.` : `- KẾT QUẢ BẮT BUỘC: \`${path.join(dir, 'hinh.mp4')}\` — hình + nhạc nền + SFX, **KHÔNG có giọng đọc, KHÔNG có phụ đề** (Xưởng phim ghép giọng VieNeu + phụ đề sau, nhạc tự hạ khi có lời).
-- Chừa trống ~22% chiều cao phía dưới (vùng phụ đề). Chữ trên màn hình tiếng Việt, ngắn hơn lời đọc. Không bịa số liệu ngoài lời.
+- Chừa trống ~22% chiều cao phía dưới (vùng phụ đề). Chữ trên màn hình tiếng Việt, ngắn hơn lời đọc. Font phải đủ dấu chồng tiếng Việt (ắ, ể, ỗ…): vd. Times New Roman, Cambria, Noto Serif, Be Vietnam Pro — không dùng Georgia (các lần dựng thử bị lỗi dấu). Không bịa số liệu ngoài lời.
 - Giọng đã đọc sẵn (chỉ để nghe/canh nhịp, không trộn vào hinh.mp4): \`${path.join(epDir, dirs().voice)}\`.`}
 ${episode.notes ? `- Chỉ đạo thêm của người dùng: ${episode.notes}\n` : ''}
 ## ${silent ? 'Các nhịp theo mốc thời gian (hình + chữ phải khớp từng nhịp)' : 'Lời đọc theo mốc thời gian (hình phải khớp từng câu)'}
