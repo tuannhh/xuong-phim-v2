@@ -178,6 +178,8 @@ const cleanLook = (f) => {
     engine, look, ...(engine === 'remotion' ? { style: look } : {}),
     ...(st && !st.aspects.includes(f.format) ? { format: st.aspects[0] } : {}),
     brandCard: ['outro', 'both', 'none'].includes(f.brandCard) ? f.brandCard : 'outro',
+    // logo trên thẻ thương hiệu: 'misa' (mặc định) hoặc tên một logo đã tải lên series (assets/logo-*)
+    brandLogo: /^logo-[^/\\]+$/.test(String(f.brandLogo ?? '')) && ASSET_EXT.test(f.brandLogo) ? String(f.brandLogo).slice(0, 120) : 'misa',
     lumMusic: engines.LUM_MUSIC[f.lumMusic] ? f.lumMusic : 'auto',
     visualNotes: String(f.visualNotes ?? '').trim().slice(0, 500),
   };
@@ -228,7 +230,7 @@ const saveBrief = (slug, f, isNew) => {
   const old = readJSON(path.join(dir, 'bible.json'), {});
   writeJSON(path.join(dir, 'bible.json'), {
     ...old, name: brief.name, slug, channel: brief.channel, episodes: brief.episodes, format: brief.format, fps: old.fps ?? 30, engine: brief.engine, style: brief.engine === 'remotion' ? undefined : brief.look,
-    brandCard: brief.brandCard, lumMusic: brief.lumMusic, visualNotes: brief.visualNotes || undefined, ...voiceProfile,
+    brandCard: brief.brandCard, brandLogo: brief.brandLogo, lumMusic: brief.lumMusic, visualNotes: brief.visualNotes || undefined, ...voiceProfile,
     theme: { ...(typeof old.theme === 'object' ? old.theme : {}), preset: brief.theme }, captions: old.captions ?? 'pill',
     // voice: giọng của người dẫn (đúng giới tính) — chỉ để hiển thị + dự phòng, lời đọc lấy giọng theo nhân vật
     voice: (narrator && castVoices(characters, old).voices[narrator]?.voice) || old.voice || 'Hải Đăng', narrator, characterMode: mode, characters,

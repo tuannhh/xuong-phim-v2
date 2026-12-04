@@ -237,11 +237,12 @@ const COMMANDS = [
   ['lichdang', 'Lịch đăng mạng xã hội (xem, huỷ, đăng ngay)'],
   ['nhanvat', 'Bảng nhân vật của series'],
   ['phongcach', 'Động cơ + phong cách hình: /phongcach · /phongcach tim sơn dầu · /phongcach lumreels 009 · /phongcach lemo impasto · /phongcach goc'],
+  ['themtap', 'Thêm tập mới vào series đang chọn: /themtap · /themtap 3 nội dung các tập thêm'],
   ['seriesmoi', 'Tạo series mới (từ đầu, hoặc nhân bản series có sẵn)'],
   ['hang', 'Hàng đợi (viết kịch bản, dựng phim)'],
   ['tieptuc', 'Chạy tiếp hàng đợi'],
   ['huy', 'Dừng việc đang chạy (tạm dừng hàng đợi)'],
-  ['huybo', 'Thôi nhập góp ý / thôi tạo series đang dở'],
+  ['huybo', 'Thôi nhập góp ý / thôi tạo series hoặc thêm tập đang dở'],
   ['giup', 'Danh sách lệnh'],
 ];
 const HELP = ['Các lệnh của Xưởng phim:', ...COMMANDS.map(([c, d]) => `/${c} — ${d}`), '', 'Lệnh theo tập dùng series đang chọn (/series để đổi). Hầu hết các bước có nút bấm ngay dưới tin nhắn.'].join('\n');
@@ -453,7 +454,7 @@ async function planView(chatId, slug) {
   if (pend.length) b.push([btn(`✅ Duyệt tất cả (${pend.length} tập)`, `dyall:${k}`)]);
   const next = s.episodes.find((e) => stateOf(e) === 'duyet');
   if (next) b.push([btn(`✍️ Viết kịch bản tập ${next.number}`, `vk:${k}:${next.number}`)]);
-  b.push([btn('💬 Góp ý, lập lại kế hoạch', `gyk:${k}`)]);
+  b.push([btn('➕ Thêm tập mới', `tt:${k}`)], [btn('💬 Góp ý, lập lại kế hoạch', `gyk:${k}`)]);
   return reply(chatId, lines.join('\n'), b);
 }
 
@@ -596,6 +597,7 @@ async function onText(chatId, text) {
   if (w.kind === 'note') { waiting.delete(chatId); return startAi(chatId, w.slug, 'script', w.n, t); }
   if (w.kind === 'planfb') { waiting.delete(chatId); return startAi(chatId, w.slug, 'plan', null, t); }
   if (w.kind === 'new') return newSeriesStep(chatId, w, t);
+  if (w.kind === 'add') return addStep(chatId, w, t);
   if (w.kind === 'sharecap') { waiting.delete(chatId); const d = drafts.get(chatId); if (!d) return reply(chatId, 'Phiên đăng bài đã hết — /dang <số tập> để làm lại.'); d.caption = t.slice(0, 5000); d.ver = 'own'; return shareView(chatId, d.slug, d.n); }
   if (w.kind === 'sharetime') {
     const at = parseWhen(t);
@@ -686,6 +688,45 @@ async function createSeries(chatId, w) {
   await reply(chatId, `✓ Đã tạo series "${d.name}" và chọn làm series đang làm việc.${!d.from && cast.characters.length ? ' Bảng nhân vật: /nhanvat (vẽ sau khi lập kế hoạch xong).' : ''}`);
   try { await startAi(chatId, slug, 'plan', null); }
   catch (e) { await reply(chatId, `Chưa lập kế hoạch được: ${e.message}`, [[btn('🧠 Lập kế hoạch', `lap:${sk(slug)}`)]]); }
+}
+
+// ───────── thêm tập vào series có sẵn (một "đợt thêm tập" — brief.batches, như nút "Thêm tập" trên trang web):
+//   số tập → nội dung các tập thêm → xác nhận → AI lập kế hoạch đúng các tập mới (tập cũ giữ nguyên, số nối tiếp tập cuối)
+async function startAdd(chatId, slug, args = '') {
+  const full = await seriesFull(slug);
+  const draft = (full.batches ?? []).find((x) => !x.planned);
+  const w = { kind: 'add', slug, name: full.name ?? full.bible?.name ?? slug, id: draft?.id ?? null, data: {} };
+  const g = /^(\d{1,2})(?:\s+([\s\S]+))?$/.exec(args);
+  if (g && +g[1] >= 1 && +g[1] <= 20) { w.data.count = +g[1]; if (g[2]?.trim()) { w.data.idea = g[2].trim().slice(0, 4000); return confirmAdd(chatId, w); } return askIdea(chatId, w); }
+  ask(chatId, { ...w, step: 'count' });
+  return reply(chatId, `Thêm tập mới vào series "${w.name}" (kế hoạch đang có ${full.planned || 0} tập). Thêm mấy tập? (bấm hoặc nhắn số 1–20, /huybo để thôi)`, [[1, 2, 3, 5].map((x) => btn(`${x} tập`, `tc:${sk(slug)}:${x}`))]);
+}
+function askIdea(chatId, w) {
+  ask(chatId, { ...w, step: 'idea' });
+  return reply(chatId, `${w.data.count} tập thêm. Nội dung các tập này là gì? (chủ đề, tình huống, thông điệp muốn có — AI sẽ tránh trùng các tập đã có)`);
+}
+function confirmAdd(chatId, w) {
+  ask(chatId, { ...w, step: 'ok' });
+  const k = sk(w.slug);
+  return reply(chatId, [`Thêm vào series "${w.name}":`, `• ${w.data.count} tập mới (số tập nối tiếp tập cuối)`, `• Nội dung: ${w.data.idea.slice(0, 600)}`, '• Nhân vật, giọng, phong cách: giữ của series', '', 'Tập cũ giữ nguyên. AI lập kế hoạch các tập mới để bạn duyệt.'].join('\n'),
+    [[btn('✅ Lập kế hoạch tập thêm', `tok:${k}`), btn('✖️ Thôi', `tno:${k}`)]]);
+}
+function addStep(chatId, w, input) {
+  if (w.step === 'count') {
+    const x = Math.floor(+input.replace(/[^\d]/g, ''));
+    if (!(x >= 1 && x <= 20)) return reply(chatId, 'Nhắn một số từ 1 đến 20.');
+    w.data.count = x;
+    return askIdea(chatId, w);
+  }
+  if (w.step === 'idea') { w.data.idea = input.slice(0, 4000); return confirmAdd(chatId, w); }
+  return reply(chatId, 'Bấm "Lập kế hoạch tập thêm" ở tin trên, hoặc /huybo để thôi.');
+}
+async function createAdd(chatId, w) {
+  waiting.delete(chatId);
+  const { batch } = await local('PUT', `/api/series/${w.slug}/batch`, { ...(w.id ? { id: w.id } : {}), count: w.data.count, idea: w.data.idea, sourceMode: 'claude' });
+  update({ series: w.slug });
+  const r = await local('POST', `/api/series/${w.slug}/jobs`, { action: 'plan-add', batch: batch.id });
+  return reply(chatId, `▶ ${r.job.label} · ${w.data.count} tập — AI đang làm (thường vài phút), xong sẽ báo kèm nút xem kế hoạch.`);
 }
 
 async function command(chatId, text) {
@@ -779,6 +820,7 @@ Danh mục đầy đủ có ảnh: trang web của xưởng (Sửa đề bài �
       ask(chatId, { kind: 'new', step: 'type', data: {} });
       return reply(chatId, 'Tạo series mới — làm từ đầu, hay nhân bản một series có sẵn? (/huybo để thôi)', [[btn('✨ Tạo mới hoàn toàn', 'nm')], [btn('📑 Nhân bản series có sẵn (giữ nhân vật, giọng, màu, nhạc)', 'nb')]]);
     }
+    case 'themtap': { const s = await activeSeries(chatId); return s && startAdd(chatId, s.slug, args); }
     case 'huybo': return reply(chatId, waiting.delete(chatId) ? 'Đã thôi.' : 'Không có gì đang chờ.');
     case 'huy': {
       const { job } = await local('GET', '/api/job');
@@ -832,6 +874,15 @@ async function callback(q) {
       return reply(chatId, `Giữ nhân vật của "${s.name}". Tên series mới là gì?`);
     }
     case 'kh': return planView(chatId, slug);
+    case 'tt': return startAdd(chatId, slug);
+    case 'tc': case 'tok': case 'tno': {
+      const w = waitingFor(chatId);
+      if (w?.kind !== 'add' || w.slug !== slug) return reply(chatId, 'Phiên thêm tập đã hết — gõ /themtap để làm lại.');
+      if (act === 'tno') { waiting.delete(chatId); return reply(chatId, 'Đã thôi thêm tập.'); }
+      if (act === 'tc') { if (w.step !== 'count' || !(n >= 1 && n <= 20)) return; w.data.count = n; return askIdea(chatId, w); }
+      if (w.step !== 'ok') return reply(chatId, 'Chưa đủ thông tin — làm tiếp các bước ở trên.');
+      return createAdd(chatId, w);
+    }
     case 'ep': update({ series: slug }); return episodeView(chatId, slug, n);
     case 'sb': { const e = (await seriesFull(slug)).episodes.find((x) => x.number === n); return e ? sendBoard(chatId, slug, e) : null; }
     case 'kb': return sendScript(chatId, slug, n);

@@ -1012,7 +1012,7 @@ const openDetail = async (x, slug, onPick) => {
       h('div', { class: 'small' }, h('b', {}, 'Chất liệu: '), (d.look ?? []).map((k) => L[k]).filter(Boolean).join(', ') || '—', h('br'), h('b', {}, 'Hợp làm phim về: '), (d.topics ?? []).map((k) => T[k]).filter(Boolean).join(', ') || '—', h('br'),
         h('b', {}, 'Giọng: '), d.voiceText || '—', h('br'), h('b', {}, 'Khung hình: '), (d.aspects ?? []).join(', '), d.engine === 'lemo' && !d.vertical ? ' (dọc làm được nhưng phong cách thiết kế cho khung ngang)' : '', h('br'), h('b', {}, 'Thời gian dựng: '), d.buildText ?? ''),
       list('Hợp với', d.fits), list('Không hợp', d.avoid),
-      d.engine === 'lemo' ? h('div', { class: 'note small' }, 'Phong cách nghệ thuật: Claude tự đạo diễn và viết mã dựng từng tập theo bản mô tả phong cách — chậm và tốn nhiều lượt AI hơn LumReels. Giọng vẫn là VieNeu, phụ đề và thẻ MISA do xưởng ghép.') : null,
+      d.engine === 'lemo' ? h('div', { class: 'note small' }, 'Phong cách nghệ thuật: Claude tự đạo diễn và viết mã dựng từng tập theo bản mô tả phong cách — chậm và tốn nhiều lượt AI hơn LumReels. Giọng vẫn là VieNeu, phụ đề và thẻ thương hiệu do xưởng ghép.') : null,
       d.engine === 'lumreels' && !STYLES.lumAlive ? h('div', { class: 'note warn small' }, 'LumReels chưa chạy (http://127.0.0.1:4400) — chọn được, nhưng phải mở LumReels mới dựng / thử được.') : null,
       h('div', { class: 'row' },
         h('button', { class: 'btn pri', disabled: !!d.needsImages, onclick: () => { sd.style.display = 'none'; useStyle(d, slug); } }, slug ? 'Đổi series sang phong cách này' : 'Dùng phong cách này'),
@@ -1138,7 +1138,7 @@ const formView = async (slug, preset) => {
     style: b.style ?? 'tinh-huong', sets: b.sets ?? ['van-phong', 'nha'], tone: b.tone ?? '', music: b.music ?? bible.music?.mood ?? 'tension',
     characterMode: b.characterMode ?? bible.characterMode ?? 'dong-nhat', logo: b.logo ?? 'misa', cta: b.cta ?? '', notes: b.notes ?? '', driveAuto: b.driveAuto ?? false, driveFolder: b.driveFolder ?? '',
     sourceMode: b.sourceMode ?? 'claude', materials: structuredClone(b.materials ?? []), engine: b.engine ?? bible.engine ?? 'remotion', look: b.look ?? bible.style ?? '',
-    voiceMode: b.voiceMode ?? 'style', brandCard: b.brandCard ?? bible.brandCard ?? 'outro', lumMusic: b.lumMusic ?? bible.lumMusic ?? 'auto', visualNotes: b.visualNotes ?? bible.visualNotes ?? '',
+    voiceMode: b.voiceMode ?? 'style', brandCard: b.brandCard ?? bible.brandCard ?? 'outro', brandLogo: b.brandLogo ?? bible.brandLogo ?? 'misa', lumMusic: b.lumMusic ?? bible.lumMusic ?? 'auto', visualNotes: b.visualNotes ?? bible.visualNotes ?? '',
     characters: structuredClone(bible.characters ?? [{ ...blankChar('nam', 0), role: 'nhân viên MISA, người dẫn chuyện' }, { ...blankChar('nu', 0), role: 'đồng nghiệp, hay gặp tình huống' }]),
     narrator: b.narrator ?? bible.narrator ?? null,
     musicSource: bible.music?.source ?? 'tao', musicPath: bible.music?.path ?? '', musicVolume: bible.music?.volume ?? 0.12,
@@ -1445,13 +1445,14 @@ const formView = async (slug, preset) => {
     F.materials = F.materials.filter((m) => m.ref.trim());
     if (F.sourceMode === 'tu-lieu' && !F.materials.length && !files.server.length && !files.queued.length) { err.textContent = 'Đã chọn "Chỉ tư liệu của tôi" — thêm file, link Drive hoặc đường dẫn trên máy.'; err.style.display = ''; return window.scrollTo({ top: 0 }); }
     const nar = F.characters.find((c, i) => (c.id ?? `#${i}`) === F.narrator);
-    const body = { ...F, narrator: nar?.id ?? nar?.name ?? null };
+    const body = { ...F, narrator: nar?.id ?? nar?.name ?? null, brandLogo: F.brandLogo === '#new' ? 'misa' : F.brandLogo };
     try {
       if (slug) { await api('PUT', `/api/series/${slug}/brief`, body); toast('Đã lưu đề bài.'); location.hash = `#/s/${slug}`; }
       else {
         const r = await api('POST', '/api/series', body);
         for (const f of files.queued) { try { toast(`Đang tải lên ${f.name}…`); await uploadFile(r.slug, f); } catch (e) { toast(`${f.name}: ${e.message}`, true); } }
         for (const f of mFiles.queued) { try { toast(`Đang tải lên ${f.name}…`); await uploadTo(r.slug, 'music', f); } catch (e) { toast(`${f.name}: ${e.message}`, true); } }
+        if (bLogoFile && F.brandLogo === '#new') { try { const u = await uploadTo(r.slug, 'asset', bLogoFile, 'logo'); await api('PUT', `/api/series/${r.slug}/brief`, { ...body, brandLogo: u.name }); } catch (e) { toast(`Logo: ${e.message}`, true); } }
         if (XPS && F.characterMode !== 'khong' && !busy()) await api('POST', `/api/series/${r.slug}/jobs`, { action: 'characters' }).catch(() => {});
         location.hash = `#/s/${r.slug}`;
       }
@@ -1459,6 +1460,25 @@ const formView = async (slug, preset) => {
   };
   // số mục đánh lại sau khi vẽ (mục ẩn theo phong cách → không nhảy số)
   const sec = (n, title, desc, ...body) => h('div', { class: 'sec' }, h('div', {}, h('h2', {}, h('span', { class: 'n' }, n), title), h('p', {}, desc)), h('div', { class: 'grid' }, body));
+  // logo trên thẻ thương hiệu (phong cách LumReels / lemo): logo MISA hoặc logo riêng (kho logo của series: assets/logo-*, dùng chung với watermark)
+  let bLogoFile = null; // series mới: chọn file trước, tải lên sau khi tạo series
+  const bPicker = h('input', { type: 'file', accept: '.png,.webp,.jpg,.jpeg,.svg', style: { display: 'none' }, onchange: async (e) => {
+    const fl = e.target.files[0]; e.target.value = '';
+    if (!fl) return;
+    if (!slug) { bLogoFile = fl; F.brandLogo = '#new'; return drawBLogo(); }
+    try { const r = await uploadTo(slug, 'asset', fl, 'logo'); src.assets = (await api('GET', `/api/series/${slug}`)).assets; F.brandLogo = r.name; drawBLogo(); toast('Đã tải logo lên.'); } catch (err2) { toast(err2.message, true); }
+  } });
+  const bLogoSel = h('select', { onchange: (e) => { if (e.target.value === '+') { e.target.value = F.brandLogo; return bPicker.click(); } F.brandLogo = e.target.value; drawBLogo(); } });
+  const bLogoPrev = h('div', { class: 'logo-plate', style: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: '56px', padding: '8px 14px', background: '#fff', borderRadius: '12px', border: '1px solid var(--line, #ddd)' } });
+  const drawBLogo = () => {
+    bLogoSel.replaceChildren(h('option', { value: 'misa', selected: F.brandLogo === 'misa' }, 'Logo MISA (bản đầy đủ có khẩu hiệu)'),
+      ...logoAssets().map((n) => h('option', { value: n, selected: F.brandLogo === n }, n.replace(/^logo-/, ''))),
+      ...[bLogoFile ? h('option', { value: '#new', selected: F.brandLogo === '#new' }, `${bLogoFile.name} — tải lên khi tạo series`) : null].filter(Boolean),
+      h('option', { value: '+' }, '+ Tải logo của tôi lên (PNG nền trong suốt, SVG, JPG)…'));
+    const url = F.brandLogo === 'misa' ? '/api/brand/misa-logo.svg' : F.brandLogo === '#new' && bLogoFile ? URL.createObjectURL(bLogoFile) : slug ? `/files/${slug}/assets/${encodeURIComponent(F.brandLogo)}` : '/api/brand/misa-logo.svg';
+    bLogoPrev.replaceChildren(h('img', { src: url, alt: 'logo', style: { maxWidth: '220px', maxHeight: '64px', objectFit: 'contain' } }));
+  };
+  drawBLogo();
   const lumMusicSel = h('select', { onchange: (e) => (F.lumMusic = e.target.value) }, Object.entries(STYLES.music).map(([k, v]) => h('option', { value: k, selected: k === F.lumMusic }, v)));
   const lookSection = XPS
     ? sec(4, 'Hình và âm thanh', 'Cách kể, màu sắc, bối cảnh, nhạc, thương hiệu.',
@@ -1468,12 +1488,13 @@ const formView = async (slug, preset) => {
         lab('Giọng điệu', null, sug('tone', 'tone', txt('tone', 'vd: gần gũi, hơi hài, không doạ dẫm'))),
         lab('Nhạc nền', null, musicBox),
         lab('Thương hiệu', null, seg('logo', [['misa', 'Có logo MISA', 'Trên áo đồng phục và cảnh kết'], ['none', 'Không gắn thương hiệu', 'Nhân vật mặc thường phục']])))
-    : sec(4, 'Hình và âm thanh', 'Hình do phong cách đã chọn vẽ; xưởng ghép giọng VieNeu, phụ đề, thẻ MISA.',
+    : sec(4, 'Hình và âm thanh', 'Hình do phong cách đã chọn vẽ; xưởng ghép giọng VieNeu, phụ đề, thẻ thương hiệu.',
         lab('Giọng điệu', null, sug('tone', 'tone', txt('tone', 'vd: gần gũi, hơi hài, không doạ dẫm'))),
         lab('Ghi chú hình chung của series', 'gửi kèm mọi tập để các tập trông giống nhau: màu nhấn, tên kênh trên hình, thứ cần tránh…', area('visualNotes', 'vd: màu nhấn vàng MISA #F4D81C; góc trên ghi "Người MISA cảnh giác"; không dùng màu đỏ chói', 2)),
         F.engine === 'lumreels' ? lab('Nhạc nền', 'LumReels soạn nhạc khớp chuyển động; tự hạ khi có lời. Đổi riêng từng tập được sau khi dựng', lumMusicSel)
           : h('div', { class: 'note small' }, 'Nhạc nền và tiếng động do phong cách lemo tự soạn theo hình; xưởng tự hạ nhạc khi có lời.'),
-        lab('Thẻ MISA', 'logo MISA bản đầy đủ có khẩu hiệu, do xưởng ghép (AI vẽ hình không vẽ logo)', seg('brandCard', [['outro', 'Cuối phim', 'Logo + tên series + lời kêu gọi, 2,5 giây'], ['both', 'Đầu và cuối', 'Thêm 1,5 giây đầu — lùi câu mở đầu'], ['none', 'Không gắn', 'Không có thẻ thương hiệu']])));
+        lab('Thẻ thương hiệu', 'logo + tên series + lời kêu gọi, do xưởng ghép (AI vẽ hình không vẽ logo)', seg('brandCard', [['outro', 'Cuối phim', 'Logo + tên series + lời kêu gọi, 2,5 giây'], ['both', 'Đầu và cuối', 'Thêm 1,5 giây đầu — lùi câu mở đầu'], ['none', 'Không gắn', 'Không có thẻ thương hiệu']])),
+        lab('Logo trên thẻ', 'mặc định logo MISA; tải logo của bạn lên để thay — áp dụng cho các tập dựng sau', h('div', { class: 'grid', style: { gap: '8px' } }, bLogoSel, bPicker, bLogoPrev)));
   app.replaceChildren(
     h('h1', {}, slug ? `Sửa đề bài — ${bible.name}` : 'Series mới'),
     h('p', { class: 'lead' }, slug ? 'Sửa xong bấm Lưu. Muốn kế hoạch theo đề bài mới thì bấm "Lập lại kế hoạch" ở trang series.' : 'Bước 2/2: thông tin series. Chỉ cần tên và ý tưởng là đủ để bắt đầu; các mục khác đã có sẵn lựa chọn mặc định.'),

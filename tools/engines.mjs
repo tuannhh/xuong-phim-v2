@@ -260,9 +260,13 @@ async function addBrandCards(epDir, { bible, episode, timed, out }) {
   const th = PRESETS[bible.theme?.preset] ?? PRESETS['misa-vang'];
   const base = { name: bible.name ?? '', channel: bible.channel || undefined, bg: th.bg, fg: th.fg, accent: th.accent, muted: th.muted, width: timed.width, height: timed.height, fps: timed.fps };
   const { renderBrandCard } = await import('./render.mjs');
-  console.log(`thẻ MISA: ${mode === 'both' ? 'đầu + cuối' : 'cuối'} phim…`);
-  const outro = await renderBrandCard(seriesDir, { ...base, kind: 'outro', cta: episode.cta || brief.cta || 'Theo dõi để xem thêm', frames: Math.round(OUTRO_S * timed.fps) });
-  const intro = mode === 'both' ? await renderBrandCard(seriesDir, { ...base, kind: 'intro', title: `Tập ${episode.number}: ${episode.title ?? ''}`, frames: Math.round(INTRO_S * timed.fps) }) : null;
+  // logo riêng của người dùng (bible.brandLogo = tên file assets/logo-* của series); không có file → logo MISA
+  const lp = bible.brandLogo && bible.brandLogo !== 'misa' ? path.join(seriesDir, 'assets', path.basename(bible.brandLogo)) : null;
+  const logoPath = lp && fs.existsSync(lp) ? lp : null;
+  if (lp && !logoPath) console.log(`! không thấy logo ${bible.brandLogo} — dùng logo MISA`);
+  console.log(`thẻ thương hiệu (${logoPath ? 'logo riêng' : 'logo MISA'}): ${mode === 'both' ? 'đầu + cuối' : 'cuối'} phim…`);
+  const outro = await renderBrandCard(seriesDir, { ...base, kind: 'outro', cta: episode.cta || brief.cta || 'Theo dõi để xem thêm', frames: Math.round(OUTRO_S * timed.fps) }, { logoPath });
+  const intro = mode === 'both' ? await renderBrandCard(seriesDir, { ...base, kind: 'intro', title: `Tập ${episode.number}: ${episode.title ?? ''}`, frames: Math.round(INTRO_S * timed.fps) }, { logoPath }) : null;
   const parts = [intro, out, outro].filter(Boolean);
   const { width: W, height: H, fps } = timed;
   const args = ['-y', '-v', 'error'];

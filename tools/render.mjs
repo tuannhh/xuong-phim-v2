@@ -169,8 +169,10 @@ export async function renderVideo(epDir, { preview = false } = {}) {
 }
 
 // Thẻ MISA (v2) ghép đầu/cuối phim LumReels / lemo — cache theo nội dung ở <series>/.studio/brand/<sig>.mp4 (không có tiếng; mux tự thêm khoảng lặng)
-export async function renderBrandCard(seriesDir, props) {
+// logoPath (tuỳ chọn): logo riêng thay logo MISA — chép vào public của bundle, chữ ký theo nội dung file
+export async function renderBrandCard(seriesDir, props, { logoPath = null } = {}) {
   const { createHash } = await import('node:crypto');
+  if (logoPath) props = { ...props, logo: `brand-logo${path.extname(logoPath).toLowerCase()}`, logoSig: createHash('sha1').update(fs.readFileSync(logoPath)).digest('hex').slice(0, 12) };
   const sig = createHash('sha1').update(JSON.stringify(props) + fs.statSync(path.join(ROOT, 'remotion/BrandCard.tsx')).mtimeMs).digest('hex').slice(0, 12);
   const dir = path.join(seriesDir, '.studio', 'brand');
   const output = path.join(dir, `${props.kind}-${sig}.mp4`);
@@ -181,6 +183,7 @@ export async function renderBrandCard(seriesDir, props) {
   fs.rmSync(pub, { recursive: true, force: true });
   fs.mkdirSync(pub, { recursive: true });
   copyDir(path.join(ROOT, 'assets/fonts'), path.join(pub, 'fonts'));
+  if (logoPath) fs.copyFileSync(logoPath, path.join(pub, props.logo));
   const serveUrl = await bundle({ entryPoint: path.join(ROOT, 'remotion/index.ts'), publicDir: pub, outDir: path.join(seriesDir, '.build/bundle-brand') });
   const comp = await selectComposition({ serveUrl, id: 'BrandCard', inputProps: props });
   const tmp = `${output}.part.mp4`;
