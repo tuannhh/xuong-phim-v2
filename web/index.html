@@ -218,6 +218,13 @@ details[open]>summary{margin-bottom:10px}
 .afl .tg i{font-style:normal;opacity:.75;font-size:14px;line-height:1}.afl .clr{background:none;border:0;color:var(--mds-brand-600);cursor:pointer;font:inherit}
 .afl .clr:hover{text-decoration:underline}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:16px}
+/* thanh phân trang thư viện (MDS TablePaging: Tổng số trái · số mục/trang + khoảng + 4 nút phải) */
+.pg{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;margin-top:16px;background:var(--mds-bg);border-radius:var(--mds-radius-default);box-shadow:var(--mds-shadow-card)}
+.pg .lb{color:var(--mds-text-secondary)}.pg b{font-weight:600}
+.pg select{width:72px;height:32px}
+.pg .ib{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--mds-border);border-radius:var(--mds-radius-default);background:var(--mds-bg);color:var(--mds-icon-neutral);cursor:pointer}
+.pg .ib:hover:not(:disabled){border-color:var(--mds-brand-600);color:var(--mds-brand-600)}.pg .ib:disabled{opacity:.4;cursor:default}
+.pg .ibs{display:flex;gap:4px}
 .st{position:relative;background:var(--mds-bg);border:0;border-radius:var(--mds-radius-default);overflow:hidden;cursor:pointer;text-align:left;padding:0;box-shadow:var(--mds-shadow-card);transition:box-shadow .12s;font:inherit;color:inherit;display:flex;flex-direction:column}
 .st:hover{box-shadow:0 0 0 1px var(--mds-brand-300),var(--mds-shadow-md)}.st.cur,.st.pick{box-shadow:0 0 0 2px var(--mds-brand-600)}
 .st:focus-visible{outline:2px solid var(--mds-brand-600);outline-offset:2px}
@@ -1092,7 +1099,8 @@ const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const loadStyles = async (refresh) => (STYLES && !refresh ? STYLES : (STYLES = await api('GET', `/api/styles${refresh ? '?refresh=1' : ''}`)));
 const findSt = (engine, id) => STYLES?.items.find((x) => x.engine === engine && x.id === String(id)) ?? null;
 if (!window._ddOut) { window._ddOut = true; document.addEventListener('click', () => { if (GAL.open) { GAL.open = ''; GAL.redraw?.(); } }); }
-const GAL = { open: '', cat: '', look: '', topic: '', q: '', fmt: '', vmode: '', noMat: false, multi: false, picks: [], lemoPick: '', tryText: '', tryAspect: '9:16' };
+const GAL = { open: '', cat: '', look: '', topic: '', q: '', fmt: '', vmode: '', noMat: false, multi: false, picks: [], lemoPick: '', tryText: '', tryAspect: '9:16',
+  page: 1, size: [20, 50, 100].includes(+localStorage.getItem('xp2-pg')) ? +localStorage.getItem('xp2-pg') : 20, sig: '' }; // phân trang: số mục/trang nhớ ở localStorage
 // kết quả dựng thử khung dọc 9:16 (lemo): lớp màu nhãn + chữ
 const VT = { hop: ['vok', 'Hợp'], 'tam-duoc': ['slow', 'Tạm được'], 'khong-hop': ['warn', 'Không hợp'] };
 const vOk = (x) => x.aspects.includes('9:16') && (x.vertical || x.verticalTest?.verdict === 'hop');
@@ -1211,13 +1219,33 @@ const galleryView = async (slug) => {
     tryBox.replaceChildren(h('div', { class: 'trybar' }, h('b', {}, 'Thử nhanh'), h('span', { class: 'mut small' }, names.length ? names.join(' · ') : 'Bấm tối đa 4 thẻ LumReels (clip 10 giây) và 1 thẻ lemo (một cảnh, AI dựng 2–5 phút)'), inp, asp,
       h('button', { class: 'btn', onclick: () => { GAL.multi = false; GAL.picks = []; GAL.lemoPick = ''; draw(); } }, 'Thôi'), go));
   };
+  const pgBox = h('div');
+  const goPage = (p) => { GAL.page = p; draw(); SCR.scrollTo({ top: 0 }); };
+  // thanh phân trang kiểu MDS TablePaging (không dùng dãy số trang — quy chuẩn MDS mục Paging)
+  const drawPaging = (total, pages, from, to) => {
+    if (!total) return pgBox.replaceChildren();
+    const ib = (ic, title, p, dis) => { const b = h('button', { type: 'button', class: 'ib', title, 'aria-label': title, disabled: dis, onclick: () => goPage(p) }); b.append(icon(ic, 16)); return b; };
+    const sel = h('select', { 'aria-label': 'Số phong cách mỗi trang', onchange: (e) => { GAL.size = +e.target.value; localStorage.setItem('xp2-pg', GAL.size); goPage(1); } },
+      [20, 50, 100].map((n) => h('option', { value: n, selected: n === GAL.size }, n)));
+    pgBox.replaceChildren(h('div', { class: 'pg' }, h('span', {}, h('span', { class: 'lb' }, 'Tổng số: '), h('b', {}, total)), h('span', { class: 'sp' }),
+      h('span', { class: 'lb' }, 'Số phong cách/trang'), sel, h('b', {}, `${from} - ${to}`),
+      h('div', { class: 'ibs' }, ib('chevrons-left', 'Trang đầu', 1, GAL.page <= 1), ib('chevron-left', 'Trang trước', GAL.page - 1, GAL.page <= 1),
+        ib('chevron-right', 'Trang sau', GAL.page + 1, GAL.page >= pages), ib('chevrons-right', 'Trang cuối', pages, GAL.page >= pages))));
+  };
   const draw = () => {
     const list = ITEMS.filter((x) => match(x));
-    count.textContent = `${list.length} phong cách`;
+    // đổi bộ lọc / từ khoá → về trang 1
+    const sig = JSON.stringify([GAL.cat, GAL.look, GAL.topic, GAL.q, GAL.fmt, GAL.vmode, GAL.noMat]);
+    if (sig !== GAL.sig) { GAL.sig = sig; GAL.page = 1; }
+    const pages = Math.max(1, Math.ceil(list.length / GAL.size));
+    GAL.page = Math.min(Math.max(1, GAL.page), pages);
+    const from = (GAL.page - 1) * GAL.size, shown = list.slice(from, from + GAL.size);
+    count.textContent = list.length > GAL.size ? `${from + 1}–${from + shown.length} / ${list.length} phong cách` : `${list.length} phong cách`;
+    drawPaging(list.length, pages, from + 1, from + shown.length);
     chipsBox.replaceChildren(...[h('div', { class: 'fbar' }, q, ddMenu('Thể loại', 'cat', Object.entries(S.cats)), ddMenu('Chất liệu', 'look', Object.entries(S.looks)), ddMenu('Làm phim về', 'topic', Object.entries(S.topics)),
       ddMenu('Khung hình', 'fmt', [['9:16', 'Dọc 9:16'], ['16:9', 'Ngang 16:9']]), moreMenu(), h('span', { class: 'sp' }), count), activeTags()].filter(Boolean));
     GAL.redraw = draw;
-    grid.replaceChildren(...(list.length ? list.map(card) : [h('div', { class: 'note' }, 'Không có phong cách nào khớp bộ lọc. ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); Object.assign(GAL, { cat: '', look: '', topic: '', q: '', fmt: '', vmode: '', noMat: false }); q.value = ''; draw(); } }, 'Bỏ lọc'))]));
+    grid.replaceChildren(...(list.length ? shown.map(card) : [h('div', { class: 'note' }, 'Không có phong cách nào khớp bộ lọc. ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); Object.assign(GAL, { cat: '', look: '', topic: '', q: '', fmt: '', vmode: '', noMat: false }); q.value = ''; draw(); } }, 'Bỏ lọc'))]));
     drawTry();
   };
   const q = h('input', { type: 'search', placeholder: 'Tìm phong cách: tên, chất liệu, chủ đề, mã…', value: GAL.q, oninput: (e) => { GAL.q = e.target.value; clearTimeout(draw.t); draw.t = setTimeout(draw, 180); } });
@@ -1229,7 +1257,7 @@ const galleryView = async (slug) => {
     !S.tagged ? h('div', { class: 'note warn' }, 'Chưa có dữ liệu nhãn (data/phong-cach.json) — lọc theo chất liệu / chủ đề chưa dùng được.') : null,
     !S.lumAlive ? h('div', { class: 'note warn', style: { marginBottom: '12px' } }, 'LumReels chưa chạy (http://127.0.0.1:4400): vẫn chọn được phong cách LumReels, nhưng phải mở LumReels mới thử nhanh / dựng được.') : null,
     h('div', { class: 'gtools' }, chipsBox),
-    grid, tryBox,
+    grid, pgBox, tryBox,
     h('p', { class: 'mut', style: { fontSize: '11.5px', marginTop: '18px' } }, STYLES.credit, ' · Mẫu LumReels: lumtekvn/lumreels (MIT).')].filter(Boolean));
 };
 // lượt thử nhanh: clip của từng phong cách đặt cạnh nhau; tự cập nhật khi còn clip đang dựng
