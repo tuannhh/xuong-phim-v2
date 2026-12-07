@@ -13,7 +13,8 @@
     "doctor": "node tools/doctor.mjs",
     "thu-may": "node tools/doctor.mjs --thu",
     "styles": "node tools/styles.mjs",
-    "mds": "node tools/mds-sync.mjs"
+    "mds": "node tools/mds-sync.mjs",
+    "test": "node --test --test-concurrency=1 \"tools/test/*.test.mjs\""
   },
   "dependencies": {
     "@fontsource/barlow": "5.2.5",

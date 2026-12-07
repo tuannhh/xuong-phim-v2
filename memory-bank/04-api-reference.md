@@ -79,6 +79,7 @@ uv run tools/materials/extract.py --out <dir> <file|thư mục>…   đọc tư 
 pnpm ep <dir> check|script|storyboard|voice|timing|audio|render [--preview]|all [--gemini] [--force]|voice-fix|studio
 pnpm typecheck
 node tools/tts/test.mjs            kiểm thử bộ chuẩn hoá lời đọc
+pnpm test                          kiểm thử tự động nhẹ: lọc/phân trang thư viện, phong cách của tôi, API máy chủ (tạo series theo phong cách, đổi phong cách, đổi nhạc)
 tts-vi …                           xem tools/tts-vi/README.md
 ```
 
@@ -92,6 +93,11 @@ tts-vi …                           xem tools/tts-vi/README.md
 | PUT | `/api/series/:slug/look` | `{ engine, look }` → sửa `brief.json` + `bible.json` (cần `x-xuong: 1`); chặn phong cách ✦; tự chỉnh khung hình theo `aspects`; tính lại giọng theo `brief.voiceMode` (trả `voice` = mô tả giọng) |
 | GET | `/api/try` | 6 lượt Thử nhanh gần nhất kèm trạng thái từng job LumReels |
 | POST | `/api/try` | `{ ids (≤ 4, LumReels), content (10–600 ký tự), aspect 9:16\|16:9, seconds 8–15 }` → gửi `POST /api/jobs/batch` của LumReels (không giọng, nhạc auto). Lưu `~/.config/xuong-phim-v2/thu-nhanh.json` (20 lượt) |
+| POST | `/api/my-styles` | Phong cách của tôi (tools/web/my-styles.mjs): `{ name, blurb?, base? (mã lemo thư viện, không ✦; trống = trang trắng), aspect 9:16\|16:9, use?, want (≥ 10 ký tự), look[], topics[], voice{mode,gender,tone}, write? }` → tạo `~/lemo-my-styles/<slug>/` (style.json + xuong-phim.json + dòng README) rồi (trừ `write:false`) chạy việc AI `my-style`. 409 trùng mã |
+| GET · PUT · DELETE | `/api/my-styles/:slug` | xem (yêu cầu gốc, kết quả AI `.xp2/ket-qua.md`, có ảnh mẫu / so với gốc / ảnh tham khảo, lịch sử góp ý) · sửa nhãn (tên, mô tả, chất liệu, chủ đề, giọng — không đụng STYLE.md) · xoá = chuyển vào `_da-xoa/` (409 khi series đang dùng hoặc AI đang viết) |
+| POST | `/api/my-styles/:slug/write` | `{ note? }` → việc AI `my-style`: Claude viết STYLE.md + CHANGES.md + styleframe.jpg theo BRIEF (`.xp2/BRIEF.md`); có note + đã có STYLE.md = sửa theo góp ý. Xong mà thiếu STYLE.md / ảnh mẫu → lỗi |
+| POST · GET | `/api/my-styles/:slug/poster\|ref?name=` · `/api/my-styles/:slug/image/poster\|ref\|vs-base` | tải ảnh mẫu riêng / ảnh tham khảo (JPG/PNG/WEBP ≤ 15 MB, thân request là dữ liệu thô) · xem ảnh |
+| GET | `/js/<tên>.js` | mã dùng chung trang web + kiểm thử (`web/js/gallery.js`: lọc + phân trang thư viện) |
 | POST | `/api/try/lemo` | `{ style (lemo, không ✦), content (10–600 ký tự), aspect 9:16\|16:9 }` → việc máy chủ `try-lemo`: Claude dựng MỘT cảnh 8 giây theo STYLE.md ở `thu-lemo/<id>/` (BRIEF.md → `clip.mp4` + `nhan-xet.md` mở đầu Hợp / Tạm được / Không hợp). Một việc mỗi lúc như mọi việc AI (409 khi bận). Thực đo 2–3 phút/cảnh |
 | GET | `/mds/(fonts/)?<tên>.(css\|js\|woff2)` | bộ MISA Design System trong `web/mds/` (token, font Inter, icon) |
 | GET | `/api/try/video/:jobId` | phát clip thử (chuyển tiếp `Range` tới LumReels) — chỉ id có trong lượt đã lưu |

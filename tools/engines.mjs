@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { ROOT, PRESETS, brandOf, dirs, readJSON, writeJSON } from './lib.mjs';
 import { runLumreelsJob, muxLumreels, musicOf } from './lumreels.mjs';
 
@@ -23,6 +23,25 @@ export const engineOf = (bible, episode) => {
 };
 export const styleOf = (bible, episode) => String(episode?.style ?? episode?.lumreels?.template ?? bible?.style ?? '');
 // phong cách lemo: thư viện (`<slug>`) hoặc "Phong cách của tôi" (`my/<slug>` trong ~/lemo-my-styles)
+// lệnh AI được chạy khi dựng hình lemo (claude --allowedTools): Python của môi trường lemo gọi bằng đường dẫn đầy đủ (`python:*` không khớp)
+const LEMO_PY = () => [path.join(LEMO_LIB, '.venv', 'Scripts', 'python.exe'), path.join(LEMO_LIB, '.venv', 'bin', 'python')].find((p) => fs.existsSync(p));
+export const LEMO_TOOLS = () => ['Bash(node:*)', 'Bash(npm:*)', 'Bash(npx:*)', 'Bash(sh:*)', 'Bash(bash:*)', 'Bash(python:*)', 'Bash(cd:*)',
+  ...(LEMO_PY() ? [`Bash(${LEMO_PY().split(path.sep).join('/')}:*)`] : [])];
+export const lemoPython = () => LEMO_PY()?.split(path.sep).join('/') ?? null;
+// thêm mã demo của một phong cách vào bản clone rút gọn của lemo (như `setup.sh demo <slug>`: git sparse-checkout add — chỉ thêm file tham khảo, không cập nhật thư viện)
+export function ensureLemoDemo(slug) {
+  return new Promise((ok) => {
+    if (!/^[a-z0-9-]+$/.test(String(slug)) || !fs.existsSync(path.join(LEMO_LIB, 'styles', slug, 'STYLE.md'))) return ok({ ok: false, msg: 'không có phong cách này' });
+    if (fs.existsSync(path.join(LEMO_LIB, 'styles', slug, 'demo'))) return ok({ ok: true, msg: 'đã có sẵn' });
+    if (!fs.existsSync(path.join(LEMO_LIB, '.git'))) return ok({ ok: false, msg: 'thư viện không phải bản git' });
+    const ch = spawn('git', ['sparse-checkout', 'add', `/styles/${slug}/demo/`, `/styles/${slug}/poster.jpg`], { cwd: LEMO_LIB, env: { ...process.env, MSYS_NO_PATHCONV: '1', GIT_TERMINAL_PROMPT: '0' }, stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
+    let e = '';
+    const t = setTimeout(() => ch.kill(), 180000);
+    ch.stderr.on('data', (d) => (e += d));
+    ch.on('error', (x) => { clearTimeout(t); ok({ ok: false, msg: x.message }); });
+    ch.on('close', (c) => { clearTimeout(t); ok(c === 0 && fs.existsSync(path.join(LEMO_LIB, 'styles', slug, 'demo')) ? { ok: true, msg: 'đã lấy về' } : { ok: false, msg: e.trim().split('\n').pop() || `git mã ${c}` }); });
+  });
+}
 export const lemoStyleDir = (id) => (String(id).startsWith('my/') ? path.join(MY_STYLES, String(id).slice(3)) : path.join(LEMO_LIB, 'styles', String(id)));
 
 // ───────── thư viện phong cách chung (v2): Xưởng phim + Của tôi + LumReels + lemo-opuscar
@@ -82,7 +101,8 @@ export function catalog({ refresh = false } = {}) {
     };
   });
   const lemoOne = (s, dir, mine) => {
-    const g = (mine ? tags.mine?.[s.slug] : tags.lemo?.[s.slug]) ?? {};
+    // phong cách của tôi: nhãn ở xuong-phim.json trong thư mục phong cách (trang web tạo/sửa) — không có thì data/phong-cach.json → mine
+    const g = (mine ? readJSON(path.join(dir, 'xuong-phim.json'), null) ?? tags.mine?.[s.slug] : tags.lemo?.[s.slug]) ?? {};
     const vertical = mine ? /1080x1920|9:16/.test(String(s.size ?? '')) : !!g.vertical;
     return {
       engine: 'lemo', id: mine ? `my/${s.slug}` : s.slug, name: g.name || s.en, name_en: s.en, blurb: g.blurb || s.line || '',
@@ -93,7 +113,10 @@ export function catalog({ refresh = false } = {}) {
       verticalTest: g.verticalTest?.verdict ? { verdict: g.verticalTest.verdict, note: g.verticalTest.note ?? '', at: g.verticalTest.at ?? '' } : null,
       voice: cleanVoice(g.voice, 'narrator'), narration: (g.voice?.mode ?? 'narrator') !== 'none',
       aspects: mine && vertical ? ['9:16'] : ['16:9', '9:16'], build: 'rat-lau', basedOn: s.based_on ?? null,
-      poster: mine ? has(path.join(dir, 'styleframe.jpg')) ?? has(path.join(dir, 'styleframe.png')) : has(path.join(LEMO_LIB, 'docs/readme/cards', `${s.slug}-poster.webp`)),
+      // ready = đã có STYLE.md (phong cách tạo trên web: AI viết xong) — chưa xong thì không chọn được
+      // phong cách làm trên web: cần cả ảnh mẫu (lượt AI chưa dựng được ảnh → "Viết lại bằng AI" chỉ dựng nốt ảnh)
+      ready: !mine || (!!has(path.join(dir, 'STYLE.md')) && (s.made_with !== 'xuong-phim-v2' || !!['jpg', 'png', 'webp'].find((e) => has(path.join(dir, `styleframe.${e}`))))), madeHere: mine && s.made_with === 'xuong-phim-v2',
+      poster: mine ? has(path.join(dir, 'styleframe.jpg')) ?? has(path.join(dir, 'styleframe.png')) ?? has(path.join(dir, 'styleframe.webp')) : has(path.join(LEMO_LIB, 'docs/readme/cards', `${s.slug}-poster.webp`)),
       credit: mine ? null : LEMO_CREDIT,
     };
   };
@@ -135,6 +158,7 @@ export function checkSync(bible, episode) {
   else if (engine === 'lemo') {
     const s = findStyle('lemo', style);
     if (!s) errs.push(`phong cách lemo-opuscar "${style}" không có trong ${LEMO_LIB}\\styles (xem docs/phong-cach.md)`);
+    else if (!s.ready) errs.push(`phong cách "${s.name}" chưa viết xong (thiếu STYLE.md hoặc ảnh mẫu) — bấm "Viết lại bằng AI" ở thư viện phong cách`);
     else if (s.needsImages) errs.push(`phong cách "${s.name}" cần máy tạo ảnh (✦) — xưởng không tạo ảnh bằng AI, chọn phong cách khác`);
   }
   const vm = voiceModeOf(bible, episode);

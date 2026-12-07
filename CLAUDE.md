@@ -8,6 +8,7 @@
 - Mã: `tools/engines.mjs` (danh mục chung `catalog()`, chi tiết, check, storyboard, prep, render, thẻ MISA), `tools/lumreels.mjs` (gửi job LumReels, dùng lại hình cũ theo chữ ký nội dung — không tính nhạc, đổi nhạc không vẽ lại, thử render lại khi EBUSY, ghép giọng VieNeu + nhạc hạ dưới giọng + phụ đề ASS hộp tối, −14 LUFS), `tools/web/try.mjs` (Thử nhanh ≤ 4 phong cách LumReels, clip ~10 s), `remotion/BrandCard.tsx` (thẻ thương hiệu đầu/cuối — `bible.brandCard`: `outro` mặc định / `both` / `none`; `bible.brandLogo`: logo MISA mặc định hoặc logo riêng người dùng tải lên `assets/logo-*`). Tập lumreels/lemo chỉ dùng cảnh `type: "beat"` (`props.visual` + `lines`).
 - **Giao diện web theo MISA Design System 2.0, chỉ desktop** (không làm mobile — quyết định của người dùng 05/12/2026): token/font/icon chép nguyên văn vào `web/mds/` bằng `pnpm mds` (`tools/mds-sync.mjs`), CSS chỉ dùng `var(--mds-*)`, không định nghĩa lại token; khung header 48px + sidebar + vùng nội dung cuộn (body không cuộn, dùng `SCR.scrollTo`); Primary ngoài cùng bên phải. Chi tiết `memory-bank/06` mục MDS.
 - Thử phong cách lemo: `POST /api/try/lemo` (một cảnh 8 s, 2–3 phút, `thu-lemo/<id>/`); nhãn dựng thử khung dọc `verticalTest` trong `data/phong-cach.json`.
+- **Phong cách của tôi** tạo trên web (`#/cua-toi`, `tools/web/my-styles.mjs`): thư mục `~/lemo-my-styles/<slug>` (ngoài repo) — Claude viết STYLE.md + ảnh mẫu theo yêu cầu trong form (việc `my-style`, ~10–15 phút), sửa bằng góp ý, xoá chuyển vào `_da-xoa`. Lọc + phân trang thư viện: `web/js/gallery.js` (dùng chung với kiểm thử).
 - Web: thư viện `#/new`, Thử nhanh `#/thu-nhanh`, đổi phong cách series `#/s/<slug>/phong-cach` (`PUT /api/series/:slug/look` hoặc Telegram `/phongcach`); trang series có "Đổi nhạc" cho tập LumReels (action `music`, `episodes/epNN/nhac.json`). Trước mỗi việc AI máy chủ ghi `.studio/phong-cach.md` (hướng dẫn của phong cách) — AI đọc trước khi viết kế hoạch/kịch bản. Tập lemo: máy chủ chạy `ep prep` → `claude` giai đoạn `lemo <n>` (`--add-dir ~/lemo-opuscar ~/lemo-my-styles`) → `ep render`.
 - Những gì dưới đây là quy tắc kế thừa từ v1 — vẫn áp dụng (đọc "Xưởng phim" là v2, cổng 4710 → 4730).
 
@@ -53,6 +54,7 @@ pnpm series ep <slug> <số>                   # khung tập
 pnpm ep <thư-mục-tập> check|script|storyboard|voice|timing|audio|render [--preview]|all|studio
 pnpm ep <thư-mục-tập> voice-fix            # chỉ sửa giọng: đọc lại câu đổi + ghép tiếng vào MP4 cũ (~20 s), tự dựng lại đầy đủ nếu hình đổi
 pnpm typecheck
+pnpm test                                    # kiểm thử tự động nhẹ (thư viện, phong cách của tôi, API máy chủ trên thư mục tạm)
 pnpm ep <dir> all --gemini                  # bản voice Gemini TTS để so sánh
 pnpm styles                                  # cập nhật thư viện phong cách chung → docs/phong-cach.md
 pnpm series export <slug>                    # chép mọi phim đã dựng vào thư mục phim chung (~/Movies/Xưởng phim)

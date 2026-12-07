@@ -30,9 +30,11 @@ import * as social from './social.mjs';
 import * as engines from '../engines.mjs';
 import { lumAlive } from '../lumreels.mjs';
 import { createTry } from './try.mjs';
+import * as my from './my-styles.mjs';
 
 const PORT = +(process.env.PORT ?? 4730);
-const SERIES = path.join(ROOT, 'series');
+// XUONG_SERIES_DIR: chỉ cho kiểm thử API (tools/test) — chạy thật luôn là series/ trong xưởng (lệnh dựng dùng đường dẫn series/<slug>)
+const SERIES = process.env.XUONG_SERIES_DIR || path.join(ROOT, 'series');
 const WEB = path.join(ROOT, 'web');
 const SLUG = /^[a-z0-9][a-z0-9-]{0,58}$/;
 const CLAUDE = ai.BIN.claude;
@@ -278,7 +280,7 @@ const cloneSeries = (from, f) => {
 // ───────── công việc chạy nền (mỗi lúc một việc)
 let job = null;
 let seq = 0;
-const LABEL = { plan: 'Lập kế hoạch', 'plan-add': 'Lập kế hoạch tập thêm', script: 'Viết kịch bản + storyboard', fix: 'Sửa theo góp ý', render: 'Dựng phim', voicefix: 'Chỉ sửa giọng', music: 'Đổi nhạc nền', characters: 'Vẽ bảng nhân vật', upload: 'Đẩy lên Google Drive', storyboard: 'Vẽ lại storyboard', 'try-lemo': 'Xem thử phong cách lemo' };
+const LABEL = { plan: 'Lập kế hoạch', 'plan-add': 'Lập kế hoạch tập thêm', script: 'Viết kịch bản + storyboard', fix: 'Sửa theo góp ý', render: 'Dựng phim', voicefix: 'Chỉ sửa giọng', music: 'Đổi nhạc nền', characters: 'Vẽ bảng nhân vật', upload: 'Đẩy lên Google Drive', storyboard: 'Vẽ lại storyboard', 'try-lemo': 'Xem thử phong cách lemo', 'my-style': 'Viết phong cách của tôi' };
 const logLine = (j, s) => {
   for (const part of String(s).split(/\r?\n|\r/)) {
     const t = part.replace(/\s+$/, '');
@@ -433,7 +435,7 @@ function startLemoTry(b) {
     '6. Tự kiểm: trích 2 khung xem đúng phong cách, chữ không tràn khung. Không sửa thư viện lemo-opuscar. Không để tiến trình nền chạy sau khi xong.', '',
   ].join('\n'));
   const args = claudeArgs(`Xem thử phong cách lemo (chế độ không ai trả lời — không hỏi lại, không Artifact/SendUserFile/commit). Đọc ${abs(path.relative(ROOT, path.join(dir, 'BRIEF.md')))} và làm đúng.`,
-    { addDirs: [engines.LEMO_LIB, engines.MY_STYLES].filter((d) => fs.existsSync(d)), model: pk.model, effort: pk.effort, extraTools: ['Bash(node:*)', 'Bash(npm:*)', 'Bash(npx:*)', 'Bash(sh:*)', 'Bash(bash:*)', 'Bash(python:*)', 'Bash(cd:*)'] });
+    { addDirs: [engines.LEMO_LIB, engines.MY_STYLES].filter((d) => fs.existsSync(d)), model: pk.model, effort: pk.effort, extraTools: engines.LEMO_TOOLS() });
   const run = { id: id.slice(5), at: Date.now(), content, aspect, seconds, jobs: [{ id, kind: 'lemo', style: st.id, status: 'rendering' }] };
   tryRuns.addLemo(run);
   const j = startJob({ action: 'try-lemo', slug: null, episode: null }, pk.bin, args, {
@@ -446,6 +448,32 @@ function startLemoTry(b) {
   });
   j.tryId = id;
   return run;
+}
+// Phong cách của tôi (tools/web/my-styles.mjs): Claude viết STYLE.md + CHANGES.md + ảnh mẫu theo yêu cầu trong form, hoặc sửa theo góp ý
+function startMyStyle(slug, note) {
+  const nt = String(note ?? '').trim();
+  if (nt.length > 2000) throw httpErr(400, 'Góp ý tối đa 2000 ký tự.');
+  if (busyNow()) throw httpErr(409, `Đang chạy: ${job.label}. Chờ xong hoặc bấm Dừng.`);
+  const pk = ai.pick('script', 'claude');
+  if (!pk.bin) throw httpErr(400, 'Viết phong cách cần Claude Code (lệnh `claude`).');
+  if (!fs.existsSync(engines.LEMO_LIB)) throw httpErr(400, `Chưa có thư viện lemo-opuscar ở ${engines.LEMO_LIB}.`);
+  const b = my.brief(slug, nt);
+  const name = my.info(slug).name || slug;
+  const args = claudeArgs(`Phong cách của tôi (chế độ không ai trả lời — không hỏi lại, không Artifact/SendUserFile/commit). Đọc ${b.file.split(path.sep).join('/')} và làm đúng.`,
+    { addDirs: [engines.LEMO_LIB, engines.MY_STYLES], model: pk.model, effort: pk.effort, extraTools: engines.LEMO_TOOLS() });
+  const base = my.info(slug).request?.base;
+  const j = startJob({ action: 'my-style', slug: null, episode: null }, pk.bin, args, {
+    claude: true,
+    // mã dựng gốc (styles/<gốc>/demo) không có sẵn trong bản clone rút gọn của lemo → lấy về trước để AI dựng ảnh mẫu bằng chính mã đó
+    before: async (jj) => { if (base) { const r = await engines.ensureLemoDemo(base); logLine(jj, r.ok ? `— Mã dựng của phong cách gốc: ${r.msg}` : `! Không lấy được mã dựng của phong cách gốc (${r.msg}) — AI tự viết mã vẽ.`); } }, who: `Claude${pk.model ? ` ${pk.model}` : ''} · lemo-opuscar`,
+    after: async (jj) => {
+      const miss = my.checkResult(slug);
+      if (miss.length) throw new Error(`AI chưa làm xong: thiếu ${miss.join(', ')}.`);
+      jj.summary = b.finish ? `Đã dựng ảnh mẫu cho phong cách "${name}".` : b.fix ? `Đã sửa phong cách "${name}" theo góp ý.` : `Đã viết xong phong cách "${name}" — xem ảnh mẫu trong thư viện (Của tôi).`;
+    },
+  });
+  j.myStyle = slug;
+  return jobView(j);
 }
 const queueTitle = (i) => {
   const ep = readJSON(path.join(seriesDir(i.slug), 'episodes', epId(i.episode), 'episode.json'), null);
@@ -481,7 +509,7 @@ function startLemoRender(slug, n, queued = false) {
   const ed = renderDir(slug, n);
   const who = `Claude${pk.model ? ` ${pk.model}` : ''} · lemo-opuscar`;
   const prompt = promptFor(`lemo ${n}`, slug, n, false, ` Đọc ${ed.split(path.sep).join('/')}/build/lemo/BRIEF.md và làm đúng mục "Giai đoạn lemo" của skill.`);
-  const args = claudeArgs(prompt, { addDirs: [engines.LEMO_LIB, engines.MY_STYLES].filter((d) => fs.existsSync(d)), model: pk.model, effort: pk.effort, extraTools: ['Bash(node:*)', 'Bash(npm:*)', 'Bash(npx:*)', 'Bash(sh:*)', 'Bash(bash:*)', 'Bash(python:*)', 'Bash(cd:*)'] });
+  const args = claudeArgs(prompt, { addDirs: [engines.LEMO_LIB, engines.MY_STYLES].filter((d) => fs.existsSync(d)), model: pk.model, effort: pk.effort, extraTools: engines.LEMO_TOOLS() });
   return startJob({ action: 'render', slug, episode: n, queued }, pk.bin, args, {
     claude: true, who,
     before: async (j) => { logLine(j, '— Chuẩn bị: giọng VieNeu + mốc thời gian —'); await runChild(j, process.execPath, ['tools/ep.mjs', ed, 'prep']); return null; },
@@ -707,6 +735,7 @@ const handler = async (req, res) => {
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) return serveFile(req, res, path.join(WEB, 'index.html'));
     // bộ MISA Design System (token, font Inter, icon) — chép bằng tools/mds-sync.mjs; chỉ file trong web/mds/
     if (req.method === 'GET' && /^\/mds\/(fonts\/)?[\w-]+\.(css|js|woff2)$/.test(p)) return serveFile(req, res, path.join(WEB, p.slice(1)));
+    if (req.method === 'GET' && /^\/js\/[\w-]+\.js$/.test(p)) return serveFile(req, res, path.join(WEB, p.slice(1))); // mã dùng chung trang web + kiểm thử (web/js/)
     if (req.method === 'GET' && p.startsWith('/files/')) {
       const [slug, ...rest] = p.slice(7).split('/');
       if (!SLUG.test(slug)) return fail(res, 400, 'slug sai');
@@ -725,7 +754,8 @@ const handler = async (req, res) => {
     // thư viện phong cách chung (v2): Xưởng phim + Của tôi + LumReels + lemo — một danh sách, lọc theo loại / chất liệu / chủ đề
     if (req.method === 'GET' && p === '/api/styles') {
       const c = engines.catalog({ refresh: url.searchParams.has('refresh') });
-      const strip = (x) => ({ ...x, poster: x.poster ? `/api/styles/poster/${x.engine}/${encodeURIComponent(x.id)}` : null });
+      const writing = busyNow() && job?.myStyle ? `my/${job.myStyle}` : '';
+      const strip = (x) => ({ ...x, poster: x.poster ? `/api/styles/poster/${x.engine}/${encodeURIComponent(x.id)}` : null, ...(x.id === writing && x.engine === 'lemo' ? { writing: true } : {}) });
       return send(res, 200, {
         items: [...c.remotion, ...c.lemo.filter((x) => x.cat === 'cua-toi'), ...c.lumreels, ...c.lemo.filter((x) => x.cat !== 'cua-toi')].map(strip),
         cats: engines.CATS, looks: engines.LOOKS, topics: engines.TOPICS, music: engines.LUM_MUSIC, voiceModes: engines.VOICE_MODES, credit: engines.LEMO_CREDIT, tagged: c.tagged,
@@ -737,6 +767,28 @@ const handler = async (req, res) => {
         const id = decodeURIComponent(m[3]);
         if (m[1] === 'detail') { const d = engines.styleDetail(m[2], id); return d ? send(res, 200, { ...d, poster: d.poster ? `/api/styles/poster/${d.engine}/${encodeURIComponent(d.id)}` : null }) : fail(res, 404, 'không có phong cách này'); }
         const st = engines.findStyle(m[2], id); return st?.poster ? serveFile(req, res, st.poster) : fail(res, 404, 'không có ảnh');
+      } }
+    // Phong cách của tôi: tạo / sửa nhãn / ảnh / AI viết / xoá (chuyển vào _da-xoa)
+    if (p === '/api/my-styles' && req.method === 'POST') {
+      try {
+        const b = await readBody(req), r = my.create(b);
+        return send(res, 200, { ...r, job: b.write === false ? null : startMyStyle(r.slug, '') });
+      } catch (e) { return fail(res, typeof e.code === 'number' ? e.code : 500, e.message); }
+    }
+    { const m = /^\/api\/my-styles\/([a-z0-9][a-z0-9-]{1,47})(\/(write|poster|ref|image\/(poster|ref|vs-base)))?$/.exec(p);
+      if (m) {
+        const slug = m[1];
+        try {
+          if (!m[2] && req.method === 'GET') return send(res, 200, my.info(slug));
+          if (!m[2] && req.method === 'PUT') return send(res, 200, my.update(slug, await readBody(req)));
+          if (!m[2] && req.method === 'DELETE') {
+            if (busyNow() && job?.myStyle === slug) return fail(res, 409, 'AI đang viết phong cách này — bấm Dừng trước.');
+            return send(res, 200, my.remove(slug, SERIES));
+          }
+          if (m[3] === 'write' && req.method === 'POST') return send(res, 200, { job: startMyStyle(slug, (await readBody(req)).note) });
+          if ((m[3] === 'poster' || m[3] === 'ref') && req.method === 'POST') return send(res, 200, await my.saveImage(slug, m[3], url.searchParams.get('name'), req));
+          if (m[4] && req.method === 'GET') { const fp = my.imagePath(slug, m[4]); return fp ? serveFile(req, res, fp) : fail(res, 404, 'không có ảnh'); }
+        } catch (e) { return fail(res, typeof e.code === 'number' ? e.code : 500, e.message); }
       } }
     // Thử nhanh: một câu nội dung × tối đa 4 phong cách LumReels → clip ngắn để so (tools/web/try.mjs)
     if (p === '/api/try' && req.method === 'GET') return send(res, 200, { runs: await tryRuns.list() });
@@ -762,6 +814,7 @@ const handler = async (req, res) => {
     if (req.method === 'POST' && p === '/api/series') {
       const f = await readBody(req);
       if (!String(f.name ?? '').trim() || !String(f.idea ?? '').trim()) return fail(res, 400, 'Cần tên series và ý tưởng.');
+      if (engines.findStyle(f.engine, String(f.look ?? ''))?.ready === false) return fail(res, 400, 'Phong cách này chưa viết xong — chờ AI viết xong hoặc chọn phong cách khác.');
       let slug = slugify(f.name);
       for (let k = 2; fs.existsSync(seriesDir(slug)); k++) slug = `${slugify(f.name)}-${k}`;
       saveBrief(slug, f, true);
@@ -888,6 +941,7 @@ const handler = async (req, res) => {
         const st = engines.findStyle(engine, look);
         if (!st) return fail(res, 400, `không có phong cách "${look}" của ${engine}`);
         if (st.needsImages) return fail(res, 400, 'phong cách này cần AI tạo ảnh — xưởng không dùng');
+        if (st.ready === false) return fail(res, 400, 'phong cách này chưa viết xong');
         const dir = seriesDir(slug), br = readJSON(path.join(dir, 'brief.json'), {}), bi = readJSON(path.join(dir, 'bible.json'), {});
         const fmt = st.aspects.includes(br.format) ? br.format : st.aspects[0];
         // giọng: series để "theo phong cách" thì đổi phong cách là đổi luôn cách dùng giọng; người dùng đã chọn riêng thì giữ

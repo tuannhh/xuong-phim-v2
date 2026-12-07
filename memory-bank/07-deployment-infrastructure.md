@@ -83,7 +83,7 @@ Biến bỏ bước: `XUONG_SKIP_TTS=1`, `XUONG_SKIP_SKILL=1`, `XUONG_SKIP_CLAUD
 | `.env` | Biến cho docker compose (mẫu `.env.example`) | Chỉ khi chạy Docker |
 | `series/*/.studio/drive.json`, `out/drive.json` | id thư mục/file Drive gắn với tài khoản trên máy này | — |
 
-**Biến môi trường:** `PORT` (trang web, mặc định 4710), `STUDIO_CLAUDE_BIN` (đường dẫn lệnh claude), `STUDIO_CLAUDE_MODEL` (model cho bước sáng tác), `GEMINI_API_KEY` (ghi đè file khoá), `LEMO_LIB` (thư viện lemo-opuscar), `XUONG_CONFIG_DIR` (thư mục cấu hình), `XUONG_OUTPUT_DIR` (thư mục phim, ghi đè trang Thiết lập), `XUONG_OUTPUT_HOST_PATH` (Docker: đường dẫn máy thật để hiển thị), `XUONG_DOCKER`, `STUDIO_GOOGLE_BASE` (chỉ để kiểm thử với máy chủ Google giả lập), `XUONG_GL` (`angle`/`swangle`/`default` — cách Chrome vẽ khung; mặc định `angle` trên Windows), `XUONG_CONCURRENCY` (số luồng vẽ, số hoặc `50%`; mặc định nửa số nhân, 2–8).
+**Biến môi trường:** `PORT` (trang web, mặc định 4710), `STUDIO_CLAUDE_BIN` (đường dẫn lệnh claude), `STUDIO_CLAUDE_MODEL` (model cho bước sáng tác), `GEMINI_API_KEY` (ghi đè file khoá), `LEMO_LIB` (thư viện lemo-opuscar), `LEMO_MY_STYLES` (thư mục phong cách của tôi, mặc định `~/lemo-my-styles`), `XUONG_SERIES_DIR` (chỉ cho kiểm thử API), `XUONG_CONFIG_DIR` (thư mục cấu hình), `XUONG_OUTPUT_DIR` (thư mục phim, ghi đè trang Thiết lập), `XUONG_OUTPUT_HOST_PATH` (Docker: đường dẫn máy thật để hiển thị), `XUONG_DOCKER`, `STUDIO_GOOGLE_BASE` (chỉ để kiểm thử với máy chủ Google giả lập), `XUONG_GL` (`angle`/`swangle`/`default` — cách Chrome vẽ khung; mặc định `angle` trên Windows), `XUONG_CONCURRENCY` (số luồng vẽ, số hoặc `50%`; mặc định nửa số nhân, 2–8).
 
 ## Docker (2026-11-22)
 

@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/mds/fonts/inter.css">
 <link rel="stylesheet" href="/mds/tokens.css">
 <script src="/mds/icons.js"></script>
+<script src="/js/gallery.js"></script>
 <style>
 /* Giao diện theo MISA Design System (MDS 2.0) — chỉ dùng token var(--mds-*) của web/mds/tokens.css (chép nguyên văn bằng tools/mds-sync.mjs).
    Chỉ làm giao diện máy tính (desktop); không làm giao diện điện thoại theo yêu cầu người dùng 05/12/2026. */
@@ -239,6 +240,10 @@ details[open]>summary{margin-bottom:10px}
 .bdg{display:flex;flex-wrap:wrap;gap:4px}.bdg span{font-size:11px;font-weight:500;border-radius:var(--mds-radius-sm);padding:1px 6px;background:var(--mds-bg-disabled);color:var(--mds-text-secondary)}
 .bdg .fast{background:var(--mds-success-soft);color:var(--mds-success)}.bdg .slow{background:var(--mds-warning-soft);color:var(--mds-warning)}.bdg .warn{background:var(--mds-danger-soft);color:var(--mds-danger)}
 .bdg .vok{background:var(--mds-info-soft);color:var(--mds-info)}
+/* phong cách của tôi */
+.mine-img{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
+.mine-img img,.mine-img .ph{width:96px;height:96px;object-fit:cover;border-radius:var(--mds-radius-default);background:var(--mds-bg-disabled);display:grid;place-items:center;color:var(--mds-text-placeholder);font-size:12px}
+.btn.danger{color:var(--mds-danger)}.btn.danger:hover{border-color:var(--mds-danger)}
 /* hộp chi tiết phong cách (MDialog) */
 #sd{position:fixed;inset:0;background:rgba(16,20,27,.5);display:none;z-index:50;padding:24px;overflow:auto}
 #sd .box{max-width:880px;margin:30px auto;background:var(--mds-bg);border-radius:var(--mds-radius-dialog);padding:24px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;box-shadow:var(--mds-shadow-dialog)}
@@ -878,7 +883,8 @@ const jobPill = () => {
   const p = document.getElementById('jobpill');
   if (!JOB) return (p.style.display = 'none');
   p.style.display = '';
-  p.href = `#/s/${JOB.slug}`;
+  // việc không thuộc series: viết phong cách của tôi → thư viện; xem thử lemo → Thử nhanh
+  p.href = JOB.slug ? `#/s/${JOB.slug}` : JOB.action === 'my-style' ? '#/new' : JOB.action === 'try-lemo' ? '#/thu-nhanh' : '#/';
   const run = busy();
   p.className = `pill ${run ? 'run' : JOB.status === 'done' ? 'ok' : JOB.status === 'error' ? 'bad' : ''}`;
   p.replaceChildren(h('span', { class: 'dot' }), `${JOB.label}${JOB.episode ? ` · tập ${JOB.episode}` : ''} — ${run ? mmss(Date.now() - JOB.started) : JOB.status === 'done' ? 'xong' : JOB.status === 'error' ? 'lỗi' : 'đã dừng'}`);
@@ -919,6 +925,7 @@ const poll = async () => {
     const nowBusy = busy(), nextJob = nowBusy && prevId != null && prevId !== JOB?.id; // hàng đợi vừa chuyển sang tập kế
     if (nextJob) toast(`Hàng đợi: đang dựng ${JOB.label.toLowerCase()} · tập ${JOB.episode}.`);
     else if (wasBusy && !nowBusy) toast(JOB.status === 'done' ? `${JOB.label}: xong.` : JOB.status === 'error' ? `${JOB.label}: có lỗi — xem tiến trình.` : 'Đã dừng.', JOB.status === 'error');
+    if (wasBusy && !nowBusy && JOB?.action === 'my-style') await reloadGallery(); // phong cách vừa viết xong: thẻ có ảnh mẫu mới
     // vẽ lại trang series khi trạng thái nút dựng có thể đã đổi (việc bắt đầu/kết thúc, hàng đợi đổi)
     if (CUR && VIEW === 'series' && (qChanged || wasBusy !== nowBusy || nextJob)) await openSeries(CUR.slug, true);
     else if (wasBusy !== nowBusy) syncButtons();
@@ -1100,10 +1107,11 @@ const loadStyles = async (refresh) => (STYLES && !refresh ? STYLES : (STYLES = a
 const findSt = (engine, id) => STYLES?.items.find((x) => x.engine === engine && x.id === String(id)) ?? null;
 if (!window._ddOut) { window._ddOut = true; document.addEventListener('click', () => { if (GAL.open) { GAL.open = ''; GAL.redraw?.(); } }); }
 const GAL = { open: '', cat: '', look: '', topic: '', q: '', fmt: '', vmode: '', noMat: false, multi: false, picks: [], lemoPick: '', tryText: '', tryAspect: '9:16',
-  page: 1, size: [20, 50, 100].includes(+localStorage.getItem('xp2-pg')) ? +localStorage.getItem('xp2-pg') : 20, sig: '' }; // phân trang: số mục/trang nhớ ở localStorage
+  page: 1, size: XPG.SIZES.includes(+localStorage.getItem('xp2-pg')) ? +localStorage.getItem('xp2-pg') : 20, sig: '' }; // phân trang: số mục/trang nhớ ở localStorage
+// lọc + phân trang: web/js/gallery.js (XPG — dùng chung với kiểm thử tools/test)
 // kết quả dựng thử khung dọc 9:16 (lemo): lớp màu nhãn + chữ
 const VT = { hop: ['vok', 'Hợp'], 'tam-duoc': ['slow', 'Tạm được'], 'khong-hop': ['warn', 'Không hợp'] };
-const vOk = (x) => x.aspects.includes('9:16') && (x.vertical || x.verticalTest?.verdict === 'hop');
+const vOk = XPG.vOk;
 const BUILD_SHORT = { nhanh: ['fast', 'Dựng nhanh'], vua: ['', 'Dựng 5–15 phút'], lau: ['slow', 'Dựng 15–25 phút'], 'rat-lau': ['slow', 'Dựng 30–60 phút'] };
 const stBadges = (x, full) => h('div', { class: 'bdg' }, ...[
   BUILD_SHORT[x.build] ? h('span', { class: BUILD_SHORT[x.build][0] }, BUILD_SHORT[x.build][1]) : null,
@@ -1111,16 +1119,18 @@ const stBadges = (x, full) => h('div', { class: 'bdg' }, ...[
   x.verticalTest ? h('span', { class: VT[x.verticalTest.verdict]?.[0] ?? '' }, `Thử dọc: ${VT[x.verticalTest.verdict]?.[1] ?? x.verticalTest.verdict}`) : full && x.engine === 'lemo' && !x.vertical ? h('span', {}, 'Thiết kế khung ngang') : null,
   x.voice?.mode === 'none' ? h('span', {}, 'Không lời') : null,
   x.needsMaterial ? h('span', { class: 'warn' }, 'Cần tư liệu thật') : null,
+  x.writing ? h('span', { class: 'slow' }, 'AI đang viết') : x.ready === false ? h('span', { class: 'warn' }, 'Chưa xong') : null,
 ].filter(Boolean));
 const stThumb = (x) => {
   if (!x.poster) return h('div', { class: 'th ph' }, 'chưa có ảnh');
-  if (!(x.engine === 'lemo' && x.cat !== 'cua-toi')) return h('img', { class: 'th', src: x.poster, loading: 'lazy', decoding: 'async', alt: '' });
+  if (!(x.engine === 'lemo' && (x.cat !== 'cua-toi' || !x.vertical))) return h('img', { class: 'th', src: x.poster, loading: 'lazy', decoding: 'async', alt: '' });
   const w = h('span', { class: 'thw' }, h('img', { src: x.poster, loading: 'lazy', decoding: 'async', alt: '' }));
   w.style.setProperty('--bgimg', `url("${x.poster.replace(/"/g, '%22')}")`);
   return w;
 };
 const useStyle = async (x, slug) => {
   if (x.needsImages) return toast('Phong cách này cần AI tạo ảnh — xưởng không dùng.', true);
+  if (x.ready === false) return toast(x.writing ? 'AI đang viết phong cách này — chờ xong (~10–15 phút).' : 'Phong cách này chưa viết xong — bấm "Viết lại bằng AI".', true);
   if (!slug) { location.hash = `#/new/${x.engine}/${encodeURIComponent(x.id)}`; return; }
   try { const r = await api('PUT', `/api/series/${slug}/look`, { engine: x.engine, look: x.id }); toast(`Series dùng phong cách "${r.name}"${r.format ? ` · khung ${r.format}` : ''}.`); location.hash = `#/s/${slug}`; }
   catch (e) { toast(e.message, true); }
@@ -1134,6 +1144,7 @@ const openDetail = async (x, slug, onPick) => {
   let d = x;
   try { d = await api('GET', `/api/styles/detail/${x.engine}/${encodeURIComponent(x.id)}`); } catch {}
   const L = STYLES.looks, T = STYLES.topics;
+  const mine = d.cat === 'cua-toi' && String(d.id).startsWith('my/') ? await api('GET', `/api/my-styles/${encodeURIComponent(d.id.slice(3))}`).catch(() => null) : null;
   const list = (title, arr) => arr?.length ? h('div', {}, h('div', { class: 'k' }, title), h('ul', {}, arr.map((s) => h('li', {}, s)))) : null;
   sd.replaceChildren(h('div', { class: 'box' },
     h('div', { class: 'grid', style: { gap: '8px', alignContent: 'start' } }, d.poster ? h('img', { src: d.poster, alt: '', onclick: (ev) => zoom(ev.target.src), style: { cursor: 'zoom-in' } }) : null,
@@ -1145,14 +1156,141 @@ const openDetail = async (x, slug, onPick) => {
         h('b', {}, 'Giọng: '), d.voiceText || '—', h('br'), h('b', {}, 'Khung hình: '), (d.aspects ?? []).join(', '), d.engine === 'lemo' && !d.vertical && !d.verticalTest ? ' (dọc làm được nhưng phong cách thiết kế cho khung ngang)' : '', h('br'), h('b', {}, 'Thời gian dựng: '), d.buildText ?? ''),
       d.verticalTest ? h('div', { class: `note small ${d.verticalTest.verdict === 'hop' ? 'ok' : d.verticalTest.verdict === 'khong-hop' ? 'bad' : 'warn'}` }, h('b', {}, `Đã dựng thử khung dọc 9:16 — ${VT[d.verticalTest.verdict]?.[1] ?? ''}. `), d.verticalTest.note) : null,
       list('Hợp với', d.fits), list('Không hợp', d.avoid),
+      mine ? mineBox(d, mine) : null,
       d.engine === 'lemo' ? h('div', { class: 'note small' }, 'Phong cách nghệ thuật: Claude tự đạo diễn và viết mã dựng từng tập theo bản mô tả phong cách — chậm và tốn nhiều lượt AI hơn LumReels. Giọng vẫn là VieNeu, phụ đề và thẻ thương hiệu do xưởng ghép.') : null,
       d.engine === 'lumreels' && !STYLES.lumAlive ? h('div', { class: 'note warn small' }, 'LumReels chưa chạy (http://127.0.0.1:4400) — chọn được, nhưng phải mở LumReels mới dựng / thử được.') : null,
       h('div', { class: 'row' },
         // MDS: nút Primary ngoài cùng bên phải, nút phụ bên trái nó
+        mine ? h('button', { class: 'btn danger', onclick: () => delMine(d) }, 'Xoá') : null,
         h('span', { class: 'sp' }), h('button', { class: 'btn', onclick: () => (sd.style.display = 'none') }, 'Đóng'),
+        mine ? h('a', { class: 'btn', href: `#/cua-toi/${encodeURIComponent(d.id.slice(3))}`, onclick: () => (sd.style.display = 'none') }, 'Sửa thông tin') : null,
+        d.engine === 'lemo' && !mine && !d.needsImages ? h('a', { class: 'btn', href: `#/cua-toi?base=${encodeURIComponent(d.id)}`, onclick: () => (sd.style.display = 'none') }, 'Làm bản của tôi') : null,
         d.engine === 'lumreels' ? h('button', { class: 'btn', onclick: () => { sd.style.display = 'none'; onPick?.(d); } }, GAL.picks.includes(d.id) ? 'Bỏ khỏi thử nhanh' : 'Thêm vào thử nhanh') : null,
-        d.engine === 'lemo' && !d.needsImages ? h('button', { class: 'btn', onclick: () => { sd.style.display = 'none'; onPick?.(d); } }, GAL.lemoPick === d.id ? 'Bỏ khỏi xem thử' : 'Xem thử 1 cảnh (~2–5 phút)') : null,
-        h('button', { class: 'btn pri', disabled: !!d.needsImages, onclick: () => { sd.style.display = 'none'; useStyle(d, slug); } }, slug ? 'Đổi series sang phong cách này' : 'Dùng phong cách này')))));
+        d.engine === 'lemo' && !d.needsImages && d.ready !== false ? h('button', { class: 'btn', onclick: () => { sd.style.display = 'none'; onPick?.(d); } }, GAL.lemoPick === d.id ? 'Bỏ khỏi xem thử' : 'Xem thử 1 cảnh (~2–5 phút)') : null,
+        h('button', { class: 'btn pri', disabled: !!d.needsImages || d.ready === false, onclick: () => { sd.style.display = 'none'; useStyle(d, slug); } }, slug ? 'Đổi series sang phong cách này' : 'Dùng phong cách này')))));
+};
+// ───────── Phong cách của tôi (đợt 4): tạo trên trang → Claude viết STYLE.md + ảnh mẫu theo lemo-opuscar (~10–15 phút); thư mục ~/lemo-my-styles/<mã>
+const mySlug = (d) => String(d.id).slice(3);
+const reloadGallery = async () => { await loadStyles(true); if (VIEW === 'gallery') route(); };
+const delMine = async (d) => {
+  if (!confirm(`Xoá phong cách "${d.name}"?\nThư mục được chuyển vào ~/lemo-my-styles/_da-xoa — lấy lại được.`)) return;
+  try { await api('DELETE', `/api/my-styles/${encodeURIComponent(mySlug(d))}`); sd.style.display = 'none'; toast(`Đã xoá phong cách "${d.name}".`); await reloadGallery(); }
+  catch (e) { toast(e.message, true); }
+};
+const writeMine = async (d, note, btn) => {
+  if (btn) btn.disabled = true;
+  try {
+    await api('POST', `/api/my-styles/${encodeURIComponent(mySlug(d))}/write`, { note });
+    sd.style.display = 'none'; toast('AI đang viết phong cách (~10–15 phút) — tiến độ ở nhãn trên đầu trang.'); poll(); await reloadGallery();
+  } catch (e) { toast(e.message, true); if (btn) btn.disabled = false; }
+};
+const mineBox = (d, mi) => {
+  const rq = mi.request ?? {}, base = rq.base ? findSt('lemo', rq.base) : null;
+  const fb = h('textarea', { rows: 3, placeholder: mi.ready ? 'Muốn sửa gì? vd: chữ to hơn, nền tối hơn, bỏ viền đen quanh nhân vật…' : 'Thêm ý cho AI (không bắt buộc)' });
+  const go = h('button', { class: 'btn pri', disabled: !!d.writing || busy(), onclick: () => (mi.ready && !fb.value.trim() ? toast('Gõ điều muốn sửa.', true) : writeMine(d, fb.value.trim(), go)) }, mi.ready ? 'Sửa bằng AI' : 'Viết lại bằng AI');
+  return h('div', { class: 'grid', style: { gap: '10px' } },
+    d.writing ? h('div', { class: 'note warn small' }, 'AI đang viết phong cách này — xong sẽ có ảnh mẫu. Có thể đóng trang, việc vẫn chạy.',
+      LOG.length ? h('div', { class: 'mut', style: { marginTop: '6px', whiteSpace: 'pre-wrap', fontSize: '11.5px' } }, LOG.slice(-6).map((l) => (typeof l === 'string' ? l : l.t ?? '')).filter(Boolean).join('\n')) : null)
+      : !mi.ready ? h('div', { class: 'note bad small' }, 'Phong cách chưa viết xong (lượt AI trước bị dừng hoặc lỗi). Bấm "Viết lại bằng AI".') : null,
+    h('div', { class: 'small' }, h('b', {}, 'Bắt đầu từ: '), base ? `sửa từ "${base.name}"` : rq.from === 'blank' ? 'trang trắng (AI chọn kỹ thuật gần nhất)' : 'tự làm (chép tay)',
+      rq.aspect ? ` · khung ${rq.aspect}` : '', mi.history?.length ? ` · đã sửa ${mi.history.length} lần` : ''),
+    rq.want ? h('div', { class: 'small' }, h('b', {}, 'Bạn đã yêu cầu: '), rq.want) : null,
+    mi.result ? h('div', { class: 'note small' }, h('b', {}, 'AI đã làm: '), mi.result.replace(/\*\*|`/g, '')) : null,
+    mi.vsBase ? h('div', {}, h('div', { class: 'k' }, 'So với phong cách gốc (trái: gốc · phải: bản của bạn)'), h('img', { src: `/api/my-styles/${encodeURIComponent(mySlug(d))}/image/vs-base`, alt: '', style: { cursor: 'zoom-in', marginTop: '4px' }, onclick: (ev) => zoom(ev.target.src) })) : null,
+    mi.madeHere || mi.ready ? h('div', { class: 'grid', style: { gap: '6px' } }, fb, h('div', { class: 'row' }, h('span', { class: 'sp' }), go)) : null);
+};
+// form tạo / sửa — slug có = sửa nhãn (tên, mô tả, chất liệu, chủ đề, giọng, ảnh mẫu); không = tạo mới (+ base gợi ý từ "Làm bản của tôi")
+const myStyleView = async (slug, base0) => {
+  VIEW = 'my-style';
+  const S = await loadStyles();
+  const edit = slug ? await api('GET', `/api/my-styles/${encodeURIComponent(slug)}`) : null;
+  const bases = S.items.filter((x) => x.engine === 'lemo' && x.cat !== 'cua-toi' && !x.needsImages);
+  const F = edit ? { name: edit.name, blurb: edit.blurb, look: [...edit.look], topics: [...edit.topics], vmode: edit.voice.mode, vtone: edit.voice.tone, vgender: edit.voice.gender || 'nu' }
+    : { from: base0 ? 'base' : 'blank', base: bases.some((b) => b.id === base0) ? base0 : '', name: '', blurb: '', aspect: '9:16', use: '', want: '', look: [], topics: [], vmode: 'narrator', vtone: '', vgender: 'nu' };
+  const files = { poster: null, ref: null };
+  const err = h('div');
+  const inp = (key, attrs = {}) => h(attrs.rows ? 'textarea' : 'input', { ...attrs, value: F[key] ?? '', oninput: (e) => (F[key] = e.target.value) });
+  const multi = (key, dict, max) => {
+    const box = h('div', { class: 'seg' });
+    const draw = () => box.replaceChildren(...Object.entries(dict).map(([k, t]) => h('button', { type: 'button', class: F[key].includes(k) ? 'on' : '', onclick: () => {
+      if (F[key].includes(k)) F[key] = F[key].filter((x) => x !== k); else if (F[key].length >= max) return toast(`Chọn tối đa ${max}.`, true); else F[key] = [...F[key], k];
+      draw(); } }, t)));
+    draw(); return box;
+  };
+  const preview = h('div');
+  const drawBase = () => {
+    const b = bases.find((x) => x.id === F.base);
+    preview.replaceChildren(b ? h('div', { class: 'mine-img' }, b.poster ? h('img', { src: b.poster, alt: '' }) : h('div', { class: 'ph' }, 'chưa có ảnh'), h('div', { class: 'small' }, h('b', {}, b.name), h('br'), b.blurb)) : h('span', { class: 'mut small' }, 'Chưa chọn phong cách gốc.'));
+  };
+  const baseSel = h('select', { onchange: (e) => { F.base = e.target.value; drawBase(); } }, h('option', { value: '' }, '— Chọn phong cách gốc —'),
+    ...bases.map((b) => h('option', { value: b.id, selected: b.id === F.base }, `${b.name}${b.group ? ` · ${b.group}` : ''}`)));
+  const baseRow = h('div', { class: 'w2 grid', style: { gap: '8px' } }, lab2('Phong cách gốc', 'AI giữ cái hồn của phong cách này, đổi theo ý bạn', baseSel), preview);
+  const syncFrom = () => { baseRow.style.display = F.from === 'base' ? '' : 'none'; };
+  drawBase();
+  const vtone = inp('vtone', { placeholder: 'vd: nữ trẻ, vui, rõ ràng' });
+  const vgender = h('select', { onchange: (e) => (F.vgender = e.target.value) }, [['nu', 'Nữ'], ['nam', 'Nam']].map(([v, t]) => h('option', { value: v, selected: F.vgender === v }, t)));
+  const vbox = h('div', { class: 'fg w2' });
+  const drawVoice = () => vbox.replaceChildren(
+    lab2('Giọng', 'cách dùng lời trong phim', segPick(F, 'vmode', Object.entries(S.voiceModes).map(([k, t]) => [k, t]), drawVoice)),
+    F.vmode === 'narrator' ? lab2('Người dẫn', '', vgender) : h('span'),
+    F.vmode === 'none' ? null : h('div', { class: 'w2' }, lab2('Sắc thái giọng', 'không bắt buộc', vtone)));
+  drawVoice();
+  const fileIn = (key, hint) => {
+    const name = h('span', { class: 'mut small' }, hint);
+    const i = h('input', { type: 'file', accept: '.jpg,.jpeg,.png,.webp', style: { display: 'none' }, onchange: (e) => { files[key] = e.target.files[0] ?? null; name.textContent = files[key] ? `${files[key].name} · ${fmtSize(files[key].size)}` : hint; } });
+    return h('div', { class: 'row', style: { gap: '8px' } }, h('button', { type: 'button', class: 'btn', onclick: () => i.click() }, 'Chọn ảnh'), name, i);
+  };
+  const upImg = async (s2, kind, file) => {
+    const r = await fetch(`/api/my-styles/${encodeURIComponent(s2)}/${kind}?name=${encodeURIComponent(file.name)}`, { method: 'POST', headers: { 'x-xuong': '1' }, body: file });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || `Lỗi ${r.status}`);
+  };
+  const voice = () => ({ mode: F.vmode, gender: F.vmode === 'narrator' ? F.vgender : '', tone: F.vmode === 'none' ? '' : F.vtone, pace: 'vua' });
+  const save = h('button', { class: 'btn pri', onclick: async () => {
+    err.replaceChildren();
+    const bad = (m) => { err.replaceChildren(h('div', { class: 'note bad' }, m)); SCR.scrollTo({ top: 0, behavior: 'smooth' }); };
+    if (String(F.name).trim().length < 2) return bad('Đặt tên phong cách (ít nhất 2 ký tự).');
+    if (!edit && F.from === 'base' && !F.base) return bad('Chọn phong cách gốc, hoặc chọn "Từ trang trắng".');
+    if (!edit && String(F.want).trim().length < 10) return bad('Tả hình bạn muốn (ít nhất 10 ký tự) để AI viết phong cách.');
+    if (!edit && busy()) return bad(`Máy đang chạy: ${JOB.label}. Chờ xong rồi tạo — AI cần máy rảnh để viết phong cách.`);
+    save.disabled = true; save.textContent = 'Đang lưu…';
+    try {
+      const body = { name: F.name, blurb: F.blurb, look: F.look, topics: F.topics, voice: voice() };
+      let s2 = slug;
+      if (edit) await api('PUT', `/api/my-styles/${encodeURIComponent(slug)}`, body);
+      else {
+        // ảnh tải lên trước khi AI chạy: tạo (chưa gọi AI) → tải ảnh → gọi AI
+        s2 = (await api('POST', '/api/my-styles', { ...body, base: F.from === 'base' ? F.base : '', aspect: F.aspect, use: F.use, want: F.want, write: false })).slug;
+      }
+      if (files.ref) await upImg(s2, 'ref', files.ref);
+      if (files.poster) await upImg(s2, 'poster', files.poster);
+      if (!edit) await api('POST', `/api/my-styles/${encodeURIComponent(s2)}/write`, { note: '' });
+      await loadStyles(true);
+      Object.assign(GAL, { cat: 'cua-toi', look: '', topic: '', q: '', fmt: '', vmode: '', noMat: false });
+      toast(edit ? 'Đã lưu.' : 'AI đang viết phong cách (~10–15 phút) — tiến độ ở nhãn trên đầu trang.');
+      poll(); location.hash = '#/new';
+    } catch (e) { bad(e.message); save.disabled = false; save.textContent = edit ? 'Lưu' : 'Lưu và để AI viết'; }
+  } }, edit ? 'Lưu' : 'Lưu và để AI viết');
+  app.replaceChildren(
+    h('h1', {}, edit ? `Sửa phong cách của tôi — ${edit.name}` : 'Tạo phong cách của tôi'),
+    h('p', { class: 'lead', style: { marginBottom: '14px' } }, edit ? 'Sửa tên, nhãn lọc, giọng và ảnh mẫu. Muốn đổi cách vẽ thì mở phong cách trong thư viện, gõ góp ý, bấm "Sửa bằng AI".'
+      : 'Tả hình bạn muốn; Claude viết bản mô tả phong cách theo chuẩn lemo-opuscar và dựng một ảnh mẫu bằng code (không tạo ảnh bằng AI), khoảng 10–15 phút. Xong thì dùng như mọi phong cách khác.'),
+    err,
+    h('div', { class: 'card' },
+      edit ? null : h('div', { class: 'sec' }, h('div', {}, h('b', {}, h('span', { class: 'n' }, '1'), 'Bắt đầu từ'), h('p', {}, 'Sửa một phong cách có sẵn thường ra đẹp nhanh hơn.')),
+        h('div', { class: 'fg' }, h('div', { class: 'w2' }, segPick(F, 'from', [['base', 'Sửa từ phong cách có sẵn', 'giữ chất phong cách gốc, đổi màu / chữ / chuyển động…'], ['blank', 'Từ trang trắng', 'tả theo ý bạn, AI tự chọn kỹ thuật vẽ gần nhất']], syncFrom)), baseRow,
+          lab2('Khung hình chính', '', segPick(F, 'aspect', [['9:16', 'Dọc 9:16', 'TikTok, Reels, Shorts'], ['16:9', 'Ngang 16:9', 'YouTube, trình chiếu']])))),
+      h('div', { class: 'sec' }, h('div', {}, h('b', {}, h('span', { class: 'n' }, edit ? '1' : '2'), 'Tên và mô tả'), h('p', {}, 'Hiện trên thẻ trong thư viện.')),
+        h('div', { class: 'fg' }, lab2('Tên phong cách', 'tiếng Việt', inp('name', { placeholder: 'vd: Bảng trắng MISA' })), lab2('Mô tả ngắn', 'một câu', inp('blurb', { placeholder: 'vd: Bút dạ vẽ tay trên bảng trắng, chữ vàng MISA' })),
+          edit ? null : h('div', { class: 'w2' }, lab2('Dùng để làm phim gì', 'không bắt buộc', inp('use', { rows: 2, placeholder: 'vd: phim ngắn cảnh báo lừa đảo cho nhân viên, đăng TikTok công ty' }))),
+          edit ? null : h('div', { class: 'w2' }, lab2('Bạn muốn hình thế nào', 'màu, chất liệu, chữ, nhân vật, chuyển động, âm thanh…', inp('want', { rows: 5, placeholder: 'vd: giữ nét vẽ tay nhưng dùng màu vàng – xanh navy của MISA, chữ to dễ đọc trên điện thoại, nhân vật mặc áo polo vàng, nhịp nhanh hơn, nhạc vui.' }))))),
+      h('div', { class: 'sec' }, h('div', {}, h('b', {}, h('span', { class: 'n' }, edit ? '2' : '3'), 'Ảnh'), h('p', {}, 'Không bắt buộc.')),
+        h('div', { class: 'fg' }, edit ? null : lab2('Ảnh tham khảo', 'AI xem để bắt chất hình', fileIn('ref', 'chưa chọn')),
+          lab2('Ảnh mẫu của bạn', edit ? 'thay ảnh trên thẻ' : 'để trống thì AI dựng ảnh mẫu bằng code', fileIn('poster', edit?.poster ? 'đang có ảnh mẫu' : 'chưa chọn')))),
+      h('div', { class: 'sec' }, h('div', {}, h('b', {}, h('span', { class: 'n' }, edit ? '3' : '4'), 'Nhãn lọc và giọng'), h('p', {}, 'Để tìm trong thư viện và chọn giọng mặc định cho series.')),
+        h('div', { class: 'fg' }, h('div', { class: 'w2' }, lab2('Chất liệu', 'tối đa 4', multi('look', S.looks, 4))), h('div', { class: 'w2' }, lab2('Hợp làm phim về', 'tối đa 5', multi('topics', S.topics, 5))), vbox)),
+      h('div', { class: 'sticky' }, h('a', { class: 'btn', href: '#/new' }, 'Huỷ'), save)));
+  syncFrom();
 };
 const galleryView = async (slug) => {
   VIEW = 'gallery';
@@ -1162,9 +1300,7 @@ const galleryView = async (slug) => {
   const grid = h('div', { class: 'gal' }), count = h('span', { class: 'mut small' }), chipsBox = h('div', { class: 'grid', style: { gap: '10px' } });
   const tryBox = h('div');
   const ITEMS = S.items.filter((x) => !x.needsImages); // phong cách cần AI tạo ảnh: ẩn hẳn
-  const match = (x, skip) => (skip === 'cat' || !GAL.cat || x.cat === GAL.cat) && (skip === 'look' || !GAL.look || (x.look ?? []).includes(GAL.look)) && (skip === 'topic' || !GAL.topic || (x.topics ?? []).includes(GAL.topic))
-    && (skip === 'fmt' || !GAL.fmt || (GAL.fmt === '9:16' ? vOk(x) : x.aspects.includes(GAL.fmt))) && (skip === 'vmode' || !GAL.vmode || x.voice?.mode === GAL.vmode) && (!GAL.noMat || !x.needsMaterial)
-    && (!GAL.q || `${x.id} ${x.name} ${x.name_en ?? ''} ${x.blurb} ${x.group} ${(x.look ?? []).map((k) => S.looks[k]).join(' ')} ${(x.topics ?? []).map((k) => S.topics[k]).join(' ')} ${(x.uses ?? []).join(' ')}`.toLowerCase().includes(GAL.q.toLowerCase()));
+  const match = (x, skip) => XPG.match(x, GAL, S, skip);
   const togglePick = (x) => {
     if (x.engine === 'lemo') { GAL.lemoPick = GAL.lemoPick === x.id ? '' : x.id; GAL.multi = true; return draw(); }
     if (x.engine !== 'lumreels') return toast('Phong cách Xưởng phim dựng nhanh — tạo series để xem thẳng, không cần thử.', true);
@@ -1180,7 +1316,7 @@ const galleryView = async (slug) => {
       k >= 0 ? h('span', { class: 'ord' }, x.engine === 'lemo' ? '1 cảnh' : k + 1) : null,
       h('div', { class: 'mt' }, h('b', {}, x.name), x.key === curKey ? h('small', {}, 'đang dùng') : null, stBadges(x)));
   };
-  const memb = { cat: (x, v) => x.cat === v, look: (x, v) => (x.look ?? []).includes(v), topic: (x, v) => (x.topics ?? []).includes(v), fmt: (x, v) => (v === '9:16' ? vOk(x) : x.aspects.includes(v)) };
+  const memb = XPG.memb;
   const ddMenu = (label, key, entries) => {
     const cnt = (v) => ITEMS.filter((x) => match(x, key) && memb[key](x, v)).length;
     const open = GAL.open === key, cur1 = entries.find(([v]) => v === GAL[key]);
@@ -1235,13 +1371,12 @@ const galleryView = async (slug) => {
   const draw = () => {
     const list = ITEMS.filter((x) => match(x));
     // đổi bộ lọc / từ khoá → về trang 1
-    const sig = JSON.stringify([GAL.cat, GAL.look, GAL.topic, GAL.q, GAL.fmt, GAL.vmode, GAL.noMat]);
+    const sig = XPG.sig(GAL);
     if (sig !== GAL.sig) { GAL.sig = sig; GAL.page = 1; }
-    const pages = Math.max(1, Math.ceil(list.length / GAL.size));
-    GAL.page = Math.min(Math.max(1, GAL.page), pages);
-    const from = (GAL.page - 1) * GAL.size, shown = list.slice(from, from + GAL.size);
-    count.textContent = list.length > GAL.size ? `${from + 1}–${from + shown.length} / ${list.length} phong cách` : `${list.length} phong cách`;
-    drawPaging(list.length, pages, from + 1, from + shown.length);
+    const pg = XPG.page(list, GAL.page, GAL.size), shown = pg.shown;
+    GAL.page = pg.page;
+    count.textContent = list.length > GAL.size ? `${pg.from}–${pg.to} / ${list.length} phong cách` : `${list.length} phong cách`;
+    drawPaging(list.length, pg.pages, pg.from, pg.to);
     chipsBox.replaceChildren(...[h('div', { class: 'fbar' }, q, ddMenu('Thể loại', 'cat', Object.entries(S.cats)), ddMenu('Chất liệu', 'look', Object.entries(S.looks)), ddMenu('Làm phim về', 'topic', Object.entries(S.topics)),
       ddMenu('Khung hình', 'fmt', [['9:16', 'Dọc 9:16'], ['16:9', 'Ngang 16:9']]), moreMenu(), h('span', { class: 'sp' }), count), activeTags()].filter(Boolean));
     GAL.redraw = draw;
@@ -1253,7 +1388,7 @@ const galleryView = async (slug) => {
   app.replaceChildren(...[
     h('div', { class: 'row' }, h('div', {}, h('h1', {}, slug ? `Đổi phong cách — ${cur.name}` : 'Chọn phong cách cho series mới'),
       h('p', { class: 'lead', style: { marginBottom: '14px' } }, slug ? `Đang dùng: ${cur.styleName}. Tập đã dựng giữ nguyên; tập dựng sau dùng phong cách mới.` : 'Bước 1/2: chọn phong cách hình. Bấm một thẻ để xem chi tiết. Chọn xong mới điền thông tin series — giọng đọc theo phong cách (VieNeu).')),
-      h('span', { class: 'sp' }), h('a', { class: 'btn', href: '#/thu-nhanh' }, 'Các lượt thử nhanh'), h('button', { class: `btn ${GAL.multi ? 'dark' : ''}`, onclick: () => { GAL.multi = !GAL.multi; if (!GAL.multi) { GAL.picks = []; GAL.lemoPick = ''; } draw(); } }, GAL.multi ? 'Đang chọn để thử nhanh' : 'Thử nhanh nhiều phong cách')),
+      h('span', { class: 'sp' }), slug ? null : h('a', { class: 'btn', href: '#/cua-toi' }, 'Tạo phong cách của tôi'), h('a', { class: 'btn', href: '#/thu-nhanh' }, 'Các lượt thử nhanh'), h('button', { class: `btn ${GAL.multi ? 'dark' : ''}`, onclick: () => { GAL.multi = !GAL.multi; if (!GAL.multi) { GAL.picks = []; GAL.lemoPick = ''; } draw(); } }, GAL.multi ? 'Đang chọn để thử nhanh' : 'Thử nhanh nhiều phong cách')),
     !S.tagged ? h('div', { class: 'note warn' }, 'Chưa có dữ liệu nhãn (data/phong-cach.json) — lọc theo chất liệu / chủ đề chưa dùng được.') : null,
     !S.lumAlive ? h('div', { class: 'note warn', style: { marginBottom: '12px' } }, 'LumReels chưa chạy (http://127.0.0.1:4400): vẫn chọn được phong cách LumReels, nhưng phải mở LumReels mới thử nhanh / dựng được.') : null,
     h('div', { class: 'gtools' }, chipsBox),
@@ -2069,7 +2204,7 @@ const route = async () => {
   if (qs.get('social_err')) toast(qs.get('social_err'), true);
   if (hq) history.replaceState(null, '', hpath || '#/');
   document.getElementById('nav-home').className = !a ? 'on' : '';
-  document.getElementById('nav-new').className = a === 'new' || c === 'phong-cach' ? 'on' : '';
+  document.getElementById('nav-new').className = a === 'new' || a === 'cua-toi' || c === 'phong-cach' ? 'on' : '';
   document.getElementById('nav-settings').className = a === 'settings' || a === 'drive' ? 'on' : '';
   document.getElementById('nav-lich').className = a === 'lich-dang' ? 'on' : '';
   document.getElementById('nav-try').className = a === 'thu-nhanh' ? 'on' : '';
@@ -2081,6 +2216,7 @@ const route = async () => {
     else if (a === 'lich-dang') await scheduleView();
     else if (a === 'new' && b && c) await formView(undefined, { engine: b, look: decodeURIComponent(c) });
     else if (a === 'new') await galleryView();
+    else if (a === 'cua-toi') await myStyleView(b && /^[a-z0-9-]+$/.test(b) ? b : undefined, qs.get('base') ?? '');
     else if (a === 'thu-nhanh') await tryView(SLUG_RE.test(qs.get('s') ?? '') ? qs.get('s') : undefined);
     else if (a === 's' && b && c === 'phong-cach') await galleryView(b);
     else if (a === 's' && b && c === 'edit') await formView(b);

@@ -14,7 +14,7 @@ Bổ sung cho bộ MISA Backend standard (ưu tiên: bảo mật > chịu lỗi 
 10. **Không ghi tên/nguồn sản phẩm tham khảo** vào code, tài liệu, commit; tạo hình nhân vật là nguyên bản, không chép phong cách video tham khảo.
 11. **Trang web**: không thêm thư viện khi chưa cần; chỉ nghe 127.0.0.1; mọi lệnh ghi qua kiểm `x-xuong`; mọi chữ qua `textContent`.
 12. Font: Barlow (tiêu đề) + Google Sans (nội dung). Phim tình huống dùng cảnh `story`.
-13. Sau mỗi thay đổi: chạy `pnpm typecheck`, `node tools/tts/test.mjs` (nếu đụng lời đọc), cập nhật memory-bank + dòng lịch sử.
+13. Sau mỗi thay đổi: chạy `pnpm test` (thư viện, phong cách của tôi, API), `pnpm typecheck`, `node tools/tts/test.mjs` (nếu đụng lời đọc), cập nhật memory-bank + dòng lịch sử.
 14. **Tư liệu người dùng** là dữ liệu riêng: không commit (`series/*/tu-lieu/`, `.studio/tu-lieu/` đã gitignore), không gửi đi đâu ngoài việc tải từ Drive của chính họ. Ảnh duy nhất được dùng ngoài code/vector là ảnh trong tư liệu (cảnh `photo`); không dùng ảnh lộ thông tin nhạy cảm.
 15. Chế độ `tu-lieu` chặn tìm web bằng danh sách công cụ của `claude -p` (không chỉ dặn trong câu lệnh) — sửa `claudeArgs` phải giữ điều này.
 16. Mọi việc nền trên trang đi qua `startTask`/`runChild` (một việc mỗi lúc, nút Dừng giết được tiến trình con đang chạy); không spawn ngoài luồng đó.
