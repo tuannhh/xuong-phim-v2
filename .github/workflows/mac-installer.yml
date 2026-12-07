@@ -1,4 +1,4 @@
-# Dựng bộ cài macOS (Apple Silicon) XuongPhimV2-<bản>-mac-arm64.pkg trên máy Mac M1 của GitHub (macos-14), rồi đưa lên
+# Dựng bộ cài macOS (Apple Silicon) XuongPhimV2-<bản>-mac-arm64.pkg trên máy Mac Apple Silicon của GitHub (macos-15), rồi đưa lên
 # GitHub Release dạng BẢN NHÁP (chỉ người có quyền vào repo thấy). Chạy: tab Actions → "Bộ cài macOS" → Run workflow,
 # hoặc đẩy tag v* (vd v2.0.0). Có thể dựng ngay trên MacBook M1: node tools/mac/build-pkg.mjs (xem memory-bank/07 mục "Bộ cài").
 # Lưu ý chi phí: repo riêng tư tính phút macOS gấp 10 lần phút Linux; một lần dựng ~30–45 phút.
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   pkg:
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4

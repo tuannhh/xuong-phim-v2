@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Đóng gói bộ cài macOS (Apple Silicon, M1 trở lên): XuongPhimV2-<phiên bản>-mac-arm64.pkg — người dùng chỉ bấm đúp file này.
-// Chạy TRÊN MÁY MAC arm64 (MacBook M1 Pro ở nhà, hoặc GitHub Actions macos-14: .github/workflows/mac-installer.yml):
+// Chạy TRÊN MÁY MAC arm64 (MacBook M1 Pro ở nhà, hoặc GitHub Actions macos-15: .github/workflows/mac-installer.yml):
 //   node tools/mac/build-pkg.mjs          (thư mục build: biến XUONG_BUILD_DIR, mặc định ~/xuong-phim-v2-build)
 // Cần trên máy build: Node ≥ 20, pnpm 9, uv, git, Xcode Command Line Tools (pkgbuild có sẵn trong macOS).
 // Kèm sẵn giống bộ cài Windows (tools/windows/build-installer.mjs): mã nguồn + font + kho SFX, thư viện Node (pnpm hoisted) + trình
