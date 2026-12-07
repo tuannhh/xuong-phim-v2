@@ -51,4 +51,3 @@
 | Đường dẫn trên máy | Phải tuyệt đối; claude chỉ được đọc thêm đúng các thư mục đó (`--add-dir`), quyền ghi vẫn giới hạn trong repo theo `acceptEdits` |
 | Chế độ "chỉ tư liệu" | Bỏ WebSearch/WebFetch khỏi danh sách công cụ của claude (không chỉ dặn trong câu lệnh) |
 | Thư mục phim | Đường dẫn tuyệt đối, phải ghi được; chỉ xoá bản cũ nằm trong thư mục phim và do chính xưởng ghi (`out/export.json`) |
-| Docker | Trong container nghe 0.0.0.0 nhưng compose chỉ publish `127.0.0.1:4710`; Host header vẫn phải là localhost; thư mục tư liệu gắn chỉ-đọc; token Claude/Gemini qua `.env` (gitignore), không nằm trong image |

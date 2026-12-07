@@ -111,3 +111,52 @@ test('phong cách của tôi qua API: tạo (chưa gọi AI) → chưa chọn đ
   assert.ok(fs.readdirSync(path.join(MY, '_da-xoa')).some((d) => d.startsWith('kiem-thu-api-')));
   assert.equal((await call('GET', '/api/my-styles/kiem-thu-api')).status, 404);
 });
+
+test('video tự quay: tạo series → thêm clip → tải clip (chặn file hỏng) → chặn đổi sang loại khác, chặn sửa bằng lời khi chưa dựng', async (t) => {
+  const st = ITEMS.find((x) => x.engine === 'edit');
+  if (!st) return t.skip('máy chưa có LumReels (phần sửa video)');
+  assert.equal(st.selfShot, true);
+  const r = await call('POST', '/api/series', { name: 'Thử tự quay', idea: 'Mỗi clip một mẹo', engine: 'edit', look: st.id, format: '9:16', editMusic: 'theo-kieu', names: 'MISA' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const slug = r.body.slug, b = bible(slug);
+  assert.equal(b.engine, 'edit');
+  assert.equal(b.style, st.id);
+  const c = await call('POST', `/api/series/${slug}/clips`, { title: 'Clip một' });
+  assert.equal(c.status, 200, JSON.stringify(c.body));
+  assert.equal(c.body.number, 1);
+  // không phải video → 400, không để lại file tạm
+  const bad = await call('POST', `/api/series/${slug}/clip?n=1&name=a.mp4`, Buffer.from('khong phai video'));
+  assert.equal(bad.status, 422, JSON.stringify(bad.body));
+  const nguon = path.join(SERIES, slug, 'episodes', 'ep01', 'nguon');
+  assert.deepEqual(fs.existsSync(nguon) ? fs.readdirSync(nguon) : [], []);
+  assert.equal((await call('POST', `/api/series/${slug}/clip?n=9&name=a.mp4`, Buffer.from('x'))).status, 404);
+  // clip thật 2 giây (ffmpeg có sẵn trên máy dựng)
+  const mp4 = path.join(TMP, 'clip.mp4');
+  const ff = spawn('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc=size=360x640:rate=25', '-f', 'lavfi', '-i', 'sine=frequency=440', '-t', '2', '-pix_fmt', 'yuv420p', '-y', mp4]);
+  const ok = await new Promise((res) => { ff.on('close', (code) => res(code === 0)); ff.on('error', () => res(false)); });
+  if (ok) {
+    const up = await call('POST', `/api/series/${slug}/clip?n=1&name=${encodeURIComponent('clip thử.mp4')}`, fs.readFileSync(mp4));
+    assert.equal(up.status, 200, JSON.stringify(up.body));
+    assert.equal(up.body.clip.has, true);
+    assert.equal(up.body.clip.width, 360);
+    assert.equal(up.body.clip.height, 640);
+    assert.ok(Math.abs(up.body.clip.seconds - 2) < 0.2);
+  }
+  const e = await call('PUT', `/api/series/${slug}/clip?n=1`, { title: 'Đã đổi tên', notes: 'bỏ đoạn nói vấp', music: 'none' });
+  assert.equal(e.status, 200);
+  assert.equal(e.body.clip.music, 'none');
+  assert.equal((await call('GET', `/api/series/${slug}`)).status, 200);
+  const lum = ITEMS.find((x) => x.engine === 'lumreels');
+  if (lum) assert.equal((await call('PUT', `/api/series/${slug}/look`, { engine: 'lumreels', look: lum.id })).status, 400);
+  const st2 = ITEMS.find((x) => x.engine === 'edit' && x.id !== st.id);
+  const sw = await call('PUT', `/api/series/${slug}/look`, { engine: 'edit', look: st2.id });
+  assert.equal(sw.status, 200, JSON.stringify(sw.body));
+  assert.equal(bible(slug).style, st2.id);
+  assert.equal(bible(slug).engine, 'edit');
+  const rv = await call('POST', `/api/series/${slug}/jobs`, { action: 'revise', episode: 1, text: 'bỏ 3 giây đầu' });
+  assert.equal(rv.status, 400);
+  assert.match(rv.body.error, /chưa dựng/);
+  assert.equal((await call('POST', `/api/series/${slug}/clips`, { title: 'x' }, {})).status, 403);
+  assert.equal((await call('DELETE', `/api/series/${slug}/clip?n=1`)).status, 200);
+  assert.ok(fs.readdirSync(path.join(SERIES, slug, '.da-xoa')).some((d) => d.startsWith('ep01-')));
+});

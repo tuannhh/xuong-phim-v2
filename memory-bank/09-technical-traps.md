@@ -46,13 +46,13 @@ Thử Drive giả lập (`STUDIO_GOOGLE_BASE`) mà dùng series thật sẽ đ�
 ## 13. Ảnh tư liệu bị cắt mất nội dung
 Cảnh `photo` dùng `object-fit: cover`: ảnh ngang trong khung gần vuông (9:16) bị cắt hai bên. Luôn đặt `ratio` = cao/rộng (index.md có kích thước) để khung theo đúng tỉ lệ ảnh; ảnh có chữ/biểu đồ thì thêm `fit: "contain"`.
 
-## 14. Tư liệu nằm ngoài thư mục gắn vào Docker
+## 14. Tư liệu nằm ngoài thư mục gắn vào Docker (chỉ v1 — v2 đã bỏ Docker)
 Trong Docker, đường dẫn trên máy chỉ đọc được nếu nằm trong `TU_LIEU_DIR` (gắn cùng đường dẫn, chỉ-đọc). Đường dẫn khác → bước chuẩn bị báo "Không thấy trên máy … (trong Docker chỉ thấy thư mục đã gắn qua TU_LIEU_DIR)". Cách khác: kéo thả file vào form.
 
 ## 15. Tên file tải lên thành file ẩn
 Làm sạch tên phải bỏ dấu chấm đầu SAU khi thay ký tự cấm + gộp khoảng trắng; làm trước thì `../../x` thành `.. x` (file ẩn, không hiện trong danh sách).
 
-## 16. `fs.cpSync` hỏng khi chạy trong Docker trên Mac
+## 16. `fs.cpSync` hỏng khi chạy trong Docker trên Mac (v2 không còn Docker; `copyDir` trong `tools/lib.mjs` vẫn giữ vì vô hại)
 Bản native `fs.cpSync(..., {recursive:true})` của Node 24 trên thư mục gắn từ macOS (Docker Desktop) tạo file với quyền chỉ-ghi (`--w-------`) rồi báo `EACCES` → dựng phim trong container lỗi ở `preparePublic`. `copyFileSync` từng file thì chạy được. Luôn dùng `copyDir()` trong `tools/lib.mjs`, không dùng `fs.cpSync`.
 
 ## 17. Tay cử chỉ "bị ngược" (mở ra sau lưng)
@@ -69,7 +69,7 @@ Sửa hướng cử chỉ (bẫy 17) chưa đủ — cùng lỗi "tay ngược" 
 3. **Dáng chữ L sát sườn**: ghim khuỷu sát sườn (`LOW`) rồi bẻ cẳng tay ngang ra ngoài trông như gãy khuỷu. Tay MỞ RA phía ngoài dùng khuỷu `OUT` (bắp tay nghiêng ~20°), cổ tay ra xa hơn, góc khuỷu rộng; `LOW` chỉ dùng cho tay gập vào trong / tay nghỉ. `om-dau`: khuỷu đưa ngang ra, bàn tay lên đầu.
 Chủ dự án đã xem 3 phương án A/B/C trên cùng một cảnh và yêu cầu áp cả ba. Soát bằng `pnpm series characters <slug>` (nhìn thẳng) và `--huong` (quay phải/trái).
 
-## 19. Dựng lại Docker cắt ngang việc người dùng đang chạy
+## 19. Khởi động lại (trước đây: dựng lại Docker) cắt ngang việc người dùng đang chạy
 22/11/2026: lệnh kiểm tra `/api/job` in ra `running` nhưng chuỗi lệnh vẫn chạy tiếp `docker compose up -d` → việc "Dựng phim" tập 1 người dùng vừa bấm bị giết ở bước voice (5/29 câu). Phải bấm dựng lại. Luật 19 trong `11-coding-rules.md`.
 
 ## 20. Tiến độ dựng phim đứng yên trên trang (phim vẫn dựng bình thường)
@@ -145,3 +145,18 @@ Telegram: bot hỏi tin bằng long polling (`getUpdates`, không cần mở c�
 - **Lượt AI dựng hình lemo bị chặn Python** (07/12/2026, lần chạy thật đầu của "phong cách của tôi"): AI gọi `C:/Users/…/lemo-opuscar/.venv/Scripts/python.exe frame.py` (có khi qua biến `P=…; $P`) — không khớp quyền `Bash(python:*)` → không dựng được ảnh mẫu. Sửa: `engines.LEMO_TOOLS()` (dùng chung cho xem thử lemo, dựng tập lemo, phong cách của tôi) thêm đúng đường dẫn Python của môi trường lemo; BRIEF dặn gọi bằng đường dẫn đầy đủ, không gán biến, không `uv run`, không git.
 - **Bản clone lemo rút gọn không có mã demo** (`styles/<slug>/demo/`), git bị chặn với AI → AI phải tự viết mã vẽ. Máy chủ tự lấy trước khi gọi AI: `engines.ensureLemoDemo(slug)` = `git sparse-checkout add /styles/<slug>/demo/ /styles/<slug>/poster.jpg` trong thư mục lemo (`MSYS_NO_PATHCONV=1`) — đúng phần `setup.sh demo` của lemo, KHÔNG chạy cả setup.sh (nó fetch + reset --hard cập nhật thư viện).
 - Phong cách làm trên web chỉ "sẵn sàng" khi có CẢ STYLE.md và ảnh mẫu. Lượt AI viết xong tài liệu mà thiếu ảnh → "Viết lại bằng AI" (không góp ý) chạy chế độ HOÀN THIỆN: giữ STYLE.md/CHANGES.md, chỉ dựng ảnh. Có góp ý → chế độ SỬA (ghi `history`). Kiểm chứng thật: Bảng trắng MISA (gốc whiteboard) — viết tài liệu ~2 phút, hoàn thiện ảnh ~1 phút, sửa theo góp ý ~1 phút; ảnh đủ dấu tiếng Việt (AI tự đổi font Segoe Print → SVN-Comic Sans vì thiếu glyph).
+
+## 35. (v2) Sửa file có dấu \ bằng heredoc Bash
+Heredoc không đóng nháy (`<<EOF`) và chuỗi lồng trong `node -e "…"` làm mất / nhân đôi dấu `\` (regex `/\.mp4$/` thành `/.mp4$/`, đường dẫn `D:\…` thành `D:…`, `\x` báo lỗi escape). 07/12/2026 làm hỏng index.html, ep.mjs, README. Cách làm: sửa bằng công cụ Edit/Write; script vá viết ra file bằng Write rồi chạy; heredoc chỉ dùng `<<'EOF'` (có nháy). Tệp memory-bank lưu CRLF: đọc → đổi `\r\n` thành `\n` → sửa → ghi lại đúng kiểu xuống dòng.
+
+## 36. (v2) curl từ Git Bash làm hỏng tiếng Việt trong tham số
+`curl -d '{"name":"Thử…"}'` trong Git Bash gửi sai mã hoá → tên series thành "th-video-t-quay". Gọi API có tiếng Việt bằng script Node (`fetch`), không bằng curl.
+
+## 37. (v2) Bộ cài: thư viện pnpm không chép được bằng Inno Setup
+pnpm mặc định dựng node_modules bằng symlink/junction vào `.pnpm`; Inno chép theo đích của link thành bản sao → gói transitive không tìm được nhau (Node phân giải theo đường dẫn thật). Bộ cài dựng bằng `pnpm install --frozen-lockfile --config.node-linker=hoisted --config.package-import-method=copy` (thư mục phẳng như npm) và ghi dấu `node_modules/.xuong-bundled` — setup thấy dấu này thì KHÔNG `pnpm install` lại (sẽ dựng lại kiểu symlink).
+
+## 38. (v2) .venv của uv mang sang máy khác
+Windows: `.venv\Scripts\python.exe` là "trampoline" ghi cứng đường dẫn Python lúc build (bẫy TW #28) → `relocateVenv` (tools/platform.mjs) sửa `home` trong pyvenv.cfg + chép python.exe/pythonw.exe/DLL thật đè lên. macOS: `.venv/bin/python*` là symlink TUYỆT ĐỐI → `relocateVenv` trỏ lại. Python phải là bản uv riêng trong thư mục ứng dụng (`UV_PYTHON_INSTALL_DIR`, `only-managed`), cài `--no-editable`, `UV_LINK_MODE=copy`. Bản cài chạy `uv run` với `UV_PYTHON_DOWNLOADS=never` + `UV_FROZEN=1` (platform.mjs đặt khi có `runtime/python`) để không tự tải Python / khoá lại thư viện. build-pkg (Mac) thử dời cả gói sang chỗ khác rồi chạy python để bắt lỗi trước khi đóng gói.
+
+## 39. (v2) Gọi biến trước khi khai báo trong một nhánh route
+`PUT /look` dùng `dir` (khai báo bằng `const` vài dòng dưới) trong điều kiện chặn đổi loại series → mọi lần đổi phong cách lỗi 500 "Cannot access 'dir' before initialization". `pnpm test` (api.test.mjs) bắt được ngay. Thêm route / điều kiện mới thì chạy `pnpm test` trước khi báo xong.

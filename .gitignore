@@ -36,7 +36,7 @@ tools/selftest/*/episodes/*/storyboard/
 series/*/assets/
 series/*/nhac/
 
-# lựa chọn cách chạy của start.sh (chạy thẳng / Docker) — riêng từng máy
+# (cũ) lựa chọn cách chạy của start.sh — bản v2 không dùng nữa
 .xuong-mode
 
 # series của người dùng — không đưa lên GitHub (mỗi máy tự tạo); chỉ giữ video hướng dẫn dùng xưởng

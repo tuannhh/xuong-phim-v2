@@ -24,7 +24,7 @@
 - Header: logo MISA bản đầy đủ có khẩu hiệu (`/api/brand/misa-logo.svg`, nguyên hình, đặt trên tấm nền trắng vát góc) + chữ "Xưởng phim". Menu: Series của tôi · + Series mới · Thiết lập (`#/settings`; `#/drive` cũ chuyển về đây).
 - Form: mục 2 "Nguồn nội dung" — 3 lựa chọn `sourceMode`; khác `claude` thì hiện ô kéo thả file (series mới: giữ trong trình duyệt, tạo series xong mới tải lên), danh sách link Drive / đường dẫn trên máy (kèm ghi chú lấy phần nào), gợi ý quyền đọc Drive.
 - Trang series: nút "Mở thư mục phim"; thẻ "Nguồn nội dung" ở cột phải (số file/link, lần đọc gần nhất, file không đọc được); mỗi phim có dòng "Trên máy: <đường dẫn>"; mục "Sửa lời thoại" (tải lười khi mở; chữ đang sửa giữ trong `DRAFT` qua các lần vẽ lại).
-- Trang Thiết lập: thư mục phim (Lưu / Mở thư mục; Docker thì khoá) + Google Drive (thêm nút "Cho phép đọc tư liệu trên Drive").
+- Trang Thiết lập: thư mục phim (Lưu / Mở thư mục; đặt bằng biến môi trường thì khoá) + Google Drive (thêm nút "Cho phép đọc tư liệu trên Drive").
 - Cảnh Remotion mới `photo` (`remotion/scenes/special.tsx`): ảnh tư liệu trong khung bo góc theo `ratio`, trôi chậm Ken Burns, nhiều ảnh thì chuyển theo câu thoại (dùng `revealFrames`), chú thích + nguồn; SFX `camera` khi vào cảnh, `whoosh-soft` khi đổi ảnh.
 
 ## Hàng đợi dựng (2026-11-22)

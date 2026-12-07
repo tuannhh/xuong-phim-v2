@@ -46,8 +46,8 @@ Chỉ nghe `127.0.0.1`; từ chối Host khác `localhost`/`127.0.0.1`. Mọi y�
 | POST | `/api/telegram/test` · `/api/telegram/unlink` | Gửi thử · bỏ liên kết (sinh mã mới) |
 
 Bot (v2) thêm lệnh `/themtap`: thêm tập vào series đang chọn = một đợt thêm tập như trang web (`PUT /api/series/:slug/batch` rồi `POST …/jobs {action:"plan-add", batch}`); hỏi số tập (1–20) → nội dung → xác nhận; lối tắt `/themtap 3 nội dung…`; nút "➕ Thêm tập mới" ở /kehoach. Đợt nháp chưa lập kế hoạch được dùng lại.
-| GET/PUT | `/api/settings` | Thư mục phim chung `{outputDir, defaultOutputDir, locked, canOpen, docker}`; PUT `{outputDir}` (đường dẫn tuyệt đối, `~` được; Docker → 400 vì do `.env` quyết) |
-| POST | `/api/open-output` | `{slug?}` mở thư mục phim (của series) bằng Finder/xdg-open; Docker → 400 kèm đường dẫn trên máy thật |
+| GET/PUT | `/api/settings` | Thư mục phim chung `{outputDir, defaultOutputDir, locked, canOpen}`; PUT `{outputDir}` (đường dẫn tuyệt đối, `~` được; đặt bằng biến `XUONG_OUTPUT_DIR` → 409 khoá) |
+| POST | `/api/open-output` | `{slug?}` mở thư mục phim (của series) bằng Explorer/Finder/xdg-open |
 | GET | `/api/brand/misa-logo.svg` | Logo MISA đầy đủ (header trang) |
 | POST | `/api/series/<slug>/upload?name=<tên>[&batch=dot-N]` | Thân = byte file (không JSON) → `series/<slug>/tu-lieu/tai-len/<tên đã làm sạch>` (có `batch` → `tu-lieu/<id>/tai-len/`); chỉ PDF/Word/PPTX/XLSX/CSV/TXT/MD/ảnh, ≤ 300 MB |
 | DELETE | `/api/series/<slug>/upload?name=<tên>` | Bỏ một file tư liệu → trả tóm tắt tư liệu |
@@ -90,7 +90,10 @@ tts-vi …                           xem tools/tts-vi/README.md
 | GET | `/api/styles` | thư viện chung `{ items, cats, looks, topics, music, credit, tagged, lumAlive, lemoLib, voiceModes }`. `items` theo thứ tự Xưởng phim → Của tôi → LumReels → lemo; mỗi mục `key (engine:id), engine, id, name, blurb, cat, look[], topics[], aspects[], vertical, narration, difficulty, needsMaterial, needsImages, build, buildText, poster, credit` |
 | GET | `/api/styles/poster/(remotion\|lumreels\|lemo)/:id` | ảnh mẫu (webp/jpg) — đường dẫn file do máy chủ tự ghép từ mã (`my/<slug>` = phong cách của tôi) |
 | GET | `/api/styles/detail/(remotion\|lumreels\|lemo)/:id` | chi tiết cho cửa sổ xem: hợp / không hợp (LumReels đọc §2 bản hướng dẫn mẫu), nhãn, khung hình, thời gian dựng |
-| PUT | `/api/series/:slug/look` | `{ engine, look }` → sửa `brief.json` + `bible.json` (cần `x-xuong: 1`); chặn phong cách ✦; tự chỉnh khung hình theo `aspects`; tính lại giọng theo `brief.voiceMode` (trả `voice` = mô tả giọng) |
+| PUT | `/api/series/:slug/look` | `{ engine, look }` → sửa `brief.json` + `bible.json` (cần `x-xuong: 1`); chặn phong cách ✦; tự chỉnh khung hình theo `aspects`; tính lại giọng theo `brief.voiceMode` (trả `voice` = mô tả giọng); video tự quay ↔ phim dựng từ kịch bản không đổi qua lại được (400) |
+| POST | `/api/series/:slug/clips` | (v2 đợt 3, series `engine: "edit"`) `{ title, notes?, target?, music?, style?, names? }` → tạo tập mới = một clip (`episodes/epNN/episode.json` có khối `edit`, `plan.json` thêm tập trạng thái `duyet`). 400 nếu series không phải video tự quay |
+| POST · PUT · DELETE | `/api/series/:slug/clip?n=` | POST (thân = file video thô, `?name=`): lưu `nguon/clip.<đuôi>` (≤ 2 GB, ffprobe: có hình, 1 giây – 30 phút; hỏng → 422, không để lại file tạm) · PUT sửa tiêu đề / kiểu edit / khung / nhạc / ghi chú / tên riêng / độ dài muốn · DELETE chuyển tập vào `series/<slug>/.da-xoa/`. 409 khi đang chạy việc cho clip đó |
+| POST | `/api/series/:slug/jobs` `{action:"revise", episode, text}` | Sửa video tự quay bằng lời ("bỏ 3 giây đầu", "zoom ít lại") → LumReels `POST /api/edits/:id/revise`, không phân tích lại. 400 nếu chưa dựng lần nào / không phải video tự quay. `render` của tập edit = gửi clip sang LumReels Edit (dùng lại kết quả nếu chữ ký nội dung không đổi) |
 | GET | `/api/try` | 6 lượt Thử nhanh gần nhất kèm trạng thái từng job LumReels |
 | POST | `/api/try` | `{ ids (≤ 4, LumReels), content (10–600 ký tự), aspect 9:16\|16:9, seconds 8–15 }` → gửi `POST /api/jobs/batch` của LumReels (không giọng, nhạc auto). Lưu `~/.config/xuong-phim-v2/thu-nhanh.json` (20 lượt) |
 | POST | `/api/my-styles` | Phong cách của tôi (tools/web/my-styles.mjs): `{ name, blurb?, base? (mã lemo thư viện, không ✦; trống = trang trắng), aspect 9:16\|16:9, use?, want (≥ 10 ký tự), look[], topics[], voice{mode,gender,tone}, write? }` → tạo `~/lemo-my-styles/<slug>/` (style.json + xuong-phim.json + dòng README) rồi (trừ `write:false`) chạy việc AI `my-style`. 409 trùng mã |

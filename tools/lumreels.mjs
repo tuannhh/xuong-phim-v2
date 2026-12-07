@@ -11,6 +11,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import { ensureLumreels } from './lumreels-run.mjs';
+import { lumreelsDir } from './output.mjs';
 import { readJSON, writeJSON, dirs } from './lib.mjs';
 
 export const LUM_URL = (process.env.LUMREELS_URL || 'http://127.0.0.1:4400').replace(/\/$/, '');
@@ -31,7 +33,7 @@ async function api(method, p, body, timeout = 60000) {
   try {
     r = await fetch(`${LUM_URL}${p}`, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(timeout) });
   } catch (e) {
-    throw new Error(`Không gọi được LumReels ở ${LUM_URL} (${e.cause?.code ?? e.message}). Mở LumReels: node tools/xoan/bridge.mjs trong D:\\MISA-project\\lumreels (hoặc bật tác vụ "LumReels").`);
+    throw new Error(`Không gọi được LumReels ở ${LUM_URL} (${e.cause?.code ?? e.message}). Mở LumReels (thư mục ${lumreelsDir()}) rồi thử lại.`);
   }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`LumReels: ${j.error || `lỗi ${r.status}`}`);
@@ -137,6 +139,7 @@ async function swapMusic(dir, rec, music, log) {
 }
 
 export async function runLumreelsJob(epDir, { bible, episode, timed, log = console.log, force = false, reuseOnly = false }) {
+  if (!reuseOnly) await ensureLumreels({ log });
   const D = dirs();
   const lr = episode.lumreels ?? {};
   const fps = timed.fps;

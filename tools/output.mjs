@@ -1,6 +1,6 @@
 // Thư mục xuất phim chung: mọi phim thành phẩm được chép về một chỗ dễ tìm trên ổ cứng.
 //   <thư mục xuất>/<Tên series>/EP01 - <tiêu đề>.mp4 (+ .srt)
-// Thứ tự chọn thư mục: biến XUONG_OUTPUT_DIR (Docker / ghi đè) → ~/.config/xuong-phim-v2/settings.json → mặc định
+// Thứ tự chọn thư mục: biến XUONG_OUTPUT_DIR (ghi đè — kiểm thử) → ~/.config/xuong-phim-v2/settings.json → mặc định
 // (macOS: ~/Movies/Xưởng phim, Linux: ~/Videos/Xưởng phim). Bản gốc vẫn ở series/<slug>/episodes/epNN/out/.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -10,17 +10,25 @@ export const CONF_DIR = process.env.XUONG_CONFIG_DIR || path.join(os.homedir(), 
 const SETTINGS = path.join(CONF_DIR, 'settings.json');
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 
+// Thư mục LumReels (phong cách LumReels + sửa video tự quay): biến LUMREELS_DIR → settings.json lumreelsDir → thư mục có sẵn
+// đầu tiên trong: D:\MISA-project\lumreels (máy gốc), %LOCALAPPDATA%\LumReels\app (bộ cài chính thức của LumReels).
+export const lumreelsDir = () => {
+  if (process.env.LUMREELS_DIR) return process.env.LUMREELS_DIR;
+  const set = readJSON(SETTINGS, {}).lumreelsDir;
+  const cands = [set, 'D:\\MISA-project\\lumreels', path.join(process.env.LOCALAPPDATA ?? path.join(os.homedir(), 'AppData', 'Local'), 'LumReels', 'app')].filter(Boolean);
+  return cands.find((d) => fs.existsSync(path.join(d, 'server', 'server.mjs'))) ?? cands[0];
+};
 export const defaultOutputDir = () => path.join(os.homedir(), process.platform === 'darwin' ? 'Movies' : 'Videos', 'Xưởng phim v2');
-export const outputLocked = () => !!process.env.XUONG_OUTPUT_DIR; // Docker: thư mục do docker-compose quyết định
+export const outputLocked = () => !!process.env.XUONG_OUTPUT_DIR; // đặt bằng biến môi trường thì trang không đổi được
 export const outputDir = () => process.env.XUONG_OUTPUT_DIR || readJSON(SETTINGS, {}).outputDir || defaultOutputDir();
-// đường dẫn để HIỂN THỊ cho người dùng (trong Docker: đổi /data/output thành đường dẫn trên máy thật)
+// đường dẫn để HIỂN THỊ cho người dùng (XUONG_OUTPUT_HOST_PATH: thư mục ánh xạ — giữ cho tương thích, bản v2 không dùng Docker)
 export const displayPath = (p) => {
   const host = process.env.XUONG_OUTPUT_HOST_PATH, base = process.env.XUONG_OUTPUT_DIR;
   return host && base && (p === base || p.startsWith(base + path.sep)) ? host + p.slice(base.length) : p;
 };
 
 export function setOutputDir(dir) {
-  if (outputLocked()) throw new Error('Đang chạy trong Docker — đổi thư mục xuất bằng XUONG_OUTPUT_DIR trong file .env rồi khởi động lại.');
+  if (outputLocked()) throw new Error('Thư mục xuất đang đặt bằng biến môi trường XUONG_OUTPUT_DIR — bỏ biến đó rồi khởi động lại để đổi trên trang.');
   let d = String(dir ?? '').trim();
   if (d.startsWith('~/') || d === '~') d = path.join(os.homedir(), d.slice(1));
   if (!path.isAbsolute(d)) throw new Error('Cần đường dẫn đầy đủ, ví dụ /Users/ten/Movies/Xưởng phim');

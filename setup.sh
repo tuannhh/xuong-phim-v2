@@ -82,7 +82,7 @@ if [ "$OS" = "Darwin" ]; then
   if has node && [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 20 ]; then echo "  Node $(node -v) quá cũ — cần ≥ 20"; need+=(node); fi
   if [ ${#need[@]} -gt 0 ]; then echo "  Cài: ${need[*]}"; brew install "${need[@]}"; fi
 elif [ "$OS" = "Linux" ]; then
-  # Linux và Windows (WSL2, Ubuntu). Gói hệ thống giống Dockerfile: ffmpeg + thư viện Chrome headless của Remotion + font emoji.
+  # Linux và Windows (WSL2, Ubuntu). Gói hệ thống: ffmpeg + thư viện Chrome headless của Remotion + font emoji.
   SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"
   if has apt-get; then
     pkgs=(git ffmpeg curl ca-certificates xz-utils libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3
@@ -92,7 +92,7 @@ elif [ "$OS" = "Linux" ]; then
     miss=(); for p in "${pkgs[@]}"; do dpkg -s "$p" >/dev/null 2>&1 || miss+=("$p"); done
     if [ ${#miss[@]} -gt 0 ]; then echo "  Cài gói hệ thống (có thể hỏi mật khẩu): ${miss[*]}"; $SUDO apt-get update && $SUDO apt-get install -y --no-install-recommends "${miss[@]}"; fi
   else
-    echo "  ! Không có apt-get — tự cài git, ffmpeg, curl và thư viện Chrome headless (xem Dockerfile) rồi chạy lại."
+    echo "  ! Không có apt-get — tự cài git, ffmpeg, curl và thư viện Chrome headless (libnss3, libatk-bridge2.0-0, libgbm1, libasound2…) rồi chạy lại."
   fi
   export PATH="$HOME/.local/bin:$PATH"
   has uv || curl -LsSf https://astral.sh/uv/install.sh | sh

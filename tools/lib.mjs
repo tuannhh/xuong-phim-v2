@@ -9,7 +9,7 @@ import { watermarkProps } from '../shared/watermark.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Chép cả thư mục bằng copyFileSync từng file. KHÔNG dùng fs.cpSync: bản native của Node 24 hỏng trên thư mục
-// gắn từ macOS vào Docker (tạo file quyền chỉ-ghi rồi báo EACCES) — xem memory-bank/09 bẫy 16.
+// gắn từ macOS vào Docker (tạo file quyền chỉ-ghi rồi báo EACCES; v2 đã bỏ Docker, giữ cho an toàn) — xem memory-bank/09 bẫy 16.
 export function copyDir(src, dst) {
   fs.mkdirSync(dst, { recursive: true });
   for (const e of fs.readdirSync(src, { withFileTypes: true })) {

@@ -849,7 +849,7 @@ const DRAFT = new Map(); // góp ý đang gõ, giữ qua các lần vẽ lại
 const busy = () => JOB && (JOB.status === 'running' || JOB.status === 'stopping');
 let QUEUE = { items: [], history: [], paused: false };
 const inQueue = (slug, n) => QUEUE.items.some((i) => i.slug === slug && i.episode === n);
-const rendering = (slug, n) => busy() && (JOB.action === 'render' || JOB.action === 'voicefix') && JOB.slug === slug && JOB.episode === n;
+const rendering = (slug, n) => busy() && ['render', 'voicefix', 'revise'].includes(JOB.action) && JOB.slug === slug && JOB.episode === n;
 // hàng đợi dựng phim (cột bên, mọi series)
 const QST = { done: ['ok', 'xong'], error: ['bad', 'lỗi'], stopped: ['', 'đã dừng'], skipped: ['', 'bỏ qua'] };
 const queuePanel = () => {
@@ -1112,14 +1112,15 @@ const GAL = { open: '', cat: '', look: '', topic: '', q: '', fmt: '', vmode: '',
 // kết quả dựng thử khung dọc 9:16 (lemo): lớp màu nhãn + chữ
 const VT = { hop: ['vok', 'Hợp'], 'tam-duoc': ['slow', 'Tạm được'], 'khong-hop': ['warn', 'Không hợp'] };
 const vOk = XPG.vOk;
-const BUILD_SHORT = { nhanh: ['fast', 'Dựng nhanh'], vua: ['', 'Dựng 5–15 phút'], lau: ['slow', 'Dựng 15–25 phút'], 'rat-lau': ['slow', 'Dựng 30–60 phút'] };
+const BUILD_SHORT = { nhanh: ['fast', 'Dựng nhanh'], vua: ['', 'Dựng 5–15 phút'], lau: ['slow', 'Dựng 15–25 phút'], 'rat-lau': ['slow', 'Dựng 30–60 phút'], 'tu-quay': ['fast', 'Dựng 2–10 phút'] };
 const stBadges = (x, full) => h('div', { class: 'bdg' }, ...[
   BUILD_SHORT[x.build] ? h('span', { class: BUILD_SHORT[x.build][0] }, BUILD_SHORT[x.build][1]) : null,
   full && x.engine === 'lumreels' && x.difficulty >= 5 ? h('span', { class: 'slow' }, 'Khó dựng') : null,
   x.verticalTest ? h('span', { class: VT[x.verticalTest.verdict]?.[0] ?? '' }, `Thử dọc: ${VT[x.verticalTest.verdict]?.[1] ?? x.verticalTest.verdict}`) : full && x.engine === 'lemo' && !x.vertical ? h('span', {}, 'Thiết kế khung ngang') : null,
   x.voice?.mode === 'none' ? h('span', {}, 'Không lời') : null,
-  x.needsMaterial ? h('span', { class: 'warn' }, 'Cần tư liệu thật') : null,
-  x.writing ? h('span', { class: 'slow' }, 'AI đang viết') : x.ready === false ? h('span', { class: 'warn' }, 'Chưa xong') : null,
+  x.selfShot ? h('span', { class: 'vok' }, 'Giọng thật') : null,
+  x.needsMaterial ? h('span', { class: 'warn' }, x.selfShot ? 'Cần clip tự quay' : 'Cần tư liệu thật') : null,
+  x.writing ? h('span', { class: 'slow' }, 'AI đang viết') : x.ready === false ? h('span', { class: 'warn' }, x.selfShot ? 'Máy chưa cài' : 'Chưa xong') : null,
 ].filter(Boolean));
 const stThumb = (x) => {
   if (!x.poster) return h('div', { class: 'th ph' }, 'chưa có ảnh');
@@ -1130,6 +1131,7 @@ const stThumb = (x) => {
 };
 const useStyle = async (x, slug) => {
   if (x.needsImages) return toast('Phong cách này cần AI tạo ảnh — xưởng không dùng.', true);
+  if (x.ready === false && x.selfShot) return toast('Máy chưa cài phần sửa video tự quay của LumReels (chạy node edit/setup.mjs trong thư mục LumReels).', true);
   if (x.ready === false) return toast(x.writing ? 'AI đang viết phong cách này — chờ xong (~10–15 phút).' : 'Phong cách này chưa viết xong — bấm "Viết lại bằng AI".', true);
   if (!slug) { location.hash = `#/new/${x.engine}/${encodeURIComponent(x.id)}`; return; }
   try { const r = await api('PUT', `/api/series/${slug}/look`, { engine: x.engine, look: x.id }); toast(`Series dùng phong cách "${r.name}"${r.format ? ` · khung ${r.format}` : ''}.`); location.hash = `#/s/${slug}`; }
@@ -1158,7 +1160,9 @@ const openDetail = async (x, slug, onPick) => {
       list('Hợp với', d.fits), list('Không hợp', d.avoid),
       mine ? mineBox(d, mine) : null,
       d.engine === 'lemo' ? h('div', { class: 'note small' }, 'Phong cách nghệ thuật: Claude tự đạo diễn và viết mã dựng từng tập theo bản mô tả phong cách — chậm và tốn nhiều lượt AI hơn LumReels. Giọng vẫn là VieNeu, phụ đề và thẻ thương hiệu do xưởng ghép.') : null,
-      d.engine === 'lumreels' && !STYLES.lumAlive ? h('div', { class: 'note warn small' }, 'LumReels chưa chạy (http://127.0.0.1:4400) — chọn được, nhưng phải mở LumReels mới dựng / thử được.') : null,
+      d.engine === 'edit' ? h('div', { class: 'note small' }, 'Video tự quay: bạn tải clip nói trước máy lên, LumReels chép lời, cắt chỗ ngập ngừng / nói lại, thêm phụ đề theo từng chữ, zoom, đặt khung theo mặt, nhạc tự hạ khi nói. Giọng là giọng thật trong clip; xưởng ghép thẻ thương hiệu và xuất phim.') : null,
+      d.engine === 'edit' && d.guide ? h('details', {}, h('summary', {}, 'Kiểu này cắt và trình bày thế nào'), h('div', { class: 'small', style: { whiteSpace: 'pre-wrap' } }, String(d.guide).replace(/\*\*/g, '').replace(/^#+\s*/gm, ''))) : null,
+      (d.engine === 'lumreels' || d.engine === 'edit') && !STYLES.lumAlive ? h('div', { class: 'note warn small' }, 'LumReels chưa chạy (http://127.0.0.1:4400) — chọn được, nhưng phải mở LumReels mới dựng / thử được.') : null,
       h('div', { class: 'row' },
         // MDS: nút Primary ngoài cùng bên phải, nút phụ bên trái nó
         mine ? h('button', { class: 'btn danger', onclick: () => delMine(d) }, 'Xoá') : null,
@@ -1434,7 +1438,7 @@ const formView = async (slug, preset) => {
     style: b.style ?? 'tinh-huong', sets: b.sets ?? ['van-phong', 'nha'], tone: b.tone ?? '', music: b.music ?? bible.music?.mood ?? 'tension',
     characterMode: b.characterMode ?? bible.characterMode ?? 'dong-nhat', logo: b.logo ?? 'misa', cta: b.cta ?? '', notes: b.notes ?? '', driveAuto: b.driveAuto ?? false, driveFolder: b.driveFolder ?? '',
     sourceMode: b.sourceMode ?? 'claude', materials: structuredClone(b.materials ?? []), engine: b.engine ?? bible.engine ?? 'remotion', look: b.look ?? bible.style ?? '',
-    voiceMode: b.voiceMode ?? 'style', brandCard: b.brandCard ?? bible.brandCard ?? 'outro', brandLogo: b.brandLogo ?? bible.brandLogo ?? 'misa', lumMusic: b.lumMusic ?? bible.lumMusic ?? 'auto', visualNotes: b.visualNotes ?? bible.visualNotes ?? '',
+    voiceMode: b.voiceMode ?? 'style', brandCard: b.brandCard ?? bible.brandCard ?? 'outro', brandLogo: b.brandLogo ?? bible.brandLogo ?? 'misa', lumMusic: b.lumMusic ?? bible.lumMusic ?? 'auto', visualNotes: b.visualNotes ?? bible.visualNotes ?? '', editMusic: b.editMusic ?? bible.editMusic ?? 'theo-kieu', names: b.names ?? bible.names ?? '',
     characters: structuredClone(bible.characters ?? [{ ...blankChar('nam', 0), role: 'nhân viên MISA, người dẫn chuyện' }, { ...blankChar('nu', 0), role: 'đồng nghiệp, hay gặp tình huống' }]),
     narrator: b.narrator ?? bible.narrator ?? null,
     musicSource: bible.music?.source ?? 'tao', musicPath: bible.music?.path ?? '', musicVolume: bible.music?.volume ?? 0.12,
@@ -1446,6 +1450,7 @@ const formView = async (slug, preset) => {
   const ST0 = findSt(F.engine, F.look);
   if (!slug && !ST0) { location.hash = '#/new'; return; } // series mới phải chọn phong cách trước
   const XPS = F.engine === 'remotion'; // phong cách Xưởng phim: form đầy đủ (nhân vật vẽ, bối cảnh, bộ màu, watermark)
+  const EDT = F.engine === 'edit'; // video tự quay: không kịch bản, không giọng máy — mỗi clip là một tập
   const fmts = (ST0?.aspects ?? META.formats).filter((f) => META.formats.includes(f));
   if (!fmts.includes(F.format)) F.format = fmts[0];
   const ctx = () => ({ 'tên series': F.name, kênh: F.channel, 'ý tưởng': F.idea, 'khán giả': F.audience, 'giọng điệu': F.tone, 'nền tảng': F.platform, 'kiểu kể': STYLE[F.style]?.[0], 'thời lượng mỗi tập (giây)': F.duration, 'nhân vật': F.characterMode === 'khong' ? '' : F.characters.map((c) => `${c.name}${c.role ? ` (${c.role})` : ''}`).join('; ') });
@@ -1606,7 +1611,7 @@ const formView = async (slug, preset) => {
   const refBox = h('div', { class: 'grid', style: { gap: '8px' } });
   const drawRefs = () => refBox.replaceChildren(...F.materials.map((m, i) => h('div', { class: 'mrow' },
     h('span', { class: `pill ${m.type === 'drive' ? 'info' : ''}` }, m.type === 'drive' ? 'Google Drive' : 'Trên máy'),
-    h('input', { type: 'text', value: m.ref, placeholder: m.type === 'drive' ? 'https://drive.google.com/… (file hoặc thư mục)' : META.docker ? '/Users/ten/Documents/tu-lieu (nằm trong thư mục đã gắn)' : '/Users/ten/Documents/tu-lieu hoặc ~/Desktop/bao-cao.pdf', oninput: (e) => (m.ref = e.target.value) }),
+    h('input', { type: 'text', value: m.ref, placeholder: m.type === 'drive' ? 'https://drive.google.com/… (file hoặc thư mục)' : 'D:\\Tai lieu\\bao-cao.pdf hoặc ~/Desktop/bao-cao.pdf', oninput: (e) => (m.ref = e.target.value) }),
     h('input', { type: 'text', value: m.note ?? '', placeholder: 'Ghi chú: lấy phần nào (tuỳ chọn)', oninput: (e) => (m.note = e.target.value) }),
     h('button', { type: 'button', class: 'btn sm danger', onclick: () => { F.materials.splice(i, 1); drawRefs(); } }, 'Bỏ'))));
   drawRefs();
@@ -1618,7 +1623,7 @@ const formView = async (slug, preset) => {
     lab('File đính kèm', 'lưu cùng series, không đưa lên GitHub', h('div', { class: 'grid', style: { gap: '8px' } }, drop, picker, fileList)),
     lab('Link Google Drive và đường dẫn trên máy', null, h('div', { class: 'grid', style: { gap: '8px' } }, refBox,
       h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn sm', onclick: () => addRef('drive') }, '+ Link Google Drive'), h('button', { type: 'button', class: 'btn sm', onclick: () => addRef('local') }, '+ Đường dẫn trên máy')),
-      driveHint, META.docker ? h('span', { class: 'mut small' }, 'Đang chạy trong Docker: chỉ đọc được thư mục đã gắn qua TU_LIEU_DIR trong file .env (mặc định thư mục Documents).') : null)),
+      driveHint)),
     h('div', { class: 'note small' }, 'Trước mỗi lần viết, xưởng đọc tư liệu (chữ, bảng, ảnh trong Word/PDF/PowerPoint), AI chọn phần hợp với kịch bản. Ảnh trong tư liệu có thể đưa thẳng vào phim (cảnh ảnh tư liệu).'));
   const srcSeg = seg('sourceMode', Object.entries(SRC).map(([v, [t, sub]]) => [v, t, sub]));
   const syncSrc = () => (matBox.style.display = F.sourceMode === 'claude' ? 'none' : '');
@@ -1648,7 +1653,7 @@ const formView = async (slug, preset) => {
   drawM();
   const moodRow = lab2('Không khí nhạc', 'máy tự sáng tác, không lo bản quyền', h('select', { onchange: (e) => (F.music = e.target.value) }, META.moods.map((m) => h('option', { value: m, selected: m === F.music }, MOOD[m] ?? m))));
   const fileBox = h('div', { class: 'grid', style: { gap: '8px' } }, mDrop, mPicker, mList,
-    lab2('Hoặc đường dẫn file / thư mục nhạc trên máy', 'đọc tại chỗ, không chép vào xưởng', h('input', { type: 'text', value: F.musicPath, placeholder: META.docker ? '/Users/ten/Documents/nhac (trong thư mục đã gắn)' : '/Users/ten/Music/nhac-nen hoặc ~/Music/bai-1.mp3', oninput: (e) => (F.musicPath = e.target.value) })),
+    lab2('Hoặc đường dẫn file / thư mục nhạc trên máy', 'đọc tại chỗ, không chép vào xưởng', h('input', { type: 'text', value: F.musicPath, placeholder: 'D:\\Nhac\\nhac-nen hoặc ~/Music/bai-1.mp3', oninput: (e) => (F.musicPath = e.target.value) })),
     src?.music && !src.music.pathOk ? h('div', { class: 'note warn small' }, 'Không thấy đường dẫn nhạc trên máy — kiểm tra lại.') : null,
     h('span', { class: 'mut small' }, 'Mỗi tập dùng một bài, xoay vòng theo số tập (tập 1 → bài 1, tập 2 → bài 2…). Bài ngắn hơn phim thì tự lặp; nhạc vào nhẹ, ra dần và tự hạ khi có người nói. Hãy dùng nhạc bạn có quyền sử dụng.'));
   const mSeg = seg('musicSource', [['tao', 'Nhạc tự sáng tác', 'theo không khí phim'], ['file', 'Nhạc của tôi', 'tải file lên hoặc chỉ đường dẫn']]);
@@ -1731,7 +1736,8 @@ const formView = async (slug, preset) => {
     if (!F.name.trim() || !F.idea.trim()) { err.textContent = 'Cần điền tên series và ý tưởng.'; err.style.display = ''; return SCR.scrollTo({ top: 0 }); }
     if (XPS) F.look = F.style;
     else if (!F.look) { err.textContent = 'Chưa chọn phong cách — bấm "Đổi phong cách" để chọn trong thư viện.'; err.style.display = ''; return SCR.scrollTo({ top: 0 }); }
-    if (!XPS) {
+    if (EDT) { F.logo = F.brandCard === 'none' ? 'none' : 'misa'; F.characters = []; F.characterMode = 'khong'; F.narrator = null; F.sourceMode = 'claude'; F.materials = []; }
+    else if (!XPS) {
       F.logo = F.brandCard === 'none' ? 'none' : 'misa';
       const m = effVoice();
       if (m === 'narrator') { F.characters = [F.narr]; F.characterMode = 'dong-nhat'; F.narrator = F.narr.id ?? '#0'; }
@@ -1776,7 +1782,15 @@ const formView = async (slug, preset) => {
   };
   drawBLogo();
   const lumMusicSel = h('select', { onchange: (e) => (F.lumMusic = e.target.value) }, Object.entries(STYLES.music).map(([k, v]) => h('option', { value: k, selected: k === F.lumMusic }, v)));
-  const lookSection = XPS
+  const editMusicSel = h('select', { onchange: (e) => (F.editMusic = e.target.value) }, Object.entries(STYLES.editMusic ?? {}).map(([k, v]) => h('option', { value: k, selected: k === F.editMusic }, v)));
+  const lookSection = EDT
+    ? sec(4, 'Cách sửa video', 'Kiểu edit đã chọn quyết định cắt, phụ đề, zoom. Các mục dưới đây áp dụng cho mọi clip của series — sửa riêng từng clip được.',
+        lab('Nhạc nền mặc định', 'nhạc tự hạ khi có người nói', editMusicSel),
+        lab('Tên riêng, thuật ngữ', 'AI sửa chữ máy nghe sai theo danh sách này, cách nhau bằng dấu phẩy', txt('names', 'vd: MISA, AMIS, MISA SME, Tuấn')),
+        lab('Dặn chung cho mọi clip', 'vd: giữ nguyên câu chào đầu; không cắt phần số liệu', area('visualNotes', '', 2)),
+        lab('Thẻ thương hiệu', 'logo + tên series + lời kêu gọi, xưởng ghép vào cuối mỗi video', seg('brandCard', [['outro', 'Cuối phim', 'Logo + tên series + lời kêu gọi, 2,5 giây'], ['both', 'Đầu và cuối', 'Thêm 1,5 giây ở đầu'], ['none', 'Không gắn', 'Không có thẻ thương hiệu']])),
+        lab('Logo trên thẻ', 'mặc định logo MISA', h('div', { class: 'grid', style: { gap: '8px' } }, bLogoSel, bPicker, bLogoPrev)))
+    : XPS
     ? sec(4, 'Hình và âm thanh', 'Cách kể, màu sắc, bối cảnh, nhạc, thương hiệu.',
         lab('Kiểu kể', 'đổi nhanh giữa ba phong cách Xưởng phim', seg('style', Object.entries(STYLE).map(([v, [t, s]]) => [v, t, s]))),
         lab('Bộ màu', 'dùng cho tiêu đề, bảng tổng kết, cảnh kết', seg('theme', META.themes.map((t) => [t.id, '', '', h('span', { class: 'sw' }, h('i', { style: { background: t.bg } }, h('u', { style: { background: t.fg } }), h('b', { style: { background: t.accent } })), THEME[t.id] ?? t.id)]))),
@@ -1793,7 +1807,7 @@ const formView = async (slug, preset) => {
         lab('Logo trên thẻ', 'mặc định logo MISA; tải logo của bạn lên để thay — áp dụng cho các tập dựng sau', h('div', { class: 'grid', style: { gap: '8px' } }, bLogoSel, bPicker, bLogoPrev)));
   app.replaceChildren(
     h('h1', {}, slug ? `Sửa đề bài — ${bible.name}` : 'Series mới'),
-    h('p', { class: 'lead' }, slug ? 'Sửa xong bấm Lưu. Muốn kế hoạch theo đề bài mới thì bấm "Lập lại kế hoạch" ở trang series.' : 'Bước 2/2: thông tin series. Chỉ cần tên và ý tưởng là đủ để bắt đầu; các mục khác đã có sẵn lựa chọn mặc định.'),
+    h('p', { class: 'lead' }, EDT ? (slug ? 'Sửa xong bấm Lưu. Thay đổi áp dụng cho clip tải lên sau và lần dựng lại.' : 'Bước 2/2: thông tin series. Tạo xong thì tải từng clip tự quay lên ở trang series — mỗi clip là một tập.') : slug ? 'Sửa xong bấm Lưu. Muốn kế hoạch theo đề bài mới thì bấm "Lập lại kế hoạch" ở trang series.' : 'Bước 2/2: thông tin series. Chỉ cần tên và ý tưởng là đủ để bắt đầu; các mục khác đã có sẵn lựa chọn mặc định.'),
     err,
     h('div', { class: 'card', style: { marginBottom: '16px' } }, styleBox),
     h('div', { class: 'card' },
@@ -1801,15 +1815,15 @@ const formView = async (slug, preset) => {
         h('div', { class: 'fg' }, lab('Tên series *', null, sug('name', 'name', txt('name', 'vd: Người MISA cảnh giác'))), lab('Kênh', 'tuỳ chọn', sug('channel', 'channel', txt('channel', '@ten-kenh'))),
           lab('Ý tưởng / chủ đề *', 'càng cụ thể, kế hoạch càng sát', sug('idea', 'idea', area('idea', 'vd: Giúp nhân viên nhận diện các chiêu lừa đảo qua mạng phổ biến; mỗi tập một tình huống có thật, kết bằng 3 dấu hiệu nhận biết.', 4)), 'w2'),
           lab('Khán giả', null, sug('audience', 'audience', txt('audience', 'vd: nhân viên văn phòng 22–40 tuổi và người thân'))), lab('Nền tảng đăng', null, platBox))),
-      sec(2, 'Nguồn nội dung', 'AI tự tìm, hay dựa trên tư liệu của bạn — để phim sát nhu cầu thật.',
+      EDT ? null : sec(2, 'Nguồn nội dung', 'AI tự tìm, hay dựa trên tư liệu của bạn — để phim sát nhu cầu thật.',
         lab('Nội dung và hình ảnh lấy từ đâu', null, srcSeg), matBox),
-      sec(3, 'Quy mô', 'Số tập và độ dài mỗi tập.',
+      EDT ? sec(3, 'Khung hình', 'Video ra theo khung này; người nói luôn được giữ trong khung (tự bám theo mặt).', lab('Khung hình', '9:16 hợp TikTok/Reels/Shorts', seg('format', fmts.map((f) => [f, f])))) : sec(3, 'Quy mô', 'Số tập và độ dài mỗi tập.',
         h('div', { class: 'fg' }, lab('Số tập', '1–30', txt('episodes', '', { type: 'number', min: 1, max: 30 })), lab('Thời lượng mỗi tập (giây)', '20–300, tối đa 5 phút', txt('duration', '', { type: 'number', min: 20, max: 300 })),
           lab('Khung hình', fmts.length < META.formats.length ? `phong cách này dựng được: ${fmts.join(', ')}` : '9:16 hợp TikTok/Reels/Shorts; cảnh tình huống đẹp nhất ở 9:16', seg('format', fmts.map((f) => [f, f])), 'w2'),
           ST0?.engine === 'lemo' && ST0.verticalTest ? h('div', { class: 'note small w2' }, h('b', {}, `Đã dựng thử khung dọc 9:16: ${VT[ST0.verticalTest.verdict]?.[1] ?? ''}. `), ST0.verticalTest.note)
           : ST0?.engine === 'lemo' && !ST0.vertical ? h('div', { class: 'note small w2' }, 'Phong cách này thiết kế cho khung ngang 16:9. Chọn 9:16 thì AI dựng lại bố cục cho khung dọc — làm được nhưng dễ kém đẹp hơn bản ngang.') : null)),
       lookSection,
-      XPS ? sec(5, 'Nhân vật', 'Nên có cả nam và nữ; mỗi người một giọng đúng giới tính.', lab('Cách dùng nhân vật', null, modeSeg), charWrap)
+      EDT ? null : XPS ? sec(5, 'Nhân vật', 'Nên có cả nam và nữ; mỗi người một giọng đúng giới tính.', lab('Cách dùng nhân vật', null, modeSeg), charWrap)
         : sec(5, 'Giọng đọc', 'Giọng VieNeu. Mặc định dùng giọng đúng như phong cách được thiết kế — đổi được nếu muốn.', lab('Cách dùng giọng', null, voiceSeg), voiceBody),
       sec(6, 'Kết tập & ghi chú', 'Không bắt buộc.',
         lab('Lời kêu gọi cuối tập', null, sug('cta', 'cta', txt('cta', 'vd: Chia sẻ cho người thân cùng cảnh giác'))),
@@ -1992,7 +2006,7 @@ const settingsView = async () => {
   const outCard = h('div', { class: 'card grid' },
     h('h2', {}, 'Thư mục phim thành phẩm'),
     h('p', { class: 'mut', style: { margin: 0 } }, 'Mỗi lần dựng xong, xưởng chép MP4 + phụ đề về một chỗ cho dễ tìm: ', h('code', { class: 'path' }, '<thư mục>/<tên series>/EP01 - <tiêu đề>.mp4'), '. Bản gốc vẫn nằm trong thư mục series của xưởng.'),
-    lab2('Thư mục', S.locked ? 'đang chạy trong Docker — đổi bằng XUONG_OUTPUT_DIR trong file .env' : `mặc định: ${S.defaultOutputDir}`, dirBox),
+    lab2('Thư mục', S.locked ? 'đang đặt bằng biến môi trường XUONG_OUTPUT_DIR' : `mặc định: ${S.defaultOutputDir}`, dirBox),
     h('div', { class: 'row' }, S.locked ? null : h('button', { class: 'btn pri', onclick: saveDir }, 'Lưu'), S.canOpen ? h('button', { class: 'btn', onclick: () => openOutput() }, 'Mở thư mục') : null));
   const step = (n, ...kids) => h('li', { style: { marginBottom: '8px' } }, ...kids);
   const jsonBox = h('textarea', { rows: 5, placeholder: 'Dán nguyên nội dung file client_secret_….json vào đây', style: { fontFamily: 'ui-monospace,Menlo,monospace', fontSize: '12.5px' } });
@@ -2038,6 +2052,121 @@ const matCard = (b, M) => {
 
 // ───────── trang một series
 const OPEN_EP = new Map(); // slug → số tập đã có phim đang mở (các tập khác thu gọn)
+// ───────── Video tự quay (động cơ "edit" — LumReels Edit): mỗi clip là một tập; giọng thật, không kịch bản
+// tải clip lên kèm % (XHR để có tiến độ; clip có thể vài trăm MB)
+const uploadClip = (slug, n, file, onPct) => new Promise((ok, no) => {
+  const x = new XMLHttpRequest();
+  x.open('POST', `/api/series/${slug}/clip?n=${n}&name=${encodeURIComponent(file.name)}`);
+  x.setRequestHeader('x-xuong', '1');
+  x.upload.onprogress = (ev) => ev.lengthComputable && onPct?.(Math.round((ev.loaded / ev.total) * 100));
+  x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch {} x.status < 300 ? ok(j) : no(new Error(j.error || `Lỗi ${x.status}`)); };
+  x.onerror = () => no(new Error('Mất kết nối tới máy chủ khi tải clip.'));
+  x.send(file);
+});
+const CLIP_OK = /\.(mp4|mov|m4v|mkv|webm|avi|mts)$/i;
+const secTxt = (s) => (s == null ? '' : s >= 60 ? `${Math.floor(s / 60)} phút ${Math.round(s % 60)} giây` : `${Math.round(s)} giây`);
+// các lựa chọn riêng của một clip (kiểu edit, nhạc, chọn đoạn hay, dặn thêm, tên riêng) — dùng cho thẻ thêm clip và sửa clip
+const clipFields = (C, d) => {
+  const styles = (STYLES?.items ?? []).filter((x) => x.engine === 'edit');
+  return [
+    h('label', { class: 'f' }, h('span', {}, 'Kiểu edit', h('span', { class: 'h' }, ' — mặc định theo series')), h('select', { onchange: (e) => (C.style = e.target.value) }, styles.map((x) => h('option', { value: x.id, selected: x.id === C.style }, `${x.name} — ${x.blurb}`)))),
+    h('label', { class: 'f' }, h('span', {}, 'Nhạc nền'), h('select', { onchange: (e) => (C.music = e.target.value) }, Object.entries(STYLES?.editMusic ?? {}).map(([k, v]) => h('option', { value: k, selected: k === C.music }, v)))),
+    h('label', { class: 'f' }, h('span', {}, 'Chọn đoạn hay', h('span', { class: 'h' }, ' — clip dài: AI chọn các đoạn hay nhất cho đủ khoảng này (15–180 giây); để trống = giữ cả clip, chỉ cắt chỗ vấp')),
+      h('input', { type: 'number', min: 15, max: 180, placeholder: 'vd: 60', value: C.target ?? '', oninput: (e) => (C.target = e.target.value === '' ? null : +e.target.value) })),
+    h('label', { class: 'f' }, h('span', {}, 'Tên riêng, thuật ngữ', h('span', { class: 'h' }, ` — thêm cho clip này${d.bible.names ? ` (series đã có: ${d.bible.names})` : ''}`)), h('input', { type: 'text', value: C.names ?? '', placeholder: 'vd: chị Ngoan, MISA ASP', oninput: (e) => (C.names = e.target.value) })),
+    h('label', { class: 'f' }, h('span', {}, 'Dặn thêm cho AI'), h('textarea', { rows: 2, value: C.notes ?? '', placeholder: 'vd: bỏ đoạn giới thiệu bản thân; giữ câu kết', oninput: (e) => (C.notes = e.target.value) })),
+  ];
+};
+const editSeries = (slug, d, { file, exportRow, step, y, keepScroll }) => {
+  const eps = d.episodes, nClip = eps.filter((e) => e.clip?.has).length, nFilm = eps.filter((e) => e.mp4).length;
+  const ED = STYLES?.edit ?? {};
+  const warn = !ED.up ? h('div', { class: 'note warn' }, h('b', {}, 'Chưa mở LumReels. '), 'Video tự quay do LumReels sửa — mở LumReels (thư mục D:\\MISA-project\\lumreels) rồi tải lại trang.')
+    : !ED.ready ? h('div', { class: 'note warn' }, h('b', {}, 'Máy chưa cài đủ phần sửa video. '), ED.note) : null;
+  // ── thẻ thêm clip
+  const C = { title: '', style: d.styleId, music: d.bible.editMusic ?? 'theo-kieu', target: null, notes: '', names: '' };
+  let picked = null;
+  const pick = h('input', { type: 'file', accept: 'video/*,.mts,.mkv', style: { display: 'none' }, onchange: (e) => { picked = e.target.files[0] ?? null; e.target.value = ''; if (picked && !CLIP_OK.test(picked.name)) { toast('Chỉ nhận video MP4, MOV, M4V, MKV, WEBM, AVI, MTS.', true); picked = null; } if (picked && !C.title) { C.title = picked.name.replace(/\.[^.]+$/, ''); tIn.value = C.title; } drawPick(); } });
+  const pickInfo = h('span', { class: 'mut small' });
+  const drawPick = () => pickInfo.replaceChildren(picked ? `${picked.name} · ${fmtSize(picked.size)}` : 'Chưa chọn clip (tối đa 2 GB, 30 phút).');
+  drawPick();
+  const tIn = h('input', { type: 'text', placeholder: 'vd: Mẹo khai thuế TNCN cho người mới', oninput: (e) => (C.title = e.target.value) });
+  const bar = h('div', { class: 'pg-bar', style: { display: 'none', height: '6px', borderRadius: '3px', background: 'var(--mds-neutral-300)', overflow: 'hidden' } }, h('i', { style: { display: 'block', height: '100%', width: '0%', background: 'var(--mds-primary)' } }));
+  const addBtn = h('button', { class: 'btn pri', onclick: async () => {
+    if (!picked) return toast('Chọn clip tự quay trước.', true);
+    addBtn.disabled = true; bar.style.display = '';
+    try {
+      const { number } = await api('POST', `/api/series/${slug}/clips`, C);
+      await uploadClip(slug, number, picked, (p) => { bar.firstChild.style.width = `${p}%`; addBtn.textContent = `Đang tải lên ${p}%…`; });
+      picked = null;
+      OPEN_EP.set(slug, number);
+      toast('Đã tải clip lên.');
+      if (ED.ready) await runJob(slug, 'render', number);
+      openSeries(slug, true);
+    } catch (e) { toast(e.message, true); addBtn.disabled = false; addBtn.textContent = 'Tải lên và dựng'; bar.style.display = 'none'; openSeries(slug, true); }
+  } }, 'Tải lên và dựng');
+  const addCard2 = h('div', { class: 'card grid', style: { gap: '12px' } },
+    h('div', {}, h('h2', {}, 'Thêm clip tự quay'), h('p', { class: 'mut', style: { margin: '4px 0 0' } }, 'Clip nói trước máy: AI chép lời, cắt chỗ ngập ngừng / nói lại, thêm phụ đề theo từng chữ, zoom nhấn, đặt khung theo mặt, nhạc tự hạ khi nói. Mỗi clip thành một tập.')),
+    h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => pick.click() }, 'Chọn clip…'), pick, pickInfo),
+    h('label', { class: 'f' }, h('span', {}, 'Tiêu đề tập'), tIn),
+    h('details', {}, h('summary', {}, 'Tuỳ chọn cho clip này'), h('div', { class: 'grid', style: { gap: '10px' } }, clipFields(C, d))),
+    bar, h('div', { class: 'row' }, h('span', { class: 'sp' }), addBtn));
+  // ── thẻ một clip
+  const clipCard = (e) => {
+    const base = `episodes/${e.id}`, c = e.clip ?? {};
+    const state = !c.has ? 'chua-clip' : !e.mp4 ? 'chua-dung' : 'phim';
+    const chip = { 'chua-clip': ['', 'Chưa có clip'], 'chua-dung': ['run', 'Chưa dựng'], phim: ['ok', 'Đã có video'] }[state];
+    const sub = [c.name, c.seconds ? `clip ${secTxt(c.seconds)}` : '', findSt('edit', c.style)?.name, c.target ? `chọn đoạn hay ~${c.target} giây` : ''].filter(Boolean).join(' · ');
+    const E = { title: e.title, style: c.style, music: c.music, target: c.target, notes: c.notes, names: c.names };
+    const up = h('input', { type: 'file', accept: 'video/*,.mts,.mkv', style: { display: 'none' }, onchange: async (ev) => {
+      const f = ev.target.files[0]; ev.target.value = '';
+      if (!f) return;
+      try { toast(`Đang tải ${f.name}…`); await uploadClip(slug, e.number, f); toast('Đã thay clip. Bấm Dựng để làm video mới.'); openSeries(slug, true); } catch (err) { toast(err.message, true); }
+    } });
+    const settings = h('details', {}, h('summary', {}, 'Sửa tuỳ chọn clip'), h('div', { class: 'grid', style: { gap: '10px' } },
+      h('label', { class: 'f' }, h('span', {}, 'Tiêu đề tập'), h('input', { type: 'text', value: E.title ?? '', oninput: (ev) => (E.title = ev.target.value) })), ...clipFields(E, d),
+      h('div', { class: 'row' }, h('button', { class: 'btn danger', 'data-job': 1, disabled: busy(), onclick: async () => {
+        if (!confirm(`Xoá tập ${e.number} "${e.title}"? Clip và bản dựng chuyển vào thư mục .da-xoa của series (lấy lại được); video đã chép ra thư mục phim giữ nguyên.`)) return;
+        try { await api('DELETE', `/api/series/${slug}/clip?n=${e.number}`); toast('Đã xoá tập.'); openSeries(slug, true); } catch (err) { toast(err.message, true); }
+      } }, 'Xoá tập'), h('span', { class: 'sp' }), h('button', { class: 'btn', onclick: () => up.click() }, 'Thay clip khác…'), up,
+        h('button', { class: 'btn pri', onclick: async () => { try { await api('PUT', `/api/series/${slug}/clip?n=${e.number}`, E); toast('Đã lưu. Bấm "Dựng lại" để áp dụng.'); openSeries(slug, true); } catch (err) { toast(err.message, true); } } }, 'Lưu'))));
+    const fixes = c.fixes?.length ? h('details', {}, h('summary', {}, `AI đã sửa ${c.fixes.length} chữ máy nghe sai — xem lại`), h('ul', { class: 'small' }, c.fixes.map((f) => h('li', {}, typeof f === 'string' ? f : `"${f.heard ?? f.from ?? '?'}" → "${f.text ?? f.to ?? '?'}"`)))) : null;
+    const rk = `${slug}:revise:${e.number}`, rv = fbBox(rk, 'vd: bỏ 3 giây đầu; zoom ít lại; nhạc nhỏ hơn; phụ đề 2 chữ một lần');
+    const revise = h('div', { class: 'grid', style: { gap: '8px' } }, h('b', {}, 'Sửa bằng lời'), h('span', { class: 'mut small' }, 'AI sửa trên bản đã phân tích (không chép lời lại), khoảng 1–3 phút. Bản trước vẫn được giữ bên LumReels.'), rv,
+      h('div', { class: 'row' }, h('span', { class: 'sp' }), rendering(slug, e.number) ? h('span', { class: 'pill run' }, h('span', { class: 'dot' }), 'đang làm') : h('button', { class: 'btn pri', 'data-job': 1, disabled: busy(), onclick: () => { if (rv.value.trim().length < 3) return toast('Hãy ghi cần sửa gì.', true); runJob(slug, 'revise', e.number, undefined, { text: rv.value.trim() }).then(() => DRAFT.delete(rk)); } }, 'Sửa video')),
+      c.revisions?.length ? h('div', { class: 'small mut' }, 'Đã sửa: ', c.revisions.map((r) => `"${r.instruction}"`).join(' · ')) : null);
+    let body;
+    if (state === 'chua-clip') body = [h('div', { class: 'note warn' }, 'Tập này chưa có clip (tải lên bị ngắt?). Chọn lại clip.'), h('div', { class: 'row' }, h('button', { class: 'btn pri', onclick: () => up.click() }, 'Chọn clip…'), up), settings];
+    else if (state === 'chua-dung') body = [h('div', { class: 'row' }, renderBtn(slug, e, 'Dựng video', 'pri'), h('span', { class: 'mut small' }, busy() && !rendering(slug, e.number) && !inQueue(slug, e.number) ? 'Máy đang bận — bấm là tự xếp hàng.' : `Chép lời → AI cắt → phụ đề, zoom, nhạc → xuất MP4; ${c.seconds ? `clip ${secTxt(c.seconds)} mất khoảng ${Math.max(2, Math.round(c.seconds / 30))}–${Math.max(4, Math.round(c.seconds / 12))} phút` : 'vài phút'}.`)), settings];
+    else body = [h('div', { class: 'film' },
+      h('video', { controls: true, preload: 'none', class: d.format === '16:9' ? 'wide' : '', src: file(`${base}/out/${e.id}.mp4`, e.mtime) }),
+      h('div', { class: 'grid', style: { gap: '12px' } },
+        e.stale ? h('div', { class: 'note warn' }, 'Tuỳ chọn clip đã đổi sau lần dựng này — bấm "Dựng lại" để có bản mới.') : null,
+        c.warnings?.length ? h('div', { class: 'note warn small' }, c.warnings.slice(0, 3).join(' · ')) : null,
+        h('div', { class: 'row' }, h('a', { class: 'btn dark', href: file(`${base}/out/${e.id}.mp4`), download: `${slug}-${e.id}.mp4` }, 'Tải MP4'), renderBtn(slug, e, 'Dựng lại', '')),
+        revise, fixes, postBox(slug, e), socialBox(slug, e), exportRow(e), driveRow(e), settings))];
+    const det = h('details', { class: 'card ep', id: e.id, open: state !== 'phim' || OPEN_EP.get(slug) === e.number },
+      h('summary', {}, h('div', { class: 'hd' }, h('div', { class: 'no' }, String(e.number).padStart(2, '0')), h('div', { class: 'tt' }, h('h3', {}, e.title || `Clip ${e.number}`), h('div', { class: 'mut small' }, sub)),
+        h('div', { class: 'row tags', style: { gap: '6px', justifyContent: 'flex-end' } }, e.stale ? h('span', { class: 'pill run' }, 'cần dựng lại') : null, h('span', { class: `pill ${chip[0]}` }, chip[1]), h('span', { class: 'tg', 'aria-hidden': 'true' }, '▶')))),
+      h('div', { class: 'grid', style: { gap: '14px' } }, body));
+    det.addEventListener('toggle', () => { if (det.open) OPEN_EP.set(slug, e.number); else { if (OPEN_EP.get(slug) === e.number) OPEN_EP.delete(slug); det.querySelectorAll('video').forEach((v) => v.pause()); } });
+    return det;
+  };
+  const b = d.brief;
+  app.replaceChildren(
+    h('div', { class: 'row' }, h('div', {}, h('h1', {}, d.name), h('div', { class: 'mut' }, [d.channel, `${eps.length} clip`, d.format, `Video tự quay · ${d.styleName}`].filter(Boolean).join(' · '))), h('span', { class: 'sp' }), h('button', { class: 'btn', onclick: () => openOutput(slug), title: d.outputDir }, 'Mở thư mục phim'), h('a', { class: 'btn', href: `#/s/${slug}/edit` }, 'Sửa đề bài')),
+    h('div', { class: 'steps' }, step(1, 'Tải clip', `${nClip} clip`, nClip ? 'done' : 'cur'), step(2, 'Dựng', 'AI cắt, phụ đề, zoom, nhạc', nFilm && nFilm >= nClip ? 'done' : nClip ? 'cur' : ''), step(3, 'Xem và sửa', `${nFilm} video`, nFilm ? 'cur' : '')),
+    h('div', { class: 'cols' },
+      h('div', { class: 'grid' }, warn, eps.map(clipCard), addCard2),
+      h('div', { class: 'side' },
+        h('div', { class: 'card', id: 'jobbox' }),
+        h('div', { class: 'card', id: 'queuebox', style: { display: 'none' } }),
+        h('div', { class: 'card grid', style: { gap: '10px' } }, h('div', { class: 'row' }, h('h3', {}, 'Kiểu edit mặc định'), h('span', { class: 'sp' }), h('a', { class: 'btn sm', href: `#/s/${slug}/phong-cach` }, 'Đổi')),
+          h('div', { class: 'stylecard' }, h('img', { src: `/api/styles/poster/edit/${encodeURIComponent(d.styleId)}`, alt: '', onerror: (ev) => ev.target.remove() }),
+            h('div', { class: 'grid', style: { gap: '3px' } }, h('b', {}, d.styleName), h('span', { class: 'mut small' }, findSt('edit', d.styleId)?.blurb ?? ''), h('span', { class: 'mut small' }, 'Giọng: giọng thật trong clip')))),
+        b ? h('div', { class: 'card' }, h('h3', {}, 'Đề bài'), h('p', { class: 'small', style: { margin: '8px 0 0' } }, b.idea), h('div', { class: 'small mut', style: { marginTop: '8px' } }, [b.names ? `Tên riêng: ${b.names}` : '', b.visualNotes ? `Dặn chung: ${b.visualNotes}` : ''].filter(Boolean).join(' · '))) : null)));
+  jobPanel(); queuePanel();
+  if (keepScroll) SCR.scrollTo(0, y);
+};
 const openSeries = async (slug, keepScroll) => {
   VIEW = 'series';
   const y = SCR.scrollTop;
@@ -2099,7 +2228,7 @@ const openSeries = async (slug, keepScroll) => {
   const exportRow = (e) => h('div', { class: 'row small' }, h('b', {}, 'Trên máy:'),
     e.export ? [h('code', { class: 'path' }, e.export.path), e.export.stale ? h('span', { class: 'pill run' }, 'bản cũ') : null] : h('span', { class: 'mut' }, 'chưa chép ra thư mục phim'),
     !e.export || e.export.stale ? h('button', { class: 'btn sm', title: 'Chép bản dựng mới nhất (đè bản cũ) ra thư mục phim chung', onclick: async () => { try { const r = await api('POST', `/api/series/${slug}/export`, { episode: e.number }); toast(`Đã chép: ${r.path}`); openSeries(slug, true); } catch (err) { toast(err.message, true); } } }, 'Chép lại ra thư mục phim') : null,
-    META.docker ? null : h('button', { class: 'btn sm', onclick: () => openOutput(slug) }, 'Mở thư mục'));
+    h('button', { class: 'btn sm', onclick: () => openOutput(slug) }, 'Mở thư mục'));
 
   const epCard = (e) => {
     const base = `episodes/${e.id}`;
@@ -2153,6 +2282,7 @@ const openSeries = async (slug, keepScroll) => {
     return det;
   };
 
+  if (d.engine === 'edit') return editSeries(slug, d, { file, exportRow, step, y, keepScroll });
   const planKey = `${slug}:plan:`, planFb = fbBox(planKey, nPlan ? 'Góp ý cho kế hoạch: thêm/bớt tập, đổi góc nhìn, đổi thứ tự…' : 'Lưu ý thêm cho lần lập kế hoạch (không bắt buộc)');
   const planFbW = sugFor(nPlan ? 'feedback' : 'notes', planFb, (v) => DRAFT.set(planKey, v), () => ({ series: d.name, 'ý tưởng series': d.brief?.idea, 'khán giả': d.brief?.audience, 'số tập': d.total, 'đang ở bước': nPlan ? 'góp ý cho kế hoạch đã có' : 'trước khi lập kế hoạch' }));
   const planCard = nPlan
@@ -2161,7 +2291,7 @@ const openSeries = async (slug, keepScroll) => {
 
   const b = d.brief;
   app.replaceChildren(
-    h('div', { class: 'row' }, h('div', {}, h('h1', {}, d.name), h('div', { class: 'mut' }, [d.channel, `${d.total || eps.length} tập`, d.format, d.engine === 'remotion' ? THEME[d.theme] ?? d.theme : d.styleName, d.engine === 'remotion' ? `${d.characters} nhân vật` : d.voiceText].filter(Boolean).join(' · '))), h('span', { class: 'sp' }), META.docker ? null : h('button', { class: 'btn', onclick: () => openOutput(slug), title: d.outputDir }, 'Mở thư mục phim'), h('a', { class: 'btn', href: `#/s/${slug}/clone`, title: 'Tạo series mới giữ nhân vật và cấu hình' }, 'Nhân bản'), h('a', { class: 'btn', href: `#/s/${slug}/edit` }, 'Sửa đề bài')),
+    h('div', { class: 'row' }, h('div', {}, h('h1', {}, d.name), h('div', { class: 'mut' }, [d.channel, `${d.total || eps.length} tập`, d.format, d.engine === 'remotion' ? THEME[d.theme] ?? d.theme : d.styleName, d.engine === 'remotion' ? `${d.characters} nhân vật` : d.voiceText].filter(Boolean).join(' · '))), h('span', { class: 'sp' }), h('button', { class: 'btn', onclick: () => openOutput(slug), title: d.outputDir }, 'Mở thư mục phim'), h('a', { class: 'btn', href: `#/s/${slug}/clone`, title: 'Tạo series mới giữ nhân vật và cấu hình' }, 'Nhân bản'), h('a', { class: 'btn', href: `#/s/${slug}/edit` }, 'Sửa đề bài')),
     h('div', { class: 'steps' },
       step(1, 'Kế hoạch', nPlan ? `${nPlan} tập · ${nPlan - pending.length} đã duyệt` : 'chưa lập', nPlan && !pending.length ? 'done' : 'cur'),
       step(2, 'Kịch bản + storyboard', `${nScript} tập`, nScript && nScript >= nPlan ? 'done' : nPlan ? 'cur' : ''),

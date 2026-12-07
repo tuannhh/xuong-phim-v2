@@ -47,8 +47,6 @@
     if ($LASTEXITCODE -ne 0) { throw 'git clone lỗi — kiểm tra mạng rồi chạy lại.' }
   }
 
-  # cài thẳng trên máy (không Docker) → start.cmd khỏi hỏi lại cách chạy
-  Set-Content (Join-Path $dir '.xuong-mode') 'thang' -Encoding ascii
   & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $dir 'setup.ps1')
   if ($LASTEXITCODE -ne 0) { throw "Cài đặt dừng giữa chừng (xem lỗi ở trên). Sửa xong chạy lại: $dir\setup.cmd" }
 

@@ -48,11 +48,14 @@ const screenText = (props) => {
 export function material(seriesDir, n) {
   const ed = epDirOf(seriesDir, n);
   const ep = readJSON(path.join(ed, 'episode.json'), null);
-  if (!ep?.scenes?.length) throw Object.assign(new Error(`Tập ${n} chưa có kịch bản.`), { code: 400 });
+  // video tự quay: không có kịch bản — dùng lời đã giữ lại trong bản dựng (build/tu-quay.json, chép từ phụ đề của LumReels)
+  const said = ep?.engine === 'edit' ? readJSON(path.join(ed, 'build', 'tu-quay.json'), {}).transcript ?? '' : '';
+  if (ep?.engine === 'edit' && !said) throw Object.assign(new Error(`Clip ${n} chưa dựng xong — chưa có lời để viết bài.`), { code: 400 });
+  if (!said && !ep?.scenes?.length) throw Object.assign(new Error(`Tập ${n} chưa có kịch bản.`), { code: 400 });
   const brief = readJSON(path.join(seriesDir, 'brief.json'), {}), bible = readJSON(path.join(seriesDir, 'bible.json'), {});
   const plan = readJSON(path.join(seriesDir, 'plan.json'), { episodes: [] }).episodes?.find((e) => e.number === n) ?? {};
   const names = Object.fromEntries([...(bible.characters ?? []), ...(ep.characters ?? [])].map((c) => [c.id, c.name]));
-  const script = ep.scenes.map((s, i) => {
+  const script = said ? `Video tự quay — lời người nói (đã cắt gọn):\n${said}` : ep.scenes.map((s, i) => {
     const said = (s.lines ?? []).map((l) => (typeof l === 'string' ? { text: l } : l)).filter((l) => l?.text)
       .map((l) => `  ${l.speaker ? `${names[l.speaker] ?? l.speaker}: ` : 'Dẫn: '}${l.text}`);
     const shown = screenText(s.props);

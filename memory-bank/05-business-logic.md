@@ -51,7 +51,7 @@
 ## Thư mục phim chung (2026-11-22)
 
 - `tools/ep.mjs render` (cả `all`) dựng xong → chép `out/epNN.mp4` + `.srt` sang `<thư mục phim>/<tên series>/EPNN - <tiêu đề>.mp4` (`tools/output.mjs`, sao chép kiểu clone trên APFS nên không tốn thêm chỗ). Bản `--preview` và `--gemini` không chép. Đổi tiêu đề → xoá bản cũ do xưởng chép (nhớ ở `out/export.json`).
-- Thư mục: `XUONG_OUTPUT_DIR` (Docker) → `~/.config/xuong-phim/settings.json` (trang Thiết lập) → mặc định `~/Movies/Xưởng phim` (Linux `~/Videos/Xưởng phim`).
+- Thư mục: `XUONG_OUTPUT_DIR` (biến môi trường, kiểm thử) → `~/.config/xuong-phim/settings.json` (trang Thiết lập) → mặc định `~/Movies/Xưởng phim` (Linux `~/Videos/Xưởng phim`).
 - Phim đã dựng trước đó: `pnpm series export <slug>`.
 
 ## Hàng đợi dựng phim (2026-11-22)

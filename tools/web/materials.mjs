@@ -83,7 +83,7 @@ export async function prepare(dir, brief, { log, run, signal }, sub) {
   for (const m of brief.materials ?? []) {
     if (m.type === 'local') {
       const p = path.resolve(expand(m.ref));
-      if (!fs.existsSync(p)) { log(`! Không thấy trên máy: ${m.ref}${process.env.XUONG_DOCKER ? ' (trong Docker chỉ thấy thư mục đã gắn qua TU_LIEU_DIR)' : ''}`); continue; }
+      if (!fs.existsSync(p)) { log(`! Không thấy trên máy: ${m.ref}`); continue; }
       inputs.push(p);
       localDirs.push(fs.statSync(p).isDirectory() ? p : path.dirname(p));
     } else {

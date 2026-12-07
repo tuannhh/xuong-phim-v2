@@ -31,6 +31,8 @@ import * as engines from '../engines.mjs';
 import { lumAlive } from '../lumreels.mjs';
 import { createTry } from './try.mjs';
 import * as my from './my-styles.mjs';
+import * as tq from '../tu-quay.mjs';
+import { ensureLumreels } from '../lumreels-run.mjs';
 
 const PORT = +(process.env.PORT ?? 4730);
 // XUONG_SERIES_DIR: chỉ cho kiểm thử API (tools/test) — chạy thật luôn là series/ trong xưởng (lệnh dựng dùng đường dẫn series/<slug>)
@@ -97,6 +99,29 @@ const episodeState = (slug, e) => {
     post: mp4 || scenes ? posts.read(seriesDir(slug), e.number) : null, // bài đăng mạng xã hội (post.mjs)
     social: mp4 ? social.listPosts({ slug, episode: e.number }) : [], // đã đăng / hẹn đăng lên kênh nào (social.mjs)
     lumMusic: readJSON(path.join(ed, 'nhac.json'), null)?.music ?? null, // nhạc nền đã đổi riêng cho tập (LumReels)
+    ...(ep?.engine === 'edit' ? { clip: clipState(ed, ep) } : {}), // video tự quay: clip nguồn + kết quả LumReels Edit
+  };
+};
+// video tự quay: thông tin người dùng đặt cho một clip (kiểu edit, nhạc, dặn thêm, chọn đoạn hay ~N giây, tên riêng)
+const cleanClip = (b, old = {}) => {
+  const style = b.style && engines.findStyle('edit', b.style) ? String(b.style) : old.style;
+  const t = b.target === '' || b.target === null ? null : b.target != null ? Math.round(+b.target) : old.target ?? null;
+  return {
+    ...old, style, ratio: tq.RATIOS.includes(b.ratio) ? b.ratio : old.ratio ?? '9:16',
+    music: tq.EDIT_MUSIC[b.music] ? b.music : old.music ?? 'theo-kieu',
+    notes: b.notes != null ? String(b.notes).trim().slice(0, 1000) : old.notes ?? '',
+    names: b.names != null ? String(b.names).trim().slice(0, 300) : old.names ?? '',
+    target: t >= 15 && t <= 180 ? t : null,
+  };
+};
+// video tự quay: thông tin clip nguồn + lần dựng/sửa gần nhất (build/tu-quay.json do tools/tu-quay.mjs ghi)
+const clipState = (ed, ep) => {
+  const e = ep.edit ?? {}, st = readJSON(path.join(ed, 'build', 'tu-quay.json'), {});
+  const src = tq.sourceOf(ed, ep);
+  return {
+    has: !!src && fs.existsSync(src), name: e.sourceName ?? '', seconds: e.seconds ?? null, width: e.width ?? null, height: e.height ?? null,
+    style: e.style, music: e.music ?? 'theo-kieu', notes: e.notes ?? '', target: e.target ?? null, names: e.names ?? '',
+    fixes: (st.fixes ?? []).slice(0, 60), warnings: (st.warnings ?? []).slice(0, 20), revisions: (st.revisions ?? []).map((r) => ({ instruction: r.instruction, at: r.at })), done: st.done ?? null, lufs: st.checks?.lufs ?? null,
   };
 };
 const seriesInfo = (slug, full = false) => {
@@ -184,6 +209,8 @@ const cleanLook = (f) => {
     brandLogo: /^logo-[^/\\]+$/.test(String(f.brandLogo ?? '')) && ASSET_EXT.test(f.brandLogo) ? String(f.brandLogo).slice(0, 120) : 'misa',
     lumMusic: engines.LUM_MUSIC[f.lumMusic] ? f.lumMusic : 'auto',
     visualNotes: String(f.visualNotes ?? '').trim().slice(0, 500),
+    // video tự quay: nhạc mặc định cho mọi clip + tên riêng (AI sửa chữ máy nghe sai theo danh sách này)
+    ...(engine === 'edit' ? { editMusic: tq.EDIT_MUSIC[f.editMusic] ? f.editMusic : 'theo-kieu', names: String(f.names ?? '').trim().slice(0, 300) } : {}),
   };
 };
 // Giọng theo phong cách (v2, chỉ phong cách LumReels / lemo): brief.voiceMode = "style" (mặc định — theo hồ sơ giọng của phong cách)
@@ -233,6 +260,7 @@ const saveBrief = (slug, f, isNew) => {
   writeJSON(path.join(dir, 'bible.json'), {
     ...old, name: brief.name, slug, channel: brief.channel, episodes: brief.episodes, format: brief.format, fps: old.fps ?? 30, engine: brief.engine, style: brief.engine === 'remotion' ? undefined : brief.look,
     brandCard: brief.brandCard, brandLogo: brief.brandLogo, lumMusic: brief.lumMusic, visualNotes: brief.visualNotes || undefined, ...voiceProfile,
+    ...(brief.engine === 'edit' ? { editMusic: brief.editMusic, names: brief.names || undefined } : {}),
     theme: { ...(typeof old.theme === 'object' ? old.theme : {}), preset: brief.theme }, captions: old.captions ?? 'pill',
     // voice: giọng của người dẫn (đúng giới tính) — chỉ để hiển thị + dự phòng, lời đọc lấy giọng theo nhân vật
     voice: (narrator && castVoices(characters, old).voices[narrator]?.voice) || old.voice || 'Hải Đăng', narrator, characterMode: mode, characters,
@@ -280,7 +308,7 @@ const cloneSeries = (from, f) => {
 // ───────── công việc chạy nền (mỗi lúc một việc)
 let job = null;
 let seq = 0;
-const LABEL = { plan: 'Lập kế hoạch', 'plan-add': 'Lập kế hoạch tập thêm', script: 'Viết kịch bản + storyboard', fix: 'Sửa theo góp ý', render: 'Dựng phim', voicefix: 'Chỉ sửa giọng', music: 'Đổi nhạc nền', characters: 'Vẽ bảng nhân vật', upload: 'Đẩy lên Google Drive', storyboard: 'Vẽ lại storyboard', 'try-lemo': 'Xem thử phong cách lemo', 'my-style': 'Viết phong cách của tôi' };
+const LABEL = { plan: 'Lập kế hoạch', 'plan-add': 'Lập kế hoạch tập thêm', script: 'Viết kịch bản + storyboard', fix: 'Sửa theo góp ý', render: 'Dựng phim', voicefix: 'Chỉ sửa giọng', music: 'Đổi nhạc nền', characters: 'Vẽ bảng nhân vật', upload: 'Đẩy lên Google Drive', storyboard: 'Vẽ lại storyboard', 'try-lemo': 'Xem thử phong cách lemo', 'my-style': 'Viết phong cách của tôi', revise: 'Sửa video bằng lời' };
 const logLine = (j, s) => {
   for (const part of String(s).split(/\r?\n|\r/)) {
     const t = part.replace(/\s+$/, '');
@@ -587,7 +615,7 @@ const runChild = (j, cmd, args, { claude = false, codex = false } = {}) => new P
         if (!m.is_error) return void (j.summary = m.result ?? '');
         j.failed = true;
         logLine(j, `✗ ${m.result ?? 'Claude báo lỗi'}`);
-        if (/authenticat|oauth|log ?in|api key|credit/i.test(m.result ?? '')) j.hint = process.env.XUONG_DOCKER ? 'Lệnh claude trong Docker chưa đăng nhập. Trên máy thật chạy "claude setup-token", dán mã vào CLAUDE_CODE_OAUTH_TOKEN trong file .env rồi khởi động lại: docker compose up -d.' : 'Lệnh claude trên máy này chưa đăng nhập hoặc phiên đăng nhập đã hết hạn. Mở Terminal, chạy "claude", gõ /login và đăng nhập, rồi bấm lại nút. Trong lúc chờ, bạn có thể dùng mục "Làm trong Claude Code thay vì bấm nút" ở cột bên phải.';
+        if (/authenticat|oauth|log ?in|api key|credit/i.test(m.result ?? '')) j.hint = 'Lệnh claude trên máy này chưa đăng nhập hoặc phiên đăng nhập đã hết hạn. Mở Terminal, chạy "claude", gõ /login và đăng nhập, rồi bấm lại nút. Trong lúc chờ, bạn có thể dùng mục "Làm trong Claude Code thay vì bấm nút" ở cột bên phải.';
       }
     });
   else pipeLines(child.stdout, (l) => logLine(j, l));
@@ -746,7 +774,7 @@ const handler = async (req, res) => {
     if (req.method === 'GET' && p === '/api/meta')
       return send(res, 200, {
         themes: Object.entries(PRESETS).map(([id, t]) => ({ id, bg: t.bg, fg: t.fg, accent: t.accent, accent2: t.accent2, card: t.card })),
-        voices: VIENEU, formats: Object.keys(FORMATS), claude: !!CLAUDE, root: ROOT, docker: !!process.env.XUONG_DOCKER, sourceModes: mat.MODES,
+        voices: VIENEU, formats: Object.keys(FORMATS), claude: !!CLAUDE, root: ROOT, sourceModes: mat.MODES,
         hairs: HAIRS, kinds: KINDS, sets: Object.fromEntries(Object.entries(SETS).map(([k, v]) => [k, v.label])), mascots: MASCOTS, wmDefault: WM_DEFAULT,
         moods: ['tension', 'lofi', 'upbeat', 'inspire', 'playful', 'calm'],
         engines: engines.ENGINES,
@@ -757,12 +785,13 @@ const handler = async (req, res) => {
       const writing = busyNow() && job?.myStyle ? `my/${job.myStyle}` : '';
       const strip = (x) => ({ ...x, poster: x.poster ? `/api/styles/poster/${x.engine}/${encodeURIComponent(x.id)}` : null, ...(x.id === writing && x.engine === 'lemo' ? { writing: true } : {}) });
       return send(res, 200, {
-        items: [...c.remotion, ...c.lemo.filter((x) => x.cat === 'cua-toi'), ...c.lumreels, ...c.lemo.filter((x) => x.cat !== 'cua-toi')].map(strip),
+        items: [...c.remotion, ...c.lemo.filter((x) => x.cat === 'cua-toi'), ...c.edit.map(({ guide, ...x }) => x), ...c.lumreels, ...c.lemo.filter((x) => x.cat !== 'cua-toi')].map(strip),
+        editMusic: tq.EDIT_MUSIC, edit: await tq.editStatus(),
         cats: engines.CATS, looks: engines.LOOKS, topics: engines.TOPICS, music: engines.LUM_MUSIC, voiceModes: engines.VOICE_MODES, credit: engines.LEMO_CREDIT, tagged: c.tagged,
         lumAlive: await lumAlive(), lemoLib: fs.existsSync(engines.LEMO_LIB),
       });
     }
-    { const m = /^\/api\/styles\/(poster|detail)\/(remotion|lumreels|lemo)\/(.+)$/.exec(p);
+    { const m = /^\/api\/styles\/(poster|detail)\/(remotion|lumreels|lemo|edit)\/(.+)$/.exec(p);
       if (req.method === 'GET' && m) {
         const id = decodeURIComponent(m[3]);
         if (m[1] === 'detail') { const d = engines.styleDetail(m[2], id); return d ? send(res, 200, { ...d, poster: d.poster ? `/api/styles/poster/${d.engine}/${encodeURIComponent(d.id)}` : null }) : fail(res, 404, 'không có phong cách này'); }
@@ -856,7 +885,7 @@ const handler = async (req, res) => {
     if (p === '/api/telegram/test' && req.method === 'POST') { try { return send(res, 200, await tg.sendTest()); } catch (e) { return fail(res, 400, e.message); } }
     if (p === '/api/telegram/unlink' && req.method === 'POST') return send(res, 200, tg.unlink());
     if (p === '/api/settings') {
-      const view = () => ({ outputDir: output.displayPath(output.outputDir()), defaultOutputDir: output.defaultOutputDir(), locked: output.outputLocked(), canOpen: !process.env.XUONG_DOCKER && ['darwin', 'linux', 'win32'].includes(process.platform), docker: !!process.env.XUONG_DOCKER });
+      const view = () => ({ outputDir: output.displayPath(output.outputDir()), defaultOutputDir: output.defaultOutputDir(), locked: output.outputLocked(), canOpen: ['darwin', 'linux', 'win32'].includes(process.platform) });
       if (req.method === 'GET') return send(res, 200, view());
       if (req.method === 'PUT') {
         try { output.setOutputDir((await readBody(req)).outputDir); } catch (e) { return fail(res, 400, e.message); }
@@ -864,7 +893,6 @@ const handler = async (req, res) => {
       }
     }
     if (p === '/api/open-output' && req.method === 'POST') {
-      if (process.env.XUONG_DOCKER) return fail(res, 400, 'Đang chạy trong Docker — mở thư mục trên máy thật: ' + output.displayPath(output.outputDir()));
       const b = await readBody(req);
       let dir = output.outputDir();
       if (b.slug && SLUG.test(b.slug)) { const bible = readJSON(path.join(seriesDir(b.slug), 'bible.json'), null); if (bible) dir = output.seriesOutputDir(bible.name || b.slug); }
@@ -941,7 +969,8 @@ const handler = async (req, res) => {
         const st = engines.findStyle(engine, look);
         if (!st) return fail(res, 400, `không có phong cách "${look}" của ${engine}`);
         if (st.needsImages) return fail(res, 400, 'phong cách này cần AI tạo ảnh — xưởng không dùng');
-        if (st.ready === false) return fail(res, 400, 'phong cách này chưa viết xong');
+        if ((engine === 'edit') !== (readJSON(path.join(seriesDir(slug), 'bible.json'), {}).engine === 'edit')) return fail(res, 400, 'Video tự quay và phim dựng từ kịch bản là hai loại series khác nhau — không đổi qua lại được. Tạo series mới.');
+        if (st.ready === false) return fail(res, 400, engine === 'edit' ? 'máy chưa cài phần sửa video tự quay' : 'phong cách này chưa viết xong');
         const dir = seriesDir(slug), br = readJSON(path.join(dir, 'brief.json'), {}), bi = readJSON(path.join(dir, 'bible.json'), {});
         const fmt = st.aspects.includes(br.format) ? br.format : st.aspects[0];
         // giọng: series để "theo phong cách" thì đổi phong cách là đổi luôn cách dùng giọng; người dùng đã chọn riêng thì giữ
@@ -955,6 +984,59 @@ const handler = async (req, res) => {
         writeJSON(path.join(dir, 'bible.json'), { ...bi, engine, style: engine === 'remotion' ? undefined : look, format: fmt, ...vp2, characters: chars,
           narrator: nar, voice: (nar && castVoices(chars, bi).voices[nar]?.voice) || bi.voice, characterMode: vp2.voiceMode === 'none' ? 'khong' : bi.characterMode === 'khong' ? 'dong-nhat' : bi.characterMode });
         return send(res, 200, { engine, look, name: st.name, format: fmt, voice: vp2.voiceMode ? engines.voiceText({ mode: vp2.voiceMode, gender: vp2.voiceGender, tone: vp2.voiceTone, pace: vp2.voicePace }) : null });
+      }
+      // video tự quay: mỗi clip = một tập. POST /clips {title, notes, target, music} tạo tập; /clip?n= : POST (thân = file video, ?name=), PUT sửa thông tin, DELETE xoá tập
+      if (m[2] === '/clips' && req.method === 'POST') {
+        const bi = readJSON(path.join(dir, 'bible.json'), {});
+        if (bi.engine !== 'edit') return fail(res, 400, 'Series này không phải video tự quay.');
+        const b = await readBody(req);
+        const n = planMax(dir) + 1;
+        if (n > 99) return fail(res, 400, 'Series tối đa 99 tập.');
+        const title = String(b.title ?? '').trim().slice(0, 120) || `Clip ${n}`;
+        const ed = path.join(dir, 'episodes', epId(n));
+        fs.mkdirSync(ed, { recursive: true });
+        writeJSON(path.join(ed, 'episode.json'), { id: epId(n), number: n, title, engine: 'edit', style: bi.style, edit: cleanClip(b, { style: bi.style, ratio: bi.format, music: bi.editMusic ?? 'theo-kieu' }), scenes: [] });
+        const plan = readJSON(path.join(dir, 'plan.json'), { episodes: [] });
+        plan.episodes = [...(plan.episodes ?? []).filter((e) => +e.number !== n), { number: n, id: epId(n), title, status: 'duyet' }];
+        writeJSON(path.join(dir, 'plan.json'), plan);
+        return send(res, 200, { number: n });
+      }
+      if (m[2] === '/clip') {
+        const n = +url.searchParams.get('n');
+        const ed = path.join(dir, 'episodes', epId(n)), ef = path.join(ed, 'episode.json');
+        const ep = n > 0 && n < 100 ? readJSON(ef, null) : null;
+        if (ep?.engine !== 'edit') return fail(res, 404, 'Không thấy clip này.');
+        if (busyNow() && job.slug === slug && job.episode === n) return fail(res, 409, `Đang chạy "${job.label}" cho clip này — chờ xong.`);
+        try {
+          if (req.method === 'POST') {
+            const info = await tq.saveClip(ed, url.searchParams.get('name'), req);
+            ep.edit = { ...ep.edit, source: info.source, sourceName: info.name, seconds: info.seconds, width: info.width, height: info.height };
+            writeJSON(ef, ep);
+            return send(res, 200, { clip: clipState(ed, ep) });
+          }
+          if (req.method === 'PUT') {
+            const b = await readBody(req);
+            if (b.title != null) ep.title = String(b.title).trim().slice(0, 120) || ep.title;
+            ep.edit = cleanClip(b, ep.edit);
+            writeJSON(ef, ep);
+            const plan = readJSON(path.join(dir, 'plan.json'), { episodes: [] });
+            for (const e of plan.episodes ?? []) if (+e.number === n) e.title = ep.title;
+            writeJSON(path.join(dir, 'plan.json'), plan);
+            return send(res, 200, { clip: clipState(ed, ep) });
+          }
+          if (req.method === 'DELETE') {
+            // không xoá hẳn: chuyển vào series/<slug>/.da-xoa/ (thư mục phim thành phẩm đã xuất giữ nguyên)
+            const bin = path.join(dir, '.da-xoa');
+            fs.mkdirSync(bin, { recursive: true });
+            fs.renameSync(ed, path.join(bin, `${epId(n)}-${Date.now()}`));
+            const plan = readJSON(path.join(dir, 'plan.json'), { episodes: [] });
+            plan.episodes = (plan.episodes ?? []).filter((e) => +e.number !== n);
+            writeJSON(path.join(dir, 'plan.json'), plan);
+            queue.remove(slug, n);
+            return send(res, 200, { ok: true });
+          }
+        } catch (e) { return fail(res, typeof e.code === 'number' ? e.code : 500, e.message); }
+        return fail(res, 405, 'không hỗ trợ');
       }
       if (req.method === 'POST' && m[2] === '/clone') {
         try { return send(res, 200, { slug: cloneSeries(slug, await readBody(req)) }); } catch (e) { return fail(res, e.code ?? 500, e.message); }
@@ -1082,7 +1164,19 @@ const handler = async (req, res) => {
         if (busyNow()) return fail(res, 409, `Đang chạy: ${job.label}. Chờ xong hoặc bấm Dừng.`);
         const n = b.episode ? Math.floor(+b.episode) : null;
         const fb = String(b.feedback ?? '').trim();
-        if (['script', 'fix', 'render', 'voicefix', 'music', 'upload', 'storyboard'].includes(b.action) && !(n > 0 && n < 100)) return fail(res, 400, 'thiếu số tập');
+        if (['script', 'fix', 'render', 'voicefix', 'music', 'upload', 'storyboard', 'revise'].includes(b.action) && !(n > 0 && n < 100)) return fail(res, 400, 'thiếu số tập');
+        // video tự quay: sửa bằng lời ("bỏ 3 giây đầu", "zoom ít lại") → LumReels revise, không phân tích lại
+        if (b.action === 'revise') {
+          if (engineOfEp(slug, n) !== 'edit') return fail(res, 400, 'Sửa bằng lời chỉ có cho video tự quay.');
+          const text = String(b.text ?? '').trim().slice(0, 2000);
+          if (text.length < 3) return fail(res, 400, 'Hãy ghi cần sửa gì.');
+          if (!fs.existsSync(path.join(dir, 'episodes', epId(n), 'out', `${epId(n)}.mp4`))) return fail(res, 400, 'Clip này chưa dựng lần nào — bấm Dựng trước.');
+          const tf = path.join(dir, 'episodes', epId(n), 'build', `sua-${Date.now()}.txt`);
+          fs.mkdirSync(path.dirname(tf), { recursive: true });
+          fs.writeFileSync(tf, text);
+          queue.remove(slug, n);
+          return send(res, 200, { job: jobView(startJob({ action: 'revise', slug, episode: n }, process.execPath, ['tools/ep.mjs', renderDir(slug, n), 'revise', '--revise-file', tf], { after: autoUpload(slug, n) })) });
+        }
         if (['plan', 'plan-add', 'script', 'fix'].includes(b.action)) {
           try { return send(res, 200, { job: jobView(startAiJob(slug, b.action, n, fb, { batchId: b.batch })) }); }
           catch (e) { if (typeof e.code === 'number') return fail(res, e.code, e.message); throw e; }
@@ -1140,13 +1234,15 @@ const server = http.createServer(handler);
 // mở máy chủ: chạy thẳng `node tools/web/server.mjs`, hoặc tools/boot.mjs gọi (chạy nền khi bật máy)
 export function main() {
   // cổng đã có Xưởng phim khác chạy (vd bản tự mở khi bật máy) → thoát êm, mã 0 (launchd/systemd không chạy lại vòng lặp)
-  // HOST=0.0.0.0 chỉ dùng trong Docker (cổng được publish ra 127.0.0.1 của máy thật); chạy thẳng trên máy luôn là 127.0.0.1
-  const listen = () => server.listen(PORT, process.env.XUONG_DOCKER ? process.env.HOST || '0.0.0.0' : '127.0.0.1', () => {
+  // chỉ nghe 127.0.0.1 (không mở ra mạng ngoài; điều khiển từ xa qua Telegram)
+  const listen = () => server.listen(PORT, '127.0.0.1', () => {
     console.log(`Xưởng phim: http://localhost:${PORT}${CLAUDE ? '' : '  (chưa thấy lệnh claude — các bước sáng tác phải dán lệnh vào Claude Code)'}`);
     tg.init({ port: PORT, root: ROOT });
     social.init({ seriesDir, notify: (ev) => { try { tg.socialEvent(ev, queueTitle({ slug: ev.post.slug, episode: ev.post.episode })); } catch {} },
       remind: (p, file, log) => tg.remindPost(p, file, queueTitle({ slug: p.slug, episode: p.episode }), log) });
     if (process.env.XUONG_BOOT) tg.bootNotice();
+    // máy có LumReels mà chưa mở: bật sẵn để thư viện phong cách + dựng LumReels / video tự quay dùng được ngay
+    if (!process.env.XUONG_SERIES_DIR) ensureLumreels().catch(() => {});
   });
   let waiting = false;
   server.on('error', (e) => {

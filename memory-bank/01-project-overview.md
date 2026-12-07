@@ -24,7 +24,7 @@ Xưởng sản xuất **series phim ngắn cho mạng xã hội** (TikTok, Reels
 | Môi trường | Trạng thái | Ghi chú |
 |---|---|---|
 | Máy cá nhân (macOS Apple Silicon) | Đang dùng | Mọi thứ chạy tại máy; dữ liệu nằm trong `series/` |
-| Docker | Có `Dockerfile` + `docker-compose.yml` (2026-11-22) | Chạy cả xưởng trong container — xem `07-deployment-infrastructure.md` |
+| Docker | Đã bỏ ở v2 (2026-12-07) | Chạy thẳng trên máy — xem `07-deployment-infrastructure.md` |
 | Cloud Run | Chưa làm, **không tự triển khai** | Chỉ làm khi chủ dự án yêu cầu |
 
 ## Sản phẩm mẫu

@@ -5,10 +5,26 @@
 | Môi trường | Trạng thái | Ghi chú |
 |---|---|---|
 | Máy cá nhân macOS Apple Silicon | Đang dùng | Node 24, pnpm 9, uv, ffmpeg 7, Claude Code CLI |
-| Docker | Có (`Dockerfile`, `docker-compose.yml`) | Mục Docker bên dưới |
+| Bộ cài một file | Windows `.exe` (Inno Setup) · macOS `.pkg` (Apple Silicon) | Mục "Bộ cài" bên dưới |
+| Docker | **Đã bỏ ở v2 (2026-12-07)** | Chạy thẳng trên máy; lý do ở mục "Docker — đã bỏ" |
 | Cloud Run | Chưa làm | **Không tự triển khai** — chỉ khi chủ dự án yêu cầu |
 
-## Cài trên máy mới
+## Bộ cài một file (v2, 2026-12-07)
+
+Người dùng chỉ chạy một file. Khung theo bộ cài TW Film Agent (`D:\MISA-project\phim-HDSD-tw\installer`) và tránh các lỗi nó đã gặp (bẫy TW #1, #23, #25–#28, #38, #41).
+
+**Windows — `XuongPhimV2-Setup-<bản>.exe`** (`pnpm build:installer` = `tools/windows/build-installer.mjs` → `installer/xuong-phim-v2.iss`):
+- Máy build cần Inno Setup 6 (`winget install JRSoftware.InnoSetup`, ISCC ở `%LOCALAPPDATA%\Programs\Inno Setup 6`), git, pnpm, uv. Thư mục build `XUONG_BUILD_DIR`, mặc định `D:\xuong-phim-v2-build` — script từ chối nếu nằm trong `D:\MISA-project` (Drive đồng bộ). `cache\` giữ bản tải về; `stage\` xoá sau mỗi lần.
+- Kèm: mã nguồn (`git ls-files -co --exclude-standard`, bỏ `series/*` trừ video hướng dẫn) + font + kho SFX; node_modules pnpm **hoisted** + trình duyệt Remotion (bẫy 37); Node.js đúng bản máy build (zip chính thức, SHA-256) → `runtime\node`; pnpm 9.15.9 → `runtime\pnpm`; MinGit (SHA-256 GitHub) → `runtime\git`; ffmpeg full gyan.dev (SHA-256) + uv → `bin`; Python 3.12 riêng + .venv âm thanh → `runtime\python`, `.venv`; VieNeu 6566468 mang theo được → `VieNeu-TTS`; model → `hf-cache` (giữ khi gỡ). Build đọc thử một câu qua `tools/tts-vi/tts_vi.py` (config.env tạm, xoá trước khi đóng gói — config.env không bao giờ vào bộ cài).
+- Không kèm: series/phim, cấu hình, khoá; Claude Code (cài lúc cài bằng npm đi kèm vào `runtime\claude`, `--allow-scripts`); LumReels, lemo (tuỳ chọn tải lúc cài).
+- Bộ cài: AppId `{2B737928-9424-47AE-BFA9-774D6E5B386D}` (khác TW/v1), cài theo người dùng (không UAC), thư mục mặc định `<ổ không phải ổ hệ thống trống nhất>:\XuongPhimV2`; kiểm RAM ≥ 8 GB (`GetPhysicallyInstalledSystemMemory`), CPU ≥ 4 luồng, ổ ≥ 15 GB; chặn cài đè bản cũ (`installer/chan-cai-de.isi`, `/ALLOWDOWNGRADE=1`). Tuỳ chọn: biểu tượng, tự mở khi đăng nhập, LumReels (+ sửa video tự quay ~6 GB), lemo. Sau khi chép: `tools/windows/setup-installed.ps1` (ASCII) → `tools/windows/after-install.mjs` (Node đi kèm, `XUONG_ASCII=1` in không dấu — bẫy TW #25): relocateVenv (bẫy 38), `config.env` trỏ VieNeu + `hf-cache`, thư mục phim `<cài>\Phim thành phẩm` (nếu chưa chọn), Claude Code, tuỳ chọn, doctor + đọc thử. Lối tắt: "Xưởng phim v2" (start.cmd: Node đi kèm, máy chủ chạy ẩn, log `%LOCALAPPDATA%\xuong-phim\xuong-phim-v2.log`), "… - cài lại thành phần", "Claude Code - đăng nhập". Gỡ: xoá phần sinh lại được, giữ `series\`, `Phim thành phẩm\`, `hf-cache\`.
+- `tools/platform.mjs`: có `runtime\node\node.exe` = bản cài → đưa `bin`, `runtime\node`, `runtime\git\cmd`, `runtime\pnpm`, `runtime\claude` lên đầu PATH; có `runtime\python` → biến uv (bẫy 38).
+- LumReels: `lumreelsDir()` (tools/output.mjs) = `LUMREELS_DIR` › `settings.json lumreelsDir` › `D:\MISA-project\lumreels` › `%LOCALAPPDATA%\LumReels\app`. `ensureLumreels()` (tools/lumreels-run.mjs) tự bật `server/server.mjs` của LumReels khi cần mà cổng 4400 chưa trả lời (khi máy chủ xưởng khởi động, trước job LumReels / video tự quay).
+- Cài thử trên máy phát triển: đặt `XUONG_CONFIG_DIR` sang thư mục tạm (bẫy TW #40) và chọn thư mục cài ngoài Drive.
+
+**macOS — `XuongPhimV2-<bản>-mac-arm64.pkg`** (Apple Silicon): `tools/mac/build-pkg.mjs` chạy trên Mac arm64 — MacBook M1 Pro ở nhà, hoặc GitHub Actions `.github/workflows/mac-installer.yml` (macos-14, chạy tay hoặc khi đẩy tag `v*`; ra **bản nháp** trong Releases vì artifact của gói miễn phí giới hạn dung lượng; phút macOS tính gấp 10). Kèm như bản Windows trừ git; ffmpeg/ffprobe tĩnh arm64 của ffmpeg.martin-riedl.de (kiểm SHA-256 nếu trang có, bắt buộc có libass); uv tải từ GitHub (SHA-256); font + SFX sinh ngay khi build. Cài vào `/Users/Shared/XuongPhimV2`; `tools/mac/postinstall` (root) chuyển quyền cho người đang đăng nhập, chép "Xưởng phim v2.app" (launcher bật máy chủ nền + mở trang) vào /Applications, rồi chạy `after-install.mjs` bằng tài khoản người dùng (nhật ký `~/Library/Logs/xuong-phim-v2-cai-dat.log`); thư mục phim mặc định `~/Movies/Xưởng phim v2`. Chưa ký số / notarize (cần Apple Developer ID): lần đầu chuột phải → Mở.
+
+## Cài trên máy mới (từ mã nguồn)
 
 Lệnh cài một dòng (2026-12-01):
 
@@ -80,25 +96,17 @@ Biến bỏ bước: `XUONG_SKIP_TTS=1`, `XUONG_SKIP_SKILL=1`, `XUONG_SKIP_CLAUD
 | `~/.config/xuong-phim/settings.json` | Thư mục phim chung (trang Thiết lập) | Không — mặc định `~/Movies/Xưởng phim` |
 | `series/*/tu-lieu/`, `series/*/.studio/tu-lieu/` | Tư liệu người dùng + bản đọc | — |
 | `series/*/episodes/*/out/export.json` | Đường dẫn bản chép trong thư mục phim của máy này | — |
-| `.env` | Biến cho docker compose (mẫu `.env.example`) | Chỉ khi chạy Docker |
 | `series/*/.studio/drive.json`, `out/drive.json` | id thư mục/file Drive gắn với tài khoản trên máy này | — |
 
-**Biến môi trường:** `PORT` (trang web, mặc định 4710), `STUDIO_CLAUDE_BIN` (đường dẫn lệnh claude), `STUDIO_CLAUDE_MODEL` (model cho bước sáng tác), `GEMINI_API_KEY` (ghi đè file khoá), `LEMO_LIB` (thư viện lemo-opuscar), `LEMO_MY_STYLES` (thư mục phong cách của tôi, mặc định `~/lemo-my-styles`), `XUONG_SERIES_DIR` (chỉ cho kiểm thử API), `XUONG_CONFIG_DIR` (thư mục cấu hình), `XUONG_OUTPUT_DIR` (thư mục phim, ghi đè trang Thiết lập), `XUONG_OUTPUT_HOST_PATH` (Docker: đường dẫn máy thật để hiển thị), `XUONG_DOCKER`, `STUDIO_GOOGLE_BASE` (chỉ để kiểm thử với máy chủ Google giả lập), `XUONG_GL` (`angle`/`swangle`/`default` — cách Chrome vẽ khung; mặc định `angle` trên Windows), `XUONG_CONCURRENCY` (số luồng vẽ, số hoặc `50%`; mặc định nửa số nhân, 2–8).
+**Biến môi trường:** `PORT` (trang web, mặc định 4730 ở v2), `STUDIO_CLAUDE_BIN` (đường dẫn lệnh claude), `STUDIO_CLAUDE_MODEL` (model cho bước sáng tác), `GEMINI_API_KEY` (ghi đè file khoá), `LEMO_LIB` (thư viện lemo-opuscar), `LEMO_MY_STYLES` (thư mục phong cách của tôi, mặc định `~/lemo-my-styles`), `XUONG_SERIES_DIR` (chỉ cho kiểm thử API), `XUONG_CONFIG_DIR` (thư mục cấu hình), `XUONG_OUTPUT_DIR` (thư mục phim, ghi đè trang Thiết lập), `XUONG_OUTPUT_HOST_PATH` (đường dẫn hiển thị khác đường dẫn ghi — giữ cho tương thích), `STUDIO_GOOGLE_BASE` (chỉ để kiểm thử với máy chủ Google giả lập), `XUONG_GL` (`angle`/`swangle`/`default` — cách Chrome vẽ khung; mặc định `angle` trên Windows), `XUONG_CONCURRENCY` (số luồng vẽ, số hoặc `50%`; mặc định nửa số nhân, 2–8).
 
-## Docker (2026-11-22)
+## Docker — đã bỏ ở v2 (2026-12-07)
 
-```bash
-cp .env.example .env          # XUONG_OUTPUT_DIR, TU_LIEU_DIR, CLAUDE_CODE_OAUTH_TOKEN / ANTHROPIC_API_KEY, GEMINI_API_KEY
-docker compose up -d --build  # → http://localhost:4710
-```
+Chủ dự án quyết định bỏ hẳn cách chạy bằng Docker ở v2: đã xoá `Dockerfile`, `docker-compose.yml`, `docker/`, `.env.example`, `.dockerignore`, lệnh `Mo Xuong phim (Docker - Windows).cmd`; `start.sh` / `start.ps1` chỉ còn chạy thẳng (không hỏi, không còn `.xuong-mode`/`--chon`); máy chủ luôn nghe `127.0.0.1`; bỏ biến `XUONG_DOCKER` và mọi nhánh mã theo nó (nút "Mở thư mục", khoá thư mục phim, gợi ý `.env`).
 
-- Image (`Dockerfile`): node:24-bookworm-slim + ffmpeg + thư viện Chrome headless của Remotion + font emoji → uv 0.13.9 → VieNeu-TTS clone vào `/opt/vieneu` (ghim `VIENEU_REF=6566468`, `uv sync --frozen --no-dev`) → Claude CLI (`WITH_CLAUDE=1`) → `pnpm install` → `uv sync` → Chrome headless → mã xưởng → font, kho SFX, `config.env` trỏ `/opt/vieneu`, lệnh `/usr/local/bin/tts-vi`, skill gắn vào `/root/.claude/skills/series`. Lớp nặng (VieNeu, thư viện) đứng trước `COPY . .` nên sửa mã chỉ build lại vài giây.
-- Biến trong image: `XUONG_DOCKER=1` (máy chủ nghe `0.0.0.0`, tắt nút "Mở thư mục", khoá thư mục phim), `XUONG_CONFIG_DIR=/data/config`, `XUONG_OUTPUT_DIR=/data/output`, `HF_HOME=/data/cache/huggingface`.
-- `docker-compose.yml`: publish `127.0.0.1:4710` (chỉ máy này); volume `./series:/app/series`, thư mục phim `${XUONG_OUTPUT_DIR}` → `/data/output` (trang hiện đường dẫn máy thật nhờ `XUONG_OUTPUT_HOST_PATH`), thư mục tư liệu `${TU_LIEU_DIR}` gắn **chỉ-đọc, cùng đường dẫn** (dán đường dẫn trong form như ngoài Docker), volume tên `xuong-config` (OAuth Drive) và `xuong-cache` (model VieNeu). `shm_size: 1gb` cho Chrome.
-- Đăng nhập Claude trong container: `CLAUDE_CODE_OAUTH_TOKEN` (từ `claude setup-token` trên máy thật, dùng gói thuê bao) hoặc `ANTHROPIC_API_KEY` (tính tiền theo API).
-- Google Drive trong Docker: OAuth redirect `http://127.0.0.1:4710/api/drive/callback` đi qua cổng publish nên vẫn chạy; token lưu ở volume `xuong-config`.
-- **Đã kiểm chứng 2026-11-22 (Mac Apple Silicon, image linux/arm64 5,96 GB):** `/api/doctor` trong container đủ 11/11; `tts-vi` dùng VieNeu (nạp model 10 s, 2,5 s tiếng/15 s); đọc tư liệu (docx/pptx/xlsx/pdf/ảnh); dựng tập 4 qua nút trên trang → MP4 1080×1920 66,8 s trong 156 s, tự chép ra thư mục phim trên máy thật, trang hiện đúng đường dẫn máy thật. **Chưa kiểm chứng trong Docker:** nút AI (cần `CLAUDE_CODE_OAUTH_TOKEN` thật), Google Drive thật.
-- Hạn chế: VieNeu + Remotion chạy CPU trong container (trên Mac chậm hơn chạy thẳng); file container ghi vào `series/` thuộc root trên máy Linux (Docker Desktop trên Mac thì không sao); lần build đầu tải vài GB (mạng chậm có thể mất 20–30 phút).
+Lý do (đo 2026-11-22, Mac Apple Silicon): Docker trên Mac/Windows chạy trong máy ảo, không GPU — giọng VieNeu chậm ~8×, vẽ khung ~1,8×; v2 lại cần LumReels (GPU) và lemo/Claude chạy thẳng trên máy. Cách cài cho người dùng thay bằng bộ cài một file (mục "Bộ cài").
+
+`v1` (`D:\MISA-project\xuong-phim`) vẫn giữ Docker — không sửa v1.
 
 ## Cloud Run (đánh giá 2026-11-22, chưa làm — không tự triển khai)
 
@@ -110,29 +118,27 @@ docker compose up -d --build  # → http://localhost:4710
 5. Claude chạy ngầm trên cloud cần khoá API riêng và vẫn chạy được lệnh shell trong container (quyền `acceptEdits` + danh sách lệnh) — chấp nhận được trong container cô lập, nhưng phải có hạn mức chi phí.
 6. Gemini dự phòng lại dễ hơn trên Cloud Run (dùng service account của dịch vụ, không cần file khoá).
 
-**Khuyến nghị:** dùng Docker (hoặc cài thẳng theo mục trên) cho máy cá nhân/máy nội bộ. Chỉ lên Cloud Run khi có nhiều người cùng dùng, và làm đủ 1–3 trước.
+**Khuyến nghị:** cài thẳng trên máy cá nhân/máy nội bộ (bộ cài hoặc `setup.cmd` / `setup.sh`). Chỉ lên Cloud Run khi có nhiều người cùng dùng, và làm đủ 1–3 trước.
 
 ## Việc còn treo
 
 - Máy hiện tại: lệnh `tts-vi` vẫn trỏ tới bản cũ `~/tools/tts-vi/` (cùng nội dung với `tools/tts-vi/tts_vi.py` lúc chép 2026-11-22). Sửa một bên phải chép sang bên kia, hoặc chạy `install.sh` để trỏ về repo.
 - Google Drive mới kiểm thử với máy chủ Google giả lập (OAuth + PKCE, tải lên theo khúc, ghi đè, tạo lại thư mục, làm mới/thu hồi token). Chưa chạy với Google thật vì cần người dùng tạo OAuth client trong Google Cloud.
 - `setup.sh` mới chạy thử trên máy đã có Homebrew/Node/uv/ffmpeg (bước cài các phần mềm đó chưa chạy thật trên máy trắng).
-- **Tốc độ Docker vs chạy thẳng (đo 2026-11-22, cùng Mac Apple Silicon):** giọng VieNeu 4 câu ~5 s (thẳng) vs ~39 s (Docker, ~8×); vẽ 300 khung 12,0 s vs 21,5 s (~1,8×); storyboard 11,2 s vs 17,4 s. Docker trên Mac chạy trong máy ảo Linux, không có Metal/GPU, CPU bị chia. → Trên Mac khuyên chạy thẳng (`pnpm web`); Docker để mang sang máy khác.
-- **GPU:** trên Mac Remotion `chromiumOptions.gl='angle'` chậm hơn với SVG/CSS của xưởng (trên Windows thì ngược lại: ANGLE qua Direct3D nhanh ~1,7× → bật mặc định cho win32, xem bẫy 29; ghi đè `XUONG_GL`, số luồng `XUONG_CONCURRENCY`), `swangle` chậm hơn nhiều; mã hoá phần cứng (VideoToolbox) không đổi gì vì nút thắt là vẽ khung. VieNeu mặc định ONNX Runtime CPU; nhánh GPU cần PyTorch CUDA (card NVIDIA, Windows/Linux, `vieneu[gpu]`) — chưa thử. Docker trên Windows + NVIDIA có thể chuyển GPU qua WSL2 — chưa thử.
+- **GPU:** trên Mac Remotion `chromiumOptions.gl='angle'` chậm hơn với SVG/CSS của xưởng (trên Windows thì ngược lại: ANGLE qua Direct3D nhanh ~1,7× → bật mặc định cho win32, xem bẫy 29; ghi đè `XUONG_GL`, số luồng `XUONG_CONCURRENCY`), `swangle` chậm hơn nhiều; mã hoá phần cứng (VideoToolbox) không đổi gì vì nút thắt là vẽ khung. VieNeu mặc định ONNX Runtime CPU; nhánh GPU cần PyTorch CUDA (card NVIDIA, Windows/Linux, `vieneu[gpu]`) — chưa thử.
 
-## Cài thẳng trên máy khác — không cần Docker (2026-11-22)
+## Cài thẳng trên máy khác (2026-11-22)
 
-- Chủ dự án chốt: máy gốc chạy thẳng (`pnpm web`), Docker chỉ là phương án dự phòng.
-- `setup.sh` hỗ trợ macOS (Homebrew), Linux apt (Ubuntu/Debian) và Windows qua WSL2 Ubuntu. Nhánh Linux cài đúng bộ gói hệ thống như Dockerfile (ffmpeg, thư viện Chrome headless, font emoji; `libasound2t64` trên Ubuntu 24.04), Node 24 bản chính thức vào `~/.local` nếu máy chưa có Node ≥ 20, pnpm 9.15.9, uv. WSL: cảnh báo khi repo nằm ở `/mnt/…` (ổ Windows, rất chậm).
+- `setup.sh` hỗ trợ macOS (Homebrew), Linux apt (Ubuntu/Debian) và Windows qua WSL2 Ubuntu. Nhánh Linux cài bộ gói hệ thống (ffmpeg, thư viện Chrome headless, font emoji; `libasound2t64` trên Ubuntu 24.04), Node 24 bản chính thức vào `~/.local` nếu máy chưa có Node ≥ 20, pnpm 9.15.9, uv. WSL: cảnh báo khi repo nằm ở `/mnt/…` (ổ Windows, rất chậm).
 - Ghim phiên bản: `pnpm-lock.yaml` (`--frozen-lockfile`), `uv.lock`, VieNeu `VIENEU_REF=6566468` (3.8.5), Remotion 4.0.290 tự tải Chrome headless đúng bản.
 - Cuối `setup.sh` chạy `node tools/doctor.mjs --thu` (= `pnpm thu-may`): chép tập mẫu `tools/selftest/thu-may` (3 cảnh, 4 câu, nam + nữ, có link misa.vn) vào thư mục tạm, dựng `all` bản đầy đủ 1080×1920 với `XUONG_OUTPUT_DIR` trỏ vào thư mục tạm (không lọt vào thư mục phim thật), báo thời gian giọng / vẽ / tổng so với máy gốc (MacBook Pro M1 Pro: 12 + 12 → 28 giây), rồi xoá thư mục tạm. Giọng không chạy bằng VieNeu → cảnh báo. Bỏ qua bằng `XUONG_SKIP_THU=1`.
 
-## Chọn cách chạy khi clone (2026-11-23)
+## Mở xưởng
 
-- `bash start.sh`: lần đầu hỏi 1) chạy thẳng (khuyên dùng) / 2) Docker, nhớ ở `.xuong-mode` (ngoài git); `--chon` để chọn lại. Chạy thẳng: dừng container Docker nếu đang chạy, máy thiếu gì thì chạy `setup.sh`, rồi mở trang. Docker: kiểm tra Docker Desktop, tạo `.env` từ mẫu, `docker compose up -d --build`. Cả hai không đụng vào khi cổng 4710 đang có việc `running`/`stopping`.
-- Windows: chạy thẳng không cần WSL (2026-11-25): `setup.cmd` → `setup.ps1` (winget: Git, Node ≥ 20, uv, ffmpeg; pnpm 9.15.9 bằng npm; pnpm install, font, uv sync, SFX, Chrome headless — tự giải nén lại từ zip nếu thiếu `chrome-headless-shell.exe`; `tools/tts-vi/install.ps1` cài VieNeu ghim 6566468 và tạo `config.env`; junction skill `/series`; Claude CLI; `doctor` + `--thu`). `start.cmd` → `start.ps1` (như `start.sh`: thẳng / Docker, nhớ ở `.xuong-mode`). `Mo Xuong phim (Docker - Windows).cmd` vẫn dùng cho Docker Desktop. `.gitattributes`: `.cmd` và `.ps1` CRLF (`.ps1` có BOM UTF-8 để PowerShell 5.1 đọc đúng tiếng Việt). Tự mở khi đăng nhập: `xuong-phim.vbs` trong thư mục Startup. Chi tiết bẫy: `09-technical-traps.md` mục 27.
+- `bash start.sh` / `start.cmd` (→ `start.ps1`): cổng đang có xưởng thì chỉ mở trình duyệt (không đụng việc đang `running`/`stopping`); máy thiếu gì (`doctor`) thì chạy `setup.sh` / `setup.ps1`; rồi chạy `node tools/web/server.mjs`.
+- Windows chạy thẳng không cần WSL (2026-11-25): `setup.cmd` → `setup.ps1` (winget: Git, Node ≥ 20, uv, ffmpeg; pnpm 9.15.9 bằng npm; pnpm install, font, uv sync, SFX, Chrome headless — tự giải nén lại từ zip nếu thiếu `chrome-headless-shell.exe`; `tools/tts-vi/install.ps1` cài VieNeu ghim 6566468 và tạo `config.env`; Claude CLI; `doctor` + `--thu`). `.gitattributes`: `.cmd` và `.ps1` CRLF (`.ps1` có BOM UTF-8 để PowerShell 5.1 đọc đúng tiếng Việt). Tự mở khi đăng nhập: `.vbs` trong thư mục Startup. Chi tiết bẫy: `09-technical-traps.md` mục 27.
 
-**Tự mở khi bật máy (2026-11-23):** `tools/autostart.mjs` — macOS LaunchAgent `~/Library/LaunchAgents/vn.xuong-phim.web.plist` (RunAtLoad, KeepAlive khi thoát lỗi, PATH gom node/claude/codex/uv/ffmpeg/tts-vi/pnpm vì launchd không đọc .zshrc, log `~/Library/Logs/xuong-phim.log`); Linux systemd user `~/.config/systemd/user/xuong-phim.service`. Cổng đã bận (EADDRINUSE): bản chạy tay thoát mã 0; bản tự mở (`XUONG_AUTOSTART=1`) đứng chờ, thử lại mỗi 10 giây, bản kia tắt là tự nhận cổng (KeepAlive luôn bật). Sửa mã máy chủ xong: chặn `/api/job` rồi `node tools/autostart.mjs restart` (launchctl kickstart -k). Codex chỉ có khi chạy thẳng (Docker không cài codex).
+**Tự mở khi bật máy (2026-11-23):** `tools/autostart.mjs` — macOS LaunchAgent `~/Library/LaunchAgents/vn.xuong-phim.web.plist` (RunAtLoad, KeepAlive khi thoát lỗi, PATH gom node/claude/codex/uv/ffmpeg/tts-vi/pnpm vì launchd không đọc .zshrc, log `~/Library/Logs/xuong-phim.log`); Linux systemd user `~/.config/systemd/user/xuong-phim.service`. Cổng đã bận (EADDRINUSE): bản chạy tay thoát mã 0; bản tự mở (`XUONG_AUTOSTART=1`) đứng chờ, thử lại mỗi 10 giây, bản kia tắt là tự nhận cổng (KeepAlive luôn bật). Sửa mã máy chủ xong: chặn `/api/job` rồi `node tools/autostart.mjs restart` (launchctl kickstart -k).
 
-**Chạy khi bật máy, chưa cần đăng nhập (Windows, 2026-11-25):** trang Thiết lập → "Chạy ngay khi bật máy" hoặc `node tools/autostart.mjs boot-on|boot-off` (Windows hỏi UAC). Tác vụ Task Scheduler `Xuong phim`: kích hoạt lúc khởi động (+20 s), S4U (tài khoản người dùng, không lưu mật khẩu, chỉ dùng tài nguyên trên máy), không giới hạn thời gian, tự chạy lại 5 lần mỗi phút nếu chết; hành động `node.exe tools\boot.mjs <~/.config/xuong-phim>`; cấu hình `~/.config/xuong-phim/chay-nen.json` (root, PATH, PORT, nhật ký `%LOCALAPPDATA%\xuong-phim\xuong-phim-nen.log`). Bản "khi đăng nhập" (.vbs) vẫn giữ làm dự phòng: lên sau thì đứng chờ cổng. `node tools/autostart.mjs restart` khi có tác vụ = `schtasks /end` + `/run`. Nên để máy không ngủ.
+**Chạy khi bật máy, chưa cần đăng nhập (Windows, 2026-11-25):** trang Thiết lập → "Chạy ngay khi bật máy" hoặc `node tools/autostart.mjs boot-on|boot-off` (Windows hỏi UAC). Tác vụ Task Scheduler `Xuong phim` (v2: `Xuong phim v2`, cấu hình `~/.config/xuong-phim-v2`, log `xuong-phim-v2-nen.log`): kích hoạt lúc khởi động (+20 s), S4U (tài khoản người dùng, không lưu mật khẩu, chỉ dùng tài nguyên trên máy), không giới hạn thời gian, tự chạy lại 5 lần mỗi phút nếu chết; hành động `node.exe tools\boot.mjs <~/.config/xuong-phim>`; cấu hình `~/.config/xuong-phim/chay-nen.json` (root, PATH, PORT, nhật ký `%LOCALAPPDATA%\xuong-phim\xuong-phim-nen.log`). Bản "khi đăng nhập" (.vbs) vẫn giữ làm dự phòng: lên sau thì đứng chờ cổng. `node tools/autostart.mjs restart` khi có tác vụ = `schtasks /end` + `/run`. Nên để máy không ngủ.
 **Điều khiển từ xa:** bot Telegram (cấu hình `~/.config/xuong-phim/telegram.json`, chứa mã bot — ngoài repo) cần Internet ra `api.telegram.org`, không cần mở cổng. Biến kiểm thử: `XUONG_TELEGRAM_BASE`.

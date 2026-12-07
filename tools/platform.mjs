@@ -90,3 +90,86 @@ export function probe(name, args = []) {
   const r = spawnBinSync(bin, args, { encoding: 'utf8', timeout: 15000 });
   return r.status === 0 ? (r.stdout || r.stderr || '').trim().split('\n')[0] : null;
 }
+
+// ───────── Bản cài bằng bộ cài .exe (tools/windows/build-installer.mjs): phần mềm đi kèm nằm trong thư mục ứng dụng.
+// Đứng ĐẦU PATH, thắng bản cài ngoài (kể cả link winget hỏng — bẫy TW #27): bin (ffmpeg, ffprobe, uv), runtime\node (Node + npm),
+// runtime\git\cmd (MinGit), runtime\pnpm, runtime\claude (Claude Code cài lúc cài đặt bằng npm đi kèm).
+export const RUNTIME = path.join(ROOT, 'runtime');
+// (macOS — bộ cài .pkg, tools/mac/build-pkg.mjs: runtime/node/bin, runtime/pnpm/bin, runtime/claude/bin; không kèm git)
+const bundledDirs = (IS_WIN ? [
+  [path.join(ROOT, 'bin'), 'ffmpeg.exe'],
+  [path.join(RUNTIME, 'node'), 'node.exe'],
+  [path.join(RUNTIME, 'git', 'cmd'), 'git.exe'],
+  [path.join(RUNTIME, 'pnpm'), 'pnpm.cmd'],
+  [path.join(RUNTIME, 'claude'), 'claude.cmd'],
+] : [
+  [path.join(ROOT, 'bin'), 'ffmpeg'],
+  [path.join(RUNTIME, 'node', 'bin'), 'node'],
+  [path.join(RUNTIME, 'pnpm', 'bin'), 'pnpm'],
+  [path.join(RUNTIME, 'claude', 'bin'), 'claude'],
+]).filter(([d, f]) => isFile(path.join(d, f))).map(([d]) => d);
+export const BUNDLED = isFile(path.join(RUNTIME, 'node', IS_WIN ? 'node.exe' : path.join('bin', 'node')));
+if (bundledDirs.length) {
+  const low = new Set(bundledDirs.map((d) => d.toLowerCase()));
+  const cur = (process.env.PATH ?? process.env.Path ?? '').split(path.delimiter).filter((p) => p && !low.has(p.toLowerCase()));
+  process.env.PATH = [...bundledDirs, ...cur].join(path.delimiter);
+}
+// Python đi kèm (runtime\python, do uv quản lý) cho .venv âm thanh/tư liệu: `uv run --project` dùng đúng nó, không tự tải Python
+// hay khoá lại thư viện (máy cài không cần mạng cho phần này).
+if (fs.existsSync(path.join(RUNTIME, 'python'))) {
+  process.env.UV_PYTHON_INSTALL_DIR ??= path.join(RUNTIME, 'python');
+  process.env.UV_PYTHON_PREFERENCE ??= 'only-managed';
+  process.env.UV_PYTHON_DOWNLOADS ??= 'never';
+  process.env.UV_FROZEN ??= '1';
+}
+
+/** Chữ không dấu: cửa sổ lệnh của bộ cài dùng font thiếu ư, ệ, ✓… (bẫy TW #25) */
+export const ascii = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
+  .replace(/[✓✔]/g, 'OK').replace(/[✗✘]/g, 'X').replace(/⚠/g, '!').replace(/→/g, '->').replace(/…/g, '...')
+  .replace(/[—–]/g, '-').replace(/[·•]/g, '-').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[^\x00-\x7f]/g, '?');
+// tools/windows/setup-installed.ps1 đặt XUONG_ASCII=1: mọi dòng in ra (cả tiến trình con qua console.log) thành không dấu
+if (process.env.XUONG_ASCII === '1') {
+  for (const st of [process.stdout, process.stderr]) {
+    const write = st.write.bind(st);
+    st.write = (chunk, ...rest) => write(typeof chunk === 'string' ? ascii(chunk) : chunk, ...rest);
+  }
+}
+
+/** venv mang theo được (bộ cài): sửa dòng `home` của pyvenv.cfg theo nơi cài, và (Windows) thay python.exe "trampoline" của uv
+ *  — ghi cứng đường dẫn Python lúc đóng gói, sửa pyvenv.cfg không ăn thua (bẫy TW #28) — bằng python.exe/pythonw.exe + DLL thật.
+ *  `venv` = thư mục .venv, `pyRoot` = thư mục chứa các cpython-* do uv tải. Trả true nếu đã sửa. */
+export function relocateVenv(venv, pyRoot) {
+  const cfg = path.join(venv, 'pyvenv.cfg');
+  if (!fs.existsSync(pyRoot) || !fs.existsSync(cfg)) return false;
+  const exe = IS_WIN ? 'python.exe' : path.join('bin', 'python3');
+  const full = (d) => (/^cpython-\d+\.\d+\.\d+/.test(d) ? 1 : 0); // ưu tiên thư mục có số bản đầy đủ hơn junction cpython-3.12-…
+  const base = fs.readdirSync(pyRoot).filter((d) => /^cpython-/i.test(d)).sort((x, y) => full(y) - full(x))
+    .map((d) => path.join(pyRoot, d)).find((d) => isFile(path.join(d, exe)));
+  if (!base) return false;
+  let changed = false;
+  const txt = fs.readFileSync(cfg, 'utf8');
+  const next = txt.replace(/^home\s*=.*$/m, () => `home = ${IS_WIN ? base : path.join(base, 'bin')}`);
+  if (next !== txt) { fs.writeFileSync(cfg, next); changed = true; }
+  if (IS_WIN) {
+    const scripts = path.join(venv, 'Scripts');
+    for (const f of fs.readdirSync(base).filter((x) => /^pythonw?\.exe$/i.test(x) || /\.dll$/i.test(x))) {
+      const src = path.join(base, f), dst = path.join(scripts, f);
+      if (!(isFile(dst) && fs.statSync(dst).size === fs.statSync(src).size)) { fs.copyFileSync(src, dst); changed = true; }
+    }
+  } else {
+    // macOS/Linux: .venv/bin/python* là symlink TUYỆT ĐỐI tới Python lúc đóng gói → trỏ lại Python ở nơi cài
+    const bin = path.join(venv, 'bin');
+    const target = ['python3.12', 'python3.13', 'python3.11', 'python3'].map((f) => path.join(base, 'bin', f)).find(isFile);
+    for (const f of fs.readdirSync(bin).filter((x) => /^python(3(\.\d+)?)?$/.test(x))) {
+      const p = path.join(bin, f);
+      let cur = null;
+      try { cur = fs.readlinkSync(p); } catch { continue; } // không phải symlink: để nguyên
+      if (target && cur !== target) { fs.rmSync(p, { force: true }); fs.symlinkSync(target, p); changed = true; }
+    }
+  }
+  return changed;
+}
+
+/** tar giải nén được zip/7z: Windows dùng đúng tar.exe (bsdtar) của hệ thống — tar của Git (GNU) hiểu "D:\..." là máy ở xa (bẫy TW #23) */
+const SYS_TAR = path.join(process.env.SystemRoot ?? 'C:/Windows', 'System32', 'tar.exe');
+export const TAR = IS_WIN && isFile(SYS_TAR) ? SYS_TAR : 'tar';

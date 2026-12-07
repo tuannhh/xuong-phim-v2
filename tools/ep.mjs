@@ -207,6 +207,14 @@ async function storyboard() {
 }
 
 async function render() {
+  if (ENGINE === 'edit') {
+    // video tự quay: LumReels Edit dựng từ clip (giọng thật) — không có giọng VieNeu / mốc thời gian
+    const fi = rest.indexOf('--revise-file');
+    const instruction = fi >= 0 ? fs.readFileSync(rest[fi + 1], 'utf8').trim().slice(0, 2000) : '';
+    await engines.render(epDir, { bible, episode, instruction });
+    await exportOut();
+    return;
+  }
   if (ENGINE !== 'remotion') {
     timing();
     await engines.render(epDir, { bible, episode, preview: flags.has('--preview'), force: flags.has('--force-hinh'), reuse: flags.has('--reuse-hinh') });
@@ -310,7 +318,15 @@ async function music() {
   flags.add('--reuse-hinh'); check(); voice(); await render();
 }
 const steps = { check, script, storyboard, voice, timing, audio, render, studio, prep, music, 'voice-fix': voiceFix };
-if (step === 'all') {
+if (ENGINE === 'edit') {
+  // video tự quay: chỉ kiểm (kiểu edit có, máy đã cài phần sửa video) rồi để LumReels dựng
+  if (!['check', 'all', 'render', 'revise'].includes(step)) die('tập video tự quay chỉ có bước: check | all | revise --revise-file <file>');
+  const c = engines.checkSync(bible, episode);
+  c.warns.forEach((w) => console.log(`  ! ${w}`));
+  if (c.errs.length) die(c.errs.join('\n'));
+  if (step === 'check') console.log('check: ✓ video tự quay');
+  else await render();
+} else if (step === 'all') {
   if (ENGINE !== 'remotion') { check(); voice(); await render(); }
   else { check(); voice(); timing(); audio(); await render(); }
 } else if (steps[step]) await steps[step]();

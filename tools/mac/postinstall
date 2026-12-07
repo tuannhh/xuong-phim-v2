@@ -1,0 +1,20 @@
+#!/bin/bash
+# Chạy (bằng root) sau khi XuongPhimV2-…-mac-arm64.pkg chép file vào /Users/Shared/XuongPhimV2.
+# Không làm hỏng việc cài khi thiếu mạng: mọi bước lỗi chỉ ghi nhật ký, cuối cùng luôn thoát 0.
+D=/Users/Shared/XuongPhimV2
+U=$(stat -f%Su /dev/console 2>/dev/null)
+if [ -z "$U" ] || [ "$U" = "root" ] || [ "$U" = "_mbsetupuser" ]; then U=$(ls -l /dev/console | awk '{print $3}'); fi
+H=$(dscl . -read "/Users/$U" NFSHomeDirectory 2>/dev/null | awk '{print $2}')
+[ -n "$H" ] || H="/Users/$U"
+LOG="$H/Library/Logs/xuong-phim-v2-cai-dat.log"
+mkdir -p "$H/Library/Logs" && chown "$U" "$H/Library/Logs" 2>/dev/null
+echo "== $(date) cài cho $U" >> "$LOG"
+# thư mục xưởng thuộc người dùng (series, cấu hình giọng, bản dựng đều ghi vào đây)
+chown -R "$U":staff "$D" >> "$LOG" 2>&1
+# ứng dụng mở nhanh trong /Applications
+rm -rf "/Applications/Xưởng phim v2.app"
+cp -R "$D/Xưởng phim v2.app" "/Applications/" >> "$LOG" 2>&1
+# làm nốt bằng tài khoản người dùng: sửa .venv theo nơi cài, cấu hình giọng, thư mục phim, cài Claude Code (cần mạng), kiểm tra + đọc thử
+sudo -u "$U" -H env HOME="$H" XUONG_ASCII=1 "$D/runtime/node/bin/node" "$D/tools/windows/after-install.mjs" >> "$LOG" 2>&1
+echo "== xong (mã $?)" >> "$LOG"
+exit 0

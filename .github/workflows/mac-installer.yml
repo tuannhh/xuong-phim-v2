@@ -1,0 +1,47 @@
+# Dựng bộ cài macOS (Apple Silicon) XuongPhimV2-<bản>-mac-arm64.pkg trên máy Mac M1 của GitHub (macos-14), rồi đưa lên
+# GitHub Release dạng BẢN NHÁP (chỉ người có quyền vào repo thấy). Chạy: tab Actions → "Bộ cài macOS" → Run workflow,
+# hoặc đẩy tag v* (vd v2.0.0). Có thể dựng ngay trên MacBook M1: node tools/mac/build-pkg.mjs (xem memory-bank/07 mục "Bộ cài").
+# Lưu ý chi phí: repo riêng tư tính phút macOS gấp 10 lần phút Linux; một lần dựng ~30–45 phút.
+name: Bộ cài macOS
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency:
+  group: mac-installer
+  cancel-in-progress: false
+jobs:
+  pkg:
+    runs-on: macos-14
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.9'
+      - name: Dựng bộ cài .pkg
+        env:
+          XUONG_BUILD_DIR: ${{ runner.temp }}/xuong-build
+        run: node tools/mac/build-pkg.mjs
+      - name: Đưa lên GitHub Release (bản nháp)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          PKG="$RUNNER_TEMP/xuong-build/XuongPhimV2-$V-mac-arm64.pkg"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then TAG="$GITHUB_REF_NAME"; else TAG="mac-$V-run$GITHUB_RUN_NUMBER"; fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$PKG" --clobber
+          else
+            gh release create "$TAG" "$PKG" --draft --target "$GITHUB_SHA" --title "Xưởng phim v2 $V (macOS)" \
+              --notes "Bộ cài macOS Apple Silicon (M1 trở lên). Chưa ký số: lần đầu bấm chuột phải vào file .pkg → Mở. Cài vào /Users/Shared/XuongPhimV2, mở bằng ứng dụng 'Xưởng phim v2' trong Applications."
+          fi
+          echo "Bộ cài: $(du -h "$PKG" | cut -f1) — release $TAG" >> "$GITHUB_STEP_SUMMARY"

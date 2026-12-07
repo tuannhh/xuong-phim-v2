@@ -9,6 +9,9 @@
 - **Giao diện web theo MISA Design System 2.0, chỉ desktop** (không làm mobile — quyết định của người dùng 05/12/2026): token/font/icon chép nguyên văn vào `web/mds/` bằng `pnpm mds` (`tools/mds-sync.mjs`), CSS chỉ dùng `var(--mds-*)`, không định nghĩa lại token; khung header 48px + sidebar + vùng nội dung cuộn (body không cuộn, dùng `SCR.scrollTo`); Primary ngoài cùng bên phải. Chi tiết `memory-bank/06` mục MDS.
 - Thử phong cách lemo: `POST /api/try/lemo` (một cảnh 8 s, 2–3 phút, `thu-lemo/<id>/`); nhãn dựng thử khung dọc `verticalTest` trong `data/phong-cach.json`.
 - **Phong cách của tôi** tạo trên web (`#/cua-toi`, `tools/web/my-styles.mjs`): thư mục `~/lemo-my-styles/<slug>` (ngoài repo) — Claude viết STYLE.md + ảnh mẫu theo yêu cầu trong form (việc `my-style`, ~10–15 phút), sửa bằng góp ý, xoá chuyển vào `_da-xoa`. Lọc + phân trang thư viện: `web/js/gallery.js` (dùng chung với kiểm thử).
+- **Video tự quay** (`bible.engine: "edit"`, 14 kiểu sửa nhóm "Video tự quay" — LumReels Edit, cần `node edit/setup.mjs` trong LumReels): mỗi clip = một tập (`POST /api/series/:slug/clips`, tải clip `POST /clip?n=`), dựng = gửi clip sang LumReels (`tools/tu-quay.mjs`) rồi thêm thẻ MISA; sửa bằng lời = action `revise`. Không đổi qua lại với phim dựng từ kịch bản.
+- LumReels tự nhận thư mục (`lumreelsDir()` trong `tools/output.mjs`) và tự bật khi cần (`tools/lumreels-run.mjs` `ensureLumreels`).
+- **Bộ cài một file**: Windows `pnpm build:installer` → `D:\xuong-phim-v2-build\XuongPhimV2-Setup-<bản>.exe` (Inno Setup 6, `installer/*.iss`, bước cuối `tools/windows/after-install.mjs`); macOS Apple Silicon `node tools/mac/build-pkg.mjs` trên Mac hoặc GitHub Actions "Bộ cài macOS" (bản nháp trong Releases). Thư mục build không đặt trong `D:\MISA-project` (Drive). Chi tiết + bẫy: memory-bank 07 mục "Bộ cài", 09 bẫy 37–38.
 - Web: thư viện `#/new`, Thử nhanh `#/thu-nhanh`, đổi phong cách series `#/s/<slug>/phong-cach` (`PUT /api/series/:slug/look` hoặc Telegram `/phongcach`); trang series có "Đổi nhạc" cho tập LumReels (action `music`, `episodes/epNN/nhac.json`). Trước mỗi việc AI máy chủ ghi `.studio/phong-cach.md` (hướng dẫn của phong cách) — AI đọc trước khi viết kế hoạch/kịch bản. Tập lemo: máy chủ chạy `ep prep` → `claude` giai đoạn `lemo <n>` (`--add-dir ~/lemo-opuscar ~/lemo-my-styles`) → `ep render`.
 - Những gì dưới đây là quy tắc kế thừa từ v1 — vẫn áp dụng (đọc "Xưởng phim" là v2, cổng 4710 → 4730).
 
@@ -35,9 +38,8 @@ Tri thức dự án theo quy chuẩn MISA Backend: `memory-bank/` (đọc `memor
 
 ## Lệnh
 ```
-bash start.sh                                # mở xưởng: lần đầu chọn chạy thẳng (khuyên dùng) hay Docker, lần sau tự nhớ (--chon để đổi)
-pnpm web                                     # trang web Xưởng phim http://localhost:4710 — form đề bài + 3 bước duyệt
-docker compose up -d --build                 # hoặc Docker (sửa .env từ .env.example) — chậm hơn chạy thẳng trên Mac (giọng ~8×, vẽ ~1,8×); máy gốc đã chuyển về chạy thẳng
+bash start.sh                                # mở xưởng (chạy thẳng trên máy; v2 đã bỏ Docker 07/12/2026); lần đầu tự chạy setup
+pnpm web                                     # trang web Xưởng phim http://localhost:4730 — form đề bài + 3 bước duyệt
 curl -fsSL https://raw.githubusercontent.com/tuannhh/xuong-phim/main/install.sh | bash   # cài một dòng trên máy mới (Windows: irm …/install.ps1 | iex): tự clone + setup
 bash setup.sh                                # cài lần đầu / máy mới: hỏi thư mục phim / VieNeu / tự mở, rồi tự cài mọi phần mềm + thư viện còn thiếu
 setup.cmd / start.cmd                        # Windows (không cần WSL): cài / mở xưởng — gọi setup.ps1 / start.ps1
@@ -45,6 +47,8 @@ pnpm doctor                                  # kiểm tra máy đã cài đủ c
 node tools/autostart.mjs on|off|status|restart   # tự mở xưởng khi đăng nhập máy (LaunchAgent / systemd user); restart sau khi sửa mã máy chủ (chặn khi có việc đang chạy)
 node tools/autostart.mjs boot-on|boot-off   # Windows: chạy ngay khi bật máy, chưa cần đăng nhập (Task Scheduler S4U → tools/boot.mjs; UAC)
 node tools/huong-dan/chup.mjs                # chụp lại màn hình cho video hướng dẫn + tự điền vùng zoom vào episode.json
+pnpm build:installer                         # dựng bộ cài Windows .exe (cần Inno Setup 6) → D:\xuong-phim-v2-build
+node tools/mac/build-pkg.mjs                 # dựng bộ cài macOS .pkg (chạy trên Mac Apple Silicon) → ~/xuong-phim-v2-build
 pnpm thu-may                                 # dựng thật tập mẫu ~9 giây trong thư mục tạm → chắc chắn máy dựng được + so tốc độ với máy gốc
 pnpm series new <slug> "Tên"                 # khung series
 pnpm series plan <slug>                      # plan.html để duyệt
@@ -70,7 +74,6 @@ node tools/tts/test.mjs                      # kiểm thử bộ chuẩn hoá l�
 - `tools/web/social.mjs` — đăng phim lên Facebook Reels / Instagram / YouTube / TikTok của người dùng (ứng dụng + token ở `~/.config/xuong-phim/social.json`, lịch ở `social-posts.json`; đăng ngay / hẹn giờ trong máy chủ; `XUONG_SOCIAL_BASE` = máy giả để kiểm thử). Chi tiết API + giới hạn: memory-bank bẫy 33.
 - `tools/web/telegram.mjs` — bot Telegram (báo xong/lỗi kèm nút bước tiếp; làm trọn quy trình từ điện thoại: tạo series bằng chat, duyệt kế hoạch, viết kịch bản, album storyboard, góp ý, xem phim, bài đăng `/baidang`, duyệt kịch bản toàn bộ `/duyetkb`, đăng mạng xã hội `/dang` + `/lichdang`, nhắc đăng TikTok (gửi video nén ≤ 50 MB + nội dung đến giờ hẹn), bảng nhân vật; long polling, gọi lại API của máy chủ; cấu hình `~/.config/xuong-phim/telegram.json`).
 - `tools/web/server.mjs` + `web/index.html` — trang web tại máy (không phụ thuộc thư viện): form ghi `brief.json` + `bible.json`; nút sáng tác gọi `claude -p` theo mục "Chế độ form" của skill; nút dựng phim chạy thẳng `tools/ep.mjs … all`. Chỉ nghe 127.0.0.1, mỗi lúc một việc; `tools/web/queue.mjs` — hàng đợi dựng lần lượt nhiều tập (lưu `~/.config/xuong-phim/queue.json`). `tools/web/drive.mjs` — kết nối Google Drive (OAuth máy tính + PKCE, quyền drive.file, tuỳ chọn thêm drive.readonly để lấy tư liệu; client/token ở `~/.config/xuong-phim/google.json`, ngoài repo). `tools/web/materials.mjs` — tư liệu (tải lên, đường dẫn, link Drive) + gọi `tools/materials/extract.py`. `tools/output.mjs` — thư mục phim chung.
-- `Dockerfile` + `docker-compose.yml` + `docker/entrypoint.sh` — chạy cả xưởng trong Docker (VieNeu, Chrome headless, Claude CLI); dữ liệu ở volume (`series/`, thư mục phim, cấu hình, cache model).
 - `setup.sh` + `tools/doctor.mjs` — cài/kiểm tra máy (macOS, Linux apt, Windows chạy thẳng bằng `setup.ps1` + winget — hoặc WSL2; `--thu` dựng tập mẫu `tools/selftest/thu-may`); hook SessionStart ở `.claude/settings.json` báo Claude khi máy chưa cài đủ.
 - `tools/platform.mjs` — chạy đa nền tảng: `isMain(import.meta.url)` (KHÔNG so `file://${process.argv[1]}` — sai trên Windows), `which`/`spawnBin` (lần theo shim `.cmd` của npm/pnpm tới `.exe`/`.js`), `ttsVi()` (Windows gọi thẳng python của VieNeu theo `config.env`), đặt `PYTHONUTF8=1`. Mọi tiến trình con cần lệnh ngoài (claude, codex, npx, tts-vi) đi qua đây.
 - `tools/` — timing.mjs, render.mjs, ep.mjs, series.mjs; `tools/audio/` — sfx_bank.py, music.py, mix.py (uv).

@@ -19,7 +19,7 @@ Thư mục này chứa **toàn bộ tri thức làm việc** của xưởng, the
 | [04-api-reference.md](04-api-reference.md) | API của trang web tại máy + lệnh CLI | Sửa máy chủ web / công cụ |
 | [05-business-logic.md](05-business-logic.md) | Quy trình 3 điểm duyệt, sản xuất một tập | Hiểu luồng chính |
 | [06-frontend-architecture.md](06-frontend-architecture.md) | Trang web + phần hình Remotion (cảnh, nhân vật, bối cảnh) | Sửa giao diện / hình |
-| [07-deployment-infrastructure.md](07-deployment-infrastructure.md) | Cài trên máy mới, cấu hình, Docker/Cloud Run | Cài đặt, vận hành |
+| [07-deployment-infrastructure.md](07-deployment-infrastructure.md) | Cài trên máy mới, bộ cài .exe/.pkg, cấu hình, Cloud Run | Cài đặt, vận hành |
 | [08-security-model.md](08-security-model.md) | Khoá, quyền của Claude chạy ngầm, giới hạn trang web | Trước khi mở ra ngoài máy |
 | [09-technical-traps.md](09-technical-traps.md) | Bẫy đã gặp | Tránh lặp lỗi |
 | [10-development-history.md](10-development-history.md) | Lịch sử + lý do | Hiểu bối cảnh |

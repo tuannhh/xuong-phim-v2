@@ -1,6 +1,6 @@
 {
   "name": "social-series-studio",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Xưởng sản xuất series phim ngắn cho mạng xã hội: kịch bản → storyboard → voice → chuyển động → SFX → MP4",
@@ -14,7 +14,8 @@
     "thu-may": "node tools/doctor.mjs --thu",
     "styles": "node tools/styles.mjs",
     "mds": "node tools/mds-sync.mjs",
-    "test": "node --test --test-concurrency=1 \"tools/test/*.test.mjs\""
+    "test": "node --test --test-concurrency=1 \"tools/test/*.test.mjs\"",
+    "build:installer": "node tools/windows/build-installer.mjs"
   },
   "dependencies": {
     "@fontsource/barlow": "5.2.5",

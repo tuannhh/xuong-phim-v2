@@ -10,9 +10,11 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { ROOT, PRESETS, brandOf, dirs, readJSON, writeJSON } from './lib.mjs';
 import { runLumreelsJob, muxLumreels, musicOf } from './lumreels.mjs';
+import { lumreelsDir } from './output.mjs';
+import * as tq from './tu-quay.mjs';
 
-export const ENGINES = ['remotion', 'lumreels', 'lemo'];
-export const LUMREELS_DIR = process.env.LUMREELS_DIR || 'D:\\MISA-project\\lumreels';
+export const ENGINES = ['remotion', 'lumreels', 'lemo', 'edit'];
+export const LUMREELS_DIR = lumreelsDir();
 export const LEMO_LIB = process.env.LEMO_LIB || path.join(os.homedir(), 'lemo-opuscar');
 export const MY_STYLES = process.env.LEMO_MY_STYLES || path.join(os.homedir(), 'lemo-my-styles');
 const REPO = ROOT;
@@ -49,14 +51,14 @@ export const lemoStyleDir = (id) => (String(id).startsWith('my/') ? path.join(MY
 export const LOOKS = {
   'hoat-hinh': 'Nhân vật hoạt hình', '3d': '3D, mô hình', 'tranh-ve': 'Tranh vẽ, minh hoạ', 'in-an': 'In ấn, áp phích', 'thu-cong': 'Thủ công, truyền thống',
   'chu-do-hoa': 'Chữ, đồ hoạ phẳng', 'so-do': 'Sơ đồ, bảng viết', pixel: 'Pixel, trò chơi', 'man-hinh': 'Màn hình, giao diện', 'du-lieu': 'Dữ liệu, bản đồ',
-  'phim-cu': 'Phim cũ, tư liệu', 'anh-sang': 'Ánh sáng, trừu tượng',
+  'phim-cu': 'Phim cũ, tư liệu', 'anh-sang': 'Ánh sáng, trừu tượng', 'quay-that': 'Quay người thật',
 };
 export const TOPICS = {
   'kien-thuc': 'Giải thích kiến thức', 'tai-chinh': 'Tài chính, số liệu', 'ke-chuyen': 'Kể chuyện', 'tin-tuc': 'Tin tức', 'cong-so': 'Tình huống công sở',
   'san-pham': 'Giới thiệu sản phẩm', 'van-hoa': 'Lịch sử, văn hoá', 'thieu-nhi': 'Thiếu nhi', hai: 'Hài, giải trí', 'ban-hang': 'Quảng cáo, bán hàng', 'canh-bao': 'An ninh mạng, cảnh báo',
 };
 // chip "Loại" (giữ kiểu lọc của LumReels: Faceless / Quảng cáo / Đa phong cách / Việt Nam hoá + Của tôi, thêm Xưởng phim và Phim nghệ thuật)
-export const CATS = { 'xuong-phim': 'Xưởng phim', 'cua-toi': 'Của tôi', faceless: 'Faceless', ads: 'Quảng cáo', 'multi-style': 'Đa phong cách', 'viet-nam': 'Việt Nam hoá', 'nghe-thuat': 'Phim nghệ thuật' };
+export const CATS = { 'xuong-phim': 'Xưởng phim', 'cua-toi': 'Của tôi', faceless: 'Faceless', ads: 'Quảng cáo', 'multi-style': 'Đa phong cách', 'viet-nam': 'Việt Nam hoá', 'nghe-thuat': 'Phim nghệ thuật', 'tu-quay': 'Video tự quay' };
 export const LEMO_CREDIT = 'Ảnh mẫu: Lemo-Opuscar by Lemomo (LemoLab), CC BY 4.0 — github.com/lemomo-ai/lemo-opuscar';
 export const LUM_MUSIC = { auto: 'Tự chọn theo phong cách', chill: 'Thư thả', upbeat: 'Sôi động', tense: 'Hồi hộp', playful: 'Vui nhộn', epic: 'Hoành tráng', 'retro-8bit': 'Game 8-bit', piano: 'Piano', news: 'Bản tin', none: 'Không nhạc' };
 
@@ -74,14 +76,14 @@ const cleanVoice = (v, fallback) => {
   return { mode, gender: ['nam', 'nu'].includes(v?.gender) && mode === 'narrator' ? v.gender : '', tone: mode === 'none' ? '' : String(v?.tone ?? '').slice(0, 80), pace: VOICE_PACE[v?.pace] ? v.pace : 'vua', optional: !!v?.optional };
 };
 // mô tả một dòng cho người dùng: "Một người dẫn nữ · nữ trẻ, vui · nhịp vừa"
-export const voiceText = (v) => !v ? '' : v.mode === 'none' ? `Không lời — chữ trên hình + nhạc${v.optional ? ' (thêm người dẫn được)' : ''}`
+export const voiceText = (v) => !v ? '' : v.mode === 'self' ? 'Giọng thật của người nói trong clip' : v.mode === 'none' ? `Không lời — chữ trên hình + nhạc${v.optional ? ' (thêm người dẫn được)' : ''}`
   : [`${VOICE_MODES[v.mode]}${v.mode === 'narrator' && v.gender ? (v.gender === 'nu' ? ' nữ' : ' nam') : ''}`, v.mode === 'narrator' && v.gender ? String(v.tone ?? '').replace(/^(nữ|nam)(?=[\s,]|$)[,\s]*/i, '') : v.tone, VOICE_PACE[v.pace]].filter(Boolean).join(' · ');
 // hồ sơ giọng của series (bible.voiceMode/voiceGender/voiceTone/voicePace — máy chủ ghi theo phong cách hoặc người dùng chọn)
 export const seriesVoice = (bible, episode) => ({ mode: voiceModeOf(bible, episode), gender: bible?.voiceGender ?? '', tone: bible?.voiceTone ?? '', pace: bible?.voicePace ?? 'vua' });
 // chế độ giọng của một tập: tập Xưởng phim (remotion) giữ cách cũ = hội thoại nhân vật
 export const voiceModeOf = (bible, episode) => (engineOf(bible, episode) === 'remotion' ? 'dialogue' : VOICE_MODES[episode?.voiceMode ?? bible?.voiceMode] ? (episode?.voiceMode ?? bible.voiceMode) : 'dialogue');
 const has = (f) => (f && fs.existsSync(f) ? f : null);
-const BUILD = { nhanh: 'khoảng 3–5 phút/tập', vua: 'khoảng 5–15 phút/tập', lau: 'khoảng 15–25 phút/tập', 'rat-lau': '30–60 phút/tập, nhiều lượt AI' };
+const BUILD = { nhanh: 'khoảng 3–5 phút/tập', 'tu-quay': 'khoảng 2–10 phút/clip (theo độ dài clip)', vua: 'khoảng 5–15 phút/tập', lau: 'khoảng 15–25 phút/tập', 'rat-lau': '30–60 phút/tập, nhiều lượt AI' };
 
 let cache = null;
 export function catalog({ refresh = false } = {}) {
@@ -126,8 +128,16 @@ export function catalog({ refresh = false } = {}) {
     .sort((a, b) => a.group.localeCompare(b.group, 'vi') || a.name.localeCompare(b.name, 'vi'));
   const mine = (fs.existsSync(MY_STYLES) ? fs.readdirSync(MY_STYLES, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith('_')) : [])
     .map((d) => [readJSON(path.join(MY_STYLES, d.name, 'style.json'), null), path.join(MY_STYLES, d.name)]).filter(([s]) => s?.slug).map(([s, d]) => lemoOne(s, d, true));
-  for (const x of [...remotion, ...lumreels, ...lemo, ...mine]) { x.key = `${x.engine}:${x.id}`; x.buildText = BUILD[x.build]; x.voiceText = voiceText(x.voice); }
-  cache = { remotion, lumreels, lemo: [...mine, ...lemo], tagged: !!Object.keys(tags.lumreels ?? {}).length };
+  // Video tự quay: 14 thẻ kiểu edit của LumReels — giọng thật trong clip, không VieNeu
+  const installed = tq.editInstalled();
+  const edit = tq.editStyles().map((s) => ({
+    engine: 'edit', id: s.id, name: s.name, name_en: s.nameEn, blurb: s.summary ?? '', group: 'Video tự quay', cat: 'tu-quay',
+    look: tags.edit?.[s.id]?.look ?? ['quay-that'], topics: tags.edit?.[s.id]?.topics ?? [], narration: true, needsMaterial: true, selfShot: true,
+    aspects: ['9:16', '16:9'], vertical: true, voice: { mode: 'self' }, build: 'tu-quay', poster: has(s.thumb), ready: installed,
+    guide: s.guide, accent: s.accent ?? null,
+  }));
+  for (const x of [...remotion, ...lumreels, ...lemo, ...mine, ...edit]) { x.key = `${x.engine}:${x.id}`; x.buildText = BUILD[x.build]; x.voiceText = voiceText(x.voice); }
+  cache = { remotion, lumreels, lemo: [...mine, ...lemo], edit, tagged: !!Object.keys(tags.lumreels ?? {}).length };
   return cache;
 }
 export const findStyle = (engine, id) => (catalog()[engine] ?? []).find((s) => s.id === String(id)) ?? null;
@@ -155,6 +165,11 @@ export function checkSync(bible, episode) {
   const engine = engineOf(bible, episode), style = styleOf(bible, episode);
   if (!style) errs.push(`tập dựng bằng ${engine} cần mã phong cách (episode.style hoặc brief/bible.style)`);
   else if (engine === 'lumreels' && !style.includes('/') && !findStyle('lumreels', style)) errs.push(`phong cách LumReels "${style}" không có (xem docs/phong-cach.md)`);
+  else if (engine === 'edit') {
+    if (!findStyle('edit', style)) errs.push(`kiểu edit "${style}" không có trong ${path.join(tq.LUMREELS_DIR, 'edit-styles')}`);
+    if (!tq.editInstalled()) errs.push(`máy chưa cài phần sửa video của LumReels (chạy: node edit/setup.mjs trong ${tq.LUMREELS_DIR})`);
+    return { errs, warns };
+  }
   else if (engine === 'lemo') {
     const s = findStyle('lemo', style);
     if (!s) errs.push(`phong cách lemo-opuscar "${style}" không có trong ${LEMO_LIB}\\styles (xem docs/phong-cach.md)`);
@@ -249,9 +264,10 @@ ${beats}
 }
 
 // ───────── dựng: lấy hình (LumReels tự động / lemo do AI đã dựng) → ghép giọng + phụ đề
-export async function render(epDir, { bible, episode, preview = false, force = false, reuse = false }) {
+export async function render(epDir, { bible, episode, preview = false, force = false, reuse = false, instruction = '' }) {
   const engine = engineOf(bible, episode);
   const D = dirs();
+  if (engine === 'edit') return renderEdit(epDir, { bible, episode, instruction });
   const b = path.join(epDir, D.build);
   const timed = readJSON(path.join(b, 'timed.json'));
   const audio = readJSON(path.join(b, 'audio.json'));
@@ -273,6 +289,21 @@ export async function render(epDir, { bible, episode, preview = false, force = f
   else if (fs.existsSync(srt)) fs.writeFileSync(out.replace(/\.mp4$/, '.srt'), shiftSrt(fs.readFileSync(srt, 'utf8'), shift));
   fs.copyFileSync(path.join(b, 'timed.json'), path.join(b, 'rendered.json'));
   console.log(`render: ${engine} → ${path.relative(process.cwd(), out)}`);
+}
+
+// Video tự quay: LumReels Edit dựng → chép bản ra → thẻ MISA (giọng, phụ đề, nhạc đã nằm trong bản của LumReels)
+async function renderEdit(epDir, { bible, episode, instruction }) {
+  const { mp4 } = await tq.runEdit(epDir, { bible, episode, instruction });
+  const out = path.join(epDir, 'out', `${episode.id}${dirs().out}.mp4`);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  const tmp = out.replace(/\.mp4$/, '.chep.mp4');
+  fs.copyFileSync(mp4, tmp);
+  fs.renameSync(tmp, out);
+  const p = tq.probe(out);
+  await addBrandCards(epDir, { bible, episode, timed: { width: p.width, height: p.height, fps: p.fps }, out });
+  fs.rmSync(out.replace(/\.mp4$/, '.srt'), { force: true });
+  const q = tq.probe(out);
+  console.log(`render: video tự quay → ${path.relative(process.cwd(), out)} · ${q.width}×${q.height} · ${q.seconds}s`);
 }
 
 // ───────── thẻ MISA đầu / cuối phim (bible.brandCard: "outro" mặc định | "both" | "none"; đề bài "không gắn thương hiệu" → không có)

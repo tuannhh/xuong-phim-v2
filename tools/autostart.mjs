@@ -1,4 +1,4 @@
-// Tự mở Xưởng phim khi đăng nhập máy (chạy thẳng, không Docker) — trang http://localhost:4730 luôn sẵn,
+// Tự mở Xưởng phim khi đăng nhập máy — trang http://localhost:4730 luôn sẵn,
 // không phải nhờ Claude/Codex mở lại mỗi phiên.
 //   macOS: LaunchAgent ~/Library/LaunchAgents/vn.xuong-phim-v2.web.plist (RunAtLoad, tự chạy lại nếu máy chủ chết)
 //   Linux: systemd user service ~/.config/systemd/user/xuong-phim-v2.service
@@ -75,7 +75,7 @@ function elevate(action, extra = {}) {
   });
 }
 export function bootStatus() {
-  if (!IS_WIN || process.env.XUONG_DOCKER) return { supported: false, on: false };
+  if (!IS_WIN) return { supported: false, on: false };
   const out = ps(`$t = Get-ScheduledTask -TaskName '${TASK}' -ErrorAction SilentlyContinue; if ($t) { [string]$t.State + '|' + [string]$t.Principal.LogonType }`).stdout.trim();
   const [state, logon] = out ? out.split('|') : [];
   let here = false;
@@ -97,7 +97,6 @@ export async function bootDisable() {
 const serverAlive = () => run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `if (Get-NetTCPConnection -LocalPort ${process.env.PORT || 4730} -State Listen -ErrorAction SilentlyContinue) { 'yes' }`]).stdout.includes('yes');
 
 export function supported() {
-  if (process.env.XUONG_DOCKER) return { ok: false, why: 'Đang chạy trong Docker — container tự chạy lại khi mở Docker Desktop (restart: unless-stopped).' };
   if (process.platform === 'darwin' || IS_WIN) return { ok: true };
   if (process.platform === 'linux' && run('systemctl', ['--user', 'is-system-running']).status !== null && fs.existsSync('/run/systemd/system')) return { ok: true };
   return { ok: false, why: 'Máy này chưa hỗ trợ tự mở (cần macOS, Windows hoặc Linux có systemd). Mở bằng: bash start.sh' };
