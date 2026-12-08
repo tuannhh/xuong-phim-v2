@@ -20,7 +20,7 @@ export const LABEL = 'vn.xuong-phim-v2.web';
 const HOME = os.homedir();
 const PLIST = path.join(HOME, 'Library/LaunchAgents', `${LABEL}.plist`);
 const UNIT = path.join(HOME, '.config/systemd/user/xuong-phim-v2.service');
-const STARTUP_VBS = IS_WIN ? path.join(process.env.APPDATA ?? path.join(HOME, 'AppData/Roaming'), 'Microsoft/Windows/Start Menu/Programs/Startup/xuong-phim.vbs') : '';
+const STARTUP_VBS = IS_WIN ? path.join(process.env.APPDATA ?? path.join(HOME, 'AppData/Roaming'), 'Microsoft/Windows/Start Menu/Programs/Startup/xuong-phim-v2.vbs') : ''; // khác v1 (xuong-phim.vbs) — bẫy 40
 const LOG = process.platform === 'darwin' ? path.join(HOME, 'Library/Logs/xuong-phim-v2.log') : IS_WIN ? path.join(process.env.LOCALAPPDATA ?? path.join(HOME, 'AppData/Local'), 'xuong-phim/xuong-phim-v2.log') : path.join(HOME, '.local/state/xuong-phim-v2.log');
 // bản chạy khi bật máy ghi nhật ký riêng: tệp của bản "khi đăng nhập" đang bị cmd.exe của bản đó giữ (bẫy 30)
 const BOOT_LOG = path.join(path.dirname(LOG), 'xuong-phim-v2-nen.log');
@@ -38,9 +38,12 @@ function servicePath() {
   return [...new Set(dirs.filter((d) => d && !d.includes('/.claude/') && fs.existsSync(d)))].join(':');
 }
 
-// Windows: dừng máy chủ Xưởng phim đang chạy (node … tools\web\server.mjs), không đụng tiến trình khác
+// Windows: dừng máy chủ của CHÍNH bản này — node đang nghe cổng của nó, hoặc chạy đúng <ROOT>\tools\web\server.mjs.
+// Không lọc theo "tools\web\server.mjs" chung chung: v1 (cổng 4710) và tool khác cùng tên tệp sẽ bị tắt nhầm (bẫy 40).
 function killServer() {
-  const ps = `Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -match 'tools[/\\\\]web[/\\\\]server\\.mjs' -and $_.ProcessId -ne ${process.pid} } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }`;
+  const port = +(process.env.PORT || 4730);
+  const me = path.join(ROOT, 'tools', 'web', 'server.mjs').replace(/'/g, "''");
+  const ps = `$ids = @(Get-NetTCPConnection -LocalPort ${port} -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess); Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.ProcessId -ne ${process.pid} -and (($ids -contains $_.ProcessId) -or ($_.CommandLine -and $_.CommandLine.IndexOf('${me}', [StringComparison]::OrdinalIgnoreCase) -ge 0)) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
   run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps]);
 }
 // ───────── Windows: chạy khi bật máy (Task Scheduler) + tường lửa cho truy cập từ xa — cần quyền quản trị
@@ -90,7 +93,7 @@ export async function bootEnable() {
 }
 export async function bootDisable() {
   if (!IS_WIN) return status();
-  await elevate('boot-off');
+  await elevate('boot-off', { Root: ROOT });
   fs.rmSync(BOOT_CONF, { force: true });
   return { ...status(), boot: bootStatus() };
 }

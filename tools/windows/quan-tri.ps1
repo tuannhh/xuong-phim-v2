@@ -16,9 +16,12 @@ param(
 $ErrorActionPreference = 'Stop'
 $Task = 'Xuong phim v2'
 # dung tac vu dang chay + tat may chu nen con sot (tien trinh S4U: tai khoan thuong khong tat duoc)
+# chi tien trinh cua DUNG thu muc nay ($Root) - khong tat nham Xuong phim v1 / tool khac cung ten tep (bay 40)
 function Stop-Boot {
   Stop-ScheduledTask -TaskName $Task -ErrorAction SilentlyContinue
-  Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.SessionId -eq 0 -and $_.CommandLine -match 'tools[\\/](boot|web[\\/]server)\.mjs' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+  if (-not $Root) { return }
+  $r = $Root.TrimEnd('\', '/')
+  Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.SessionId -eq 0 -and $_.CommandLine -and $_.CommandLine.IndexOf($r, [StringComparison]::OrdinalIgnoreCase) -ge 0 -and $_.CommandLine -match 'tools[\\/](boot|web[\\/]server)\.mjs' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 }
 try {
   switch ($Action) {

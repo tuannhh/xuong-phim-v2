@@ -160,3 +160,6 @@ Windows: `.venv\Scripts\python.exe` là "trampoline" ghi cứng đường dẫn 
 
 ## 39. (v2) Gọi biến trước khi khai báo trong một nhánh route
 `PUT /look` dùng `dir` (khai báo bằng `const` vài dòng dưới) trong điều kiện chặn đổi loại series → mọi lần đổi phong cách lỗi 500 "Cannot access 'dir' before initialization". `pnpm test` (api.test.mjs) bắt được ngay. Thêm route / điều kiện mới thì chạy `pnpm test` trước khi báo xong.
+
+## 40. (v2) Tự mở / tắt máy chủ đụng nhầm v1 và tool khác
+v2 tách từ v1 nhưng còn giữ tên tệp Startup `xuong-phim.vbs` (trùng v1 → `autostart on/off` của v2 ghi đè / xoá tự mở của v1) và `killServer()` tắt MỌI node chạy `tools/web/server.mjs` (v1, xuong-slide… cùng tên tệp). Phát hiện 08/12/2026 khi chuẩn bị gỡ bản cài thử. Sửa: tệp riêng `xuong-phim-v2.vbs`; `killServer` chỉ tắt node đang nghe cổng của bản này (`PORT`, mặc định 4730) hoặc có đường dẫn `<ROOT>/tools/web/server.mjs`; `quan-tri.ps1 boot-off` nhận `-Root` và chỉ tắt tiến trình session 0 của đúng thư mục đó. Mọi định danh của một tool (cổng, tên tác vụ, tệp Startup, nhật ký, thư mục cấu hình) phải khác bản gốc khi tách nhánh.
