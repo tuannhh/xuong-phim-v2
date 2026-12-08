@@ -12,6 +12,17 @@ const up = async () => {
 };
 let starting = null;
 
+// LumReels kèm bộ cài (tools/windows/build-installer.mjs) mang theo trình duyệt dựng hình ở <LumReels>/.browser, ghi trong
+// .xuong-browser.json — trỏ HyperFrames (dựng khung hình) + kiểm font (CHROME_PATH) vào đó: máy không cần Google Chrome,
+// không tải trình duyệt lúc dựng lần đầu. Biến đã đặt sẵn thì giữ.
+export function bundledBrowserEnv(dir) {
+  try {
+    const exe = path.join(dir, JSON.parse(fs.readFileSync(path.join(dir, '.xuong-browser.json'), 'utf8')).exe);
+    if (!fs.existsSync(exe)) return {};
+    return { HYPERFRAMES_BROWSER_PATH: process.env.HYPERFRAMES_BROWSER_PATH || exe, CHROME_PATH: process.env.CHROME_PATH || exe };
+  } catch { return {}; }
+}
+
 /** true nếu LumReels đang/đã chạy; false nếu máy không có LumReels hoặc bật không lên trong `waitS` giây */
 export async function ensureLumreels({ log = () => {}, waitS = 90 } = {}) {
   if (await up()) return true;
@@ -23,7 +34,7 @@ export async function ensureLumreels({ log = () => {}, waitS = 90 } = {}) {
     const out = fs.openSync(path.join(dir, 'lumreels-server.log'), 'a');
     const p = spawn(process.execPath, ['server/server.mjs'], {
       cwd: dir, detached: true, windowsHide: true, stdio: ['ignore', out, out],
-      env: { ...process.env, PORT: new URL(LUM_URL).port || '4400' },
+      env: { ...process.env, ...bundledBrowserEnv(dir), PORT: new URL(LUM_URL).port || '4400' },
     });
     p.on('error', () => {});
     p.unref();

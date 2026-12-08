@@ -5,18 +5,27 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const CONF_DIR = process.env.XUONG_CONFIG_DIR || path.join(os.homedir(), '.config', 'xuong-phim-v2');
 const SETTINGS = path.join(CONF_DIR, 'settings.json');
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 
+const APP_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
 // Thư mục LumReels (phong cách LumReels + sửa video tự quay): biến LUMREELS_DIR → settings.json lumreelsDir → thư mục có sẵn
-// đầu tiên trong: D:\MISA-project\lumreels (máy gốc), %LOCALAPPDATA%\LumReels\app (bộ cài chính thức của LumReels).
+// đầu tiên trong: <thư mục xưởng>\lumreels (kèm bộ cài), D:\MISA-project\lumreels (máy gốc), %LOCALAPPDATA%\LumReels\app (bộ cài của LumReels).
 export const lumreelsDir = () => {
   if (process.env.LUMREELS_DIR) return process.env.LUMREELS_DIR;
   const set = readJSON(SETTINGS, {}).lumreelsDir;
-  const cands = [set, 'D:\\MISA-project\\lumreels', path.join(process.env.LOCALAPPDATA ?? path.join(os.homedir(), 'AppData', 'Local'), 'LumReels', 'app')].filter(Boolean);
+  const cands = [set, path.join(APP_ROOT, 'lumreels'), 'D:\\MISA-project\\lumreels', path.join(process.env.LOCALAPPDATA ?? path.join(os.homedir(), 'AppData', 'Local'), 'LumReels', 'app')].filter(Boolean);
   return cands.find((d) => fs.existsSync(path.join(d, 'server', 'server.mjs'))) ?? cands[0];
+};
+// Thư viện lemo-opuscar: biến LEMO_LIB → <thư mục xưởng>\lemo-opuscar (bộ cài tải vào đây) → ~/lemo-opuscar (máy gốc)
+export const lemoLibDir = () => {
+  if (process.env.LEMO_LIB) return process.env.LEMO_LIB;
+  const inApp = path.join(APP_ROOT, 'lemo-opuscar');
+  return fs.existsSync(path.join(inApp, 'styles')) ? inApp : path.join(os.homedir(), 'lemo-opuscar');
 };
 export const defaultOutputDir = () => path.join(os.homedir(), process.platform === 'darwin' ? 'Movies' : 'Videos', 'Xưởng phim v2');
 export const outputLocked = () => !!process.env.XUONG_OUTPUT_DIR; // đặt bằng biến môi trường thì trang không đổi được

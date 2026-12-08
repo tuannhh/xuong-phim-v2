@@ -45,3 +45,7 @@ series/*
 
 # lượt xem thử phong cách lemo (một cảnh, sinh lại được)
 thu-lemo/
+
+# kèm bộ cài / tải lúc cài vào thư mục ứng dụng (bản cài, không bao giờ commit)
+/lumreels/
+/lemo-opuscar/

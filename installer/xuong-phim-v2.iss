@@ -6,7 +6,10 @@
 ;   1. Kiểm tra máy: Windows 10 1809+ 64-bit, RAM, số luồng CPU, dung lượng ổ trống ở thư mục chọn; chặn cài đè bản cũ lên bản mới.
 ;   2. Chép mọi thứ đã kèm (không cần winget, không cần quyền quản trị).
 ;   3. Chạy tools\windows\setup-installed.ps1 -FromInstaller (+ tuỳ chọn đã tick): sửa đường dẫn Python theo thư mục cài, cấu hình giọng,
-;      thư mục phim, cài Claude Code bằng npm đi kèm (cần mạng), LumReels / lemo nếu chọn, kiểm tra + đọc thử một câu.
+;      thư mục phim, cài Claude Code bằng npm đi kèm (cần mạng), tải thư viện phong cách điện ảnh, phần sửa video tự quay nếu chọn
+;      (chỉ máy có card NVIDIA), kiểm tra + đọc thử một câu.
+; Các trang của bộ cài không nêu tên nguồn của phong cách (người dùng thấy đó là phong cách của Xưởng phim); ghi công + giấy phép
+; nằm trong ứng dụng và thư mục cài (lumreels\LICENSE). lemo-opuscar có tài liệu CC BY-NC nên không đóng gói, chỉ tải lúc cài.
 ; File này lưu UTF-8 có BOM (Inno đọc đúng tiếng Việt).
 
 #ifndef AppVersion
@@ -32,6 +35,9 @@
 #endif
 #ifndef VieneuRef
   #define VieneuRef "?"
+#endif
+#ifndef StyleCount
+  #define StyleCount "140+"
 #endif
 
 [Setup]
@@ -86,15 +92,15 @@ DiskSpaceWarningTitle=Không đủ dung lượng
 DiskSpaceWarning=Cần ít nhất %1 KB trống để cài, ổ đã chọn chỉ còn %2 KB.%n%nVẫn tiếp tục?
 SetupWindowTitle=Cài đặt %1
 WelcomeLabel1=Cài đặt [name]
-WelcomeLabel2=Bộ cài sẽ cài [name/ver] — xưởng làm series phim ngắn cho mạng xã hội — kèm sẵn Remotion {#RemotionVer} và trình duyệt render, ffmpeg {#FfmpegVer}, giọng đọc VieNeu-TTS ({#VieneuRef}) và model, Node.js {#NodeVer}, Git {#GitVer}, Python. Chỉ Claude Code (nút AI) được tải khi cài, khoảng 200 MB.%n%nLần đầu mất khoảng 5–10 phút.
+WelcomeLabel2=Bộ cài sẽ cài [name/ver] — xưởng làm series phim ngắn cho mạng xã hội — kèm sẵn {#StyleCount} phong cách hình dựng sẵn, Remotion {#RemotionVer} và trình duyệt render, ffmpeg {#FfmpegVer}, giọng đọc VieNeu-TTS ({#VieneuRef}) và model, Node.js {#NodeVer}, Git {#GitVer}, Python. Tải thêm khi cài (cần mạng): Claude Code cho các nút AI (~200 MB) và thư viện 99 phong cách điện ảnh.%n%nLần đầu mất khoảng 10–15 phút.
 SelectDirLabel3=Ứng dụng, các series, phim thành phẩm và model giọng đọc nằm trong thư mục này. Cần tối thiểu 15 GB trống, nên có 30 GB.
 SelectDirBrowseLabel=Bấm Tiếp để dùng thư mục này, hoặc bấm Chọn… để chọn thư mục khác.
 SelectDirDesc=Chọn nơi cài Xưởng phim v2
 SelectDirLabel1=Cài [name] vào thư mục:
 SelectTasksDesc=Tuỳ chọn thêm
-SelectTasksLabel2=Chọn những việc bộ cài làm thêm, rồi bấm Tiếp. Các mục LumReels / lemo cần mạng và tải thêm khi cài.
+SelectTasksLabel2=Chọn những việc bộ cài làm thêm, rồi bấm Tiếp.
 ReadyLabel1=Sẵn sàng cài [name].
-ReadyLabel2a=Bấm Cài đặt. Sau khi chép file, một cửa sổ lệnh sẽ mở để làm nốt (cài Claude Code, kiểm tra, đọc thử giọng); đừng đóng cửa sổ đó.
+ReadyLabel2a=Bấm Cài đặt. Sau khi chép file, một cửa sổ lệnh sẽ mở để làm nốt (cài Claude Code, tải thư viện phong cách, kiểm tra, đọc thử giọng); đừng đóng cửa sổ đó.
 InstallingLabel=Đang cài [name]…
 FinishedHeadingLabel=Đã cài xong [name]
 FinishedLabel=Đã cài [name]. Mở bằng biểu tượng "Xưởng phim v2" (trang web http://localhost:4730).%n%nLần đầu: mở "Claude Code - đăng nhập" trong menu Start để đăng nhập một lần (cho các nút AI).%n%nCửa sổ cài báo còn mục chưa xong: chạy "Xưởng phim v2 - cài lại thành phần" trong menu Start.
@@ -103,9 +109,7 @@ ClickFinish=Bấm Hoàn tất để đóng.
 [Tasks]
 Name: "desktopicon"; Description: "Tạo biểu tượng trên màn hình nền"
 Name: "autostart"; Description: "Tự mở Xưởng phim khi đăng nhập Windows"; Flags: unchecked
-Name: "lumreels"; Description: "Cài thêm LumReels — 140+ phong cách hình LumReels (tải khi cài, có thể hỏi quyền quản trị để cài Google Chrome)"; Flags: unchecked
-Name: "lumreels\edit"; Description: "Kèm phần sửa video tự quay của LumReels (tải thêm ~6 GB; nên có card NVIDIA)"; Flags: unchecked
-Name: "lemo"; Description: "Tải thư viện phong cách lemo-opuscar (99 phong cách, ~2 GB)"; Flags: unchecked
+Name: "tuquay"; Description: "Cài thêm phần sửa video tự quay (tải thêm ~6 GB khi cài, 10–30 phút) — BẮT BUỘC máy có card đồ hoạ NVIDIA"; Flags: unchecked
 
 [InstallDelete]
 ; phần mềm kèm bộ cài thay hẳn bản cũ khi cài đè (giữ series, phim, model, Claude Code đã cài)
@@ -117,6 +121,8 @@ Type: filesandordirs; Name: "{app}\runtime\node"
 Type: filesandordirs; Name: "{app}\runtime\git"
 Type: filesandordirs; Name: "{app}\runtime\pnpm"
 Type: filesandordirs; Name: "{app}\runtime\python"
+Type: filesandordirs; Name: "{app}\lumreels\node_modules"
+Type: filesandordirs; Name: "{app}\lumreels\.browser"
 
 [Files]
 Source: "{#Stage}\app\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
@@ -143,6 +149,10 @@ Source: "{#AppVenvSrc}\*"; DestDir: "{app}\.venv"; Flags: recursesubdirs createa
 #endif
 #ifdef VieneuSrc
 Source: "{#VieneuSrc}\*"; DestDir: "{app}\VieNeu-TTS"; Excludes: "\.git\*"; Flags: recursesubdirs createallsubdirs ignoreversion
+#endif
+#ifdef LumSrc
+; phong cách hình dựng sẵn (LumReels, MIT — LICENSE trong thư mục) + trình duyệt dựng hình riêng (.browser)
+Source: "{#LumSrc}\*"; DestDir: "{app}\lumreels"; Excludes: "\.git\*"; Flags: recursesubdirs createallsubdirs ignoreversion
 #endif
 #ifdef HfSrc
 ; model: giữ khi gỡ (đỡ chép lại ~1 GB), không ghi đè nếu đã có
@@ -171,6 +181,8 @@ Type: filesandordirs; Name: "{app}\.venv"
 Type: filesandordirs; Name: "{app}\bin"
 Type: filesandordirs; Name: "{app}\runtime"
 Type: filesandordirs; Name: "{app}\.build"
+Type: filesandordirs; Name: "{app}\lumreels"
+Type: filesandordirs; Name: "{app}\lemo-opuscar"
 Type: files; Name: "{app}\tools\tts-vi\config.env"
 
 [Code]
@@ -259,9 +271,48 @@ function SetupArgs(Param: String): String;
 begin
   Result := '';
   if WizardIsTaskSelected('autostart') then Result := Result + ' -Autostart';
-  if WizardIsTaskSelected('lumreels') then Result := Result + ' -LumReels';
-  if WizardIsTaskSelected('lumreels\edit') then Result := Result + ' -LumEdit';
-  if WizardIsTaskSelected('lemo') then Result := Result + ' -Lemo';
+  if WizardIsTaskSelected('tuquay') then Result := Result + ' -TuQuay';
+end;
+
+// Card đồ hoạ NVIDIA: nvidia-smi.exe của driver (System32) hoặc tên card trong WMI (Win32_VideoController).
+// XUONG_TEST_NO_NVIDIA=1: giả máy không có card (kiểm thử nhánh từ chối trên máy có card).
+function HasNvidiaGpu(): Boolean;
+var
+  Locator, Service, Items, Item: Variant;
+  I: Integer;
+  S: String;
+begin
+  Result := False;
+  if GetEnv('XUONG_TEST_NO_NVIDIA') = '1' then Exit;
+  if FileExists(ExpandConstant('{sys}\nvidia-smi.exe')) then
+  begin
+    Result := True;
+    Exit;
+  end;
+  try
+    Locator := CreateOleObject('WbemScripting.SWbemLocator');
+    Service := Locator.ConnectServer('.', 'root\CIMV2');
+    Items := Service.ExecQuery('SELECT Name, AdapterCompatibility FROM Win32_VideoController');
+    for I := 0 to Items.Count - 1 do
+    begin
+      Item := Items.ItemIndex(I);
+      S := '';
+      if not VarIsNull(Item.Name) then S := Item.Name;
+      if not VarIsNull(Item.AdapterCompatibility) then S := S + ' ' + Item.AdapterCompatibility;
+      if Pos('NVIDIA', Uppercase(S)) > 0 then
+      begin
+        Result := True;
+        Exit;
+      end;
+    end;
+  except
+    Log('Không đọc được danh sách card đồ hoạ: ' + GetExceptionMessage);
+  end;
+end;
+
+function NoNvidiaMsg(): String;
+begin
+  Result := 'Máy này không có card đồ hoạ NVIDIA. Phần sửa video tự quay cần card NVIDIA nên không cài được trên máy này.';
 end;
 
 // Chặn cài đè bản cũ lên bản mới (bẫy TW #41)
@@ -304,6 +355,14 @@ var
   F: Integer;
 begin
   Result := True;
+  // cài im lặng: không mở hộp (MsgBox không bị /SUPPRESSMSGBOXES tắt → treo) — PrepareToInstall dừng cài + ghi lỗi
+  if (CurPageID = wpSelectTasks) and not WizardSilent and WizardIsTaskSelected('tuquay') then
+    if not HasNvidiaGpu() then
+    begin
+      MsgBox(NoNvidiaMsg() + NL + NL + 'Bỏ chọn mục "Cài thêm phần sửa video tự quay" để tiếp tục.', mbCriticalError, MB_OK);
+      Result := False;
+      Exit;
+    end;
   if CurPageID = wpSelectDir then
   begin
     Err := DiskError(WizardDirValue);
@@ -324,6 +383,9 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := DiskError(ExpandConstant('{app}'));
+  if Result = '' then
+    if WizardIsTaskSelected('tuquay') then
+      if not HasNvidiaGpu() then Result := NoNvidiaMsg();
 end;
 
 // Thư mục mặc định: ổ (không phải ổ hệ thống) còn nhiều chỗ trống nhất, tối thiểu MIN_DISK_GB; không có thì ổ hệ thống.

@@ -10,12 +10,12 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { ROOT, PRESETS, brandOf, dirs, readJSON, writeJSON } from './lib.mjs';
 import { runLumreelsJob, muxLumreels, musicOf } from './lumreels.mjs';
-import { lumreelsDir } from './output.mjs';
+import { lumreelsDir, lemoLibDir } from './output.mjs';
 import * as tq from './tu-quay.mjs';
 
 export const ENGINES = ['remotion', 'lumreels', 'lemo', 'edit'];
 export const LUMREELS_DIR = lumreelsDir();
-export const LEMO_LIB = process.env.LEMO_LIB || path.join(os.homedir(), 'lemo-opuscar');
+export const LEMO_LIB = lemoLibDir();
 export const MY_STYLES = process.env.LEMO_MY_STYLES || path.join(os.homedir(), 'lemo-my-styles');
 const REPO = ROOT;
 

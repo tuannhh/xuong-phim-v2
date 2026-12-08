@@ -1,8 +1,8 @@
 # Buoc cuoi cua bo cai XuongPhimV2-Setup.exe (va loi tat "Xuong phim v2 - cai lai thanh phan"). Chay lai bao nhieu lan cung duoc.
 # Moi viec nam o tools/windows/after-install.mjs (chay bang Node di kem). File nay chi ASCII: PowerShell 5.1 doc file khong BOM theo ANSI.
 #   -FromInstaller  bo cai goi: xong thi tu dong sau 10 giay, loi thi cho bam Enter
-#   -Autostart -LumReels -LumEdit -Lemo   tuy chon da tick trong bo cai
-param([switch]$FromInstaller, [switch]$Autostart, [switch]$LumReels, [switch]$LumEdit, [switch]$Lemo)
+#   -Autostart -TuQuay   tuy chon da tick trong bo cai (TuQuay = phan sua video tu quay, chi may co card NVIDIA)
+param([switch]$FromInstaller, [switch]$Autostart, [switch]$TuQuay)
 $ErrorActionPreference = 'Continue'
 $Root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 Set-Location $Root
@@ -13,9 +13,7 @@ $node = Join-Path $Root 'runtime\node\node.exe'
 if (-not (Test-Path $node)) { $node = 'node' }
 $a = @('tools\windows\after-install.mjs')
 if ($Autostart) { $a += '--autostart' }
-if ($LumReels) { $a += '--lumreels' }
-if ($LumEdit) { $a += '--lumedit' }
-if ($Lemo) { $a += '--lemo' }
+if ($TuQuay) { $a += '--tu-quay' }
 & $node @a
 $ok = $LASTEXITCODE -eq 0
 if (-not $ok) { Write-Host "`nCon muc chua xong. Sua theo dong X o tren roi chay lai: menu Start > Xuong phim v2 - cai lai thanh phan" -ForegroundColor Yellow }

@@ -14,7 +14,9 @@
 //   - VieNeu-TTS (ghim VIENEU_REF) mang theo được: mã nguồn + Python riêng (.python) + thư viện → VieNeu-TTS;
 //   - model giọng đọc (tải bằng chính VieNeu đó rồi đọc thử một câu qua tools/tts-vi) → hf-cache.
 // KHÔNG kèm: series/phim của người dùng, cấu hình/khoá (config.env, ~/.config), Claude Code (phần mềm của Anthropic — setup cài bằng
-// npm đi kèm vào runtime\claude lúc cài), LumReels và thư viện lemo (bộ cài có tuỳ chọn tải về lúc cài).
+// npm đi kèm vào runtime\claude lúc cài), thư viện lemo-opuscar (tài liệu CC BY-NC: không phân phối lại — setup tải từ nguồn gốc
+// lúc cài), phần sửa video tự quay của LumReels (~6 GB, tuỳ chọn lúc cài, chỉ máy có card NVIDIA).
+// Kèm thêm: phong cách hình dựng sẵn = LumReels (MIT, ghim LUM_REF) + thư viện + trình duyệt dựng hình riêng → lumreels.
 // Phần tải về giữ ở <build>\cache, lần sau chỉ tải lại khi có bản mới. Cần trên máy build: Inno Setup 6, git, uv, pnpm.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -33,6 +35,9 @@ const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf
 const VIENEU_REPO = 'https://github.com/pnnbao97/VieNeu-TTS.git';
 const VIENEU_REF = '6566468cf14974807050495036ab75cd041143f7'; // = 6566468 (VieNeu 3.8.5), như tools/tts-vi/install.*
 const PNPM_VER = '9.15.9';
+// phong cách hình dựng sẵn: LumReels (MIT) bản v0.3.0 — đúng bản đã chạy thử với xưởng trên máy gốc
+const LUM_REPO = 'https://github.com/lumtekvn/lumreels.git';
+const LUM_REF = 'da4c683292a8bc37acbee4e4faffe7ccd9099bb1';
 const PY_VER = '3.12';
 const log = (m) => console.log(m);
 const die = (m) => { console.error(`Lỗi: ${m}`); process.exit(1); };
@@ -231,6 +236,66 @@ async function model(vdir) {
   return home;
 }
 
+/** chép thư mục, bỏ nhật ký Chrome ghi trong lúc chạy */
+const copyDir = (a, b) => fs.cpSync(a, b, { recursive: true, filter: (s) => !/debug\.log$/i.test(s) });
+/** tìm file theo tên trong cây thư mục */
+function findFile(root, name) {
+  if (!fs.existsSync(root)) return null;
+  for (const e of fs.readdirSync(root, { withFileTypes: true })) {
+    const p = path.join(root, e.name);
+    if (e.isFile() && e.name.toLowerCase() === name) return p;
+    if (e.isDirectory()) { const r = findFile(p, name); if (r) return r; }
+  }
+  return null;
+}
+
+/** Phong cách hình dựng sẵn = LumReels (MIT) đúng LUM_REF, dựng sẵn để chạy ngay ở <thư mục cài>\lumreels → cache/lumreels-<ref>:
+ *  mã nguồn (bỏ .git: bản kèm không tự cập nhật), thư viện (npm ci bằng Node đi kèm, postinstall chép font/vendor),
+ *  trình duyệt dựng hình của HyperFrames (.browser, trỏ bằng .xuong-browser.json — máy cài không cần Google Chrome, tools/lumreels-run.mjs),
+ *  rồi bật thử máy chủ LumReels một lần. Phần sửa video tự quay (edit/.venv, ~6 GB) KHÔNG kèm: tuỳ chọn lúc cài. */
+async function lumreels(nodeDir) {
+  const dir = path.join(CACHE, `lumreels-${LUM_REF.slice(0, 7)}`);
+  const exeOf = () => { try { return path.join(dir, JSON.parse(fs.readFileSync(path.join(dir, '.xuong-browser.json'), 'utf8')).exe); } catch { return null; } };
+  const ready = () => ['server/server.mjs', 'node_modules/hyperframes/package.json', 'engine/vendor/gsap.min.js', 'LICENSE'].every((f) => fs.existsSync(path.join(dir, f))) && fs.existsSync(exeOf() ?? '');
+  const npm = path.join(nodeDir, 'node_modules/npm/bin/npm-cli.js');
+  const env = { ...process.env, PATH: `${nodeDir}${path.delimiter}${process.env.PATH}`, LUMREELS_SKIP_UPDATE: '1' };
+  if (ready()) log(`Phong cách dựng sẵn (LumReels ${LUM_REF.slice(0, 7)}): đã có trong cache`);
+  else {
+    fs.rmSync(dir, { recursive: true, force: true });
+    log(`Tải LumReels ${LUM_REF.slice(0, 7)} (MIT)…`);
+    await mustRun('git', ['clone', '--quiet', '--filter=blob:none', '--no-checkout', LUM_REPO, dir]);
+    await mustRun('git', ['-C', dir, 'checkout', '--quiet', LUM_REF]);
+    fs.rmSync(path.join(dir, '.git'), { recursive: true, force: true });
+    log('Thư viện LumReels (npm ci, 2–5 phút)…');
+    await mustRun(path.join(nodeDir, 'node.exe'), [npm, 'ci', '--no-fund', '--no-audit'], { cwd: dir, env, quiet: true });
+    // trình duyệt HyperFrames tải vào một "thư mục nhà" tạm (HyperFrames đặt ở ~/.cache/hyperframes) rồi chép vào .browser
+    const home = path.join(CACHE, `lumreels-home-${LUM_REF.slice(0, 7)}`);
+    fs.mkdirSync(home, { recursive: true });
+    log('Trình duyệt dựng hình của HyperFrames…');
+    await mustRun(path.join(nodeDir, 'node.exe'), ['node_modules/hyperframes/bin/hyperframes.mjs', 'browser', 'ensure'], { cwd: dir, env: { ...env, USERPROFILE: home, HOME: home }, quiet: true });
+    const exe = findFile(path.join(home, '.cache'), 'chrome-headless-shell.exe');
+    if (!exe) throw new Error('HyperFrames chưa tải được trình duyệt dựng hình');
+    copyDir(path.dirname(exe), path.join(dir, '.browser', path.basename(path.dirname(exe))));
+    fs.writeFileSync(path.join(dir, '.xuong-browser.json'), JSON.stringify({ exe: path.relative(dir, path.join(dir, '.browser', path.basename(path.dirname(exe)), 'chrome-headless-shell.exe')).split(path.sep).join('/'), from: path.relative(home, exe).split(path.sep).join('/') }, null, 1));
+    fs.rmSync(home, { recursive: true, force: true });
+    if (!ready()) throw new Error('LumReels dựng xong nhưng thiếu file');
+  }
+  // bật thử máy chủ LumReels (cổng riêng) bằng Node đi kèm + trình duyệt kèm theo
+  const port = 4498;
+  const p = spawn(path.join(nodeDir, 'node.exe'), ['server/server.mjs'], { cwd: dir, windowsHide: true, stdio: 'ignore', env: { ...env, PORT: String(port), HYPERFRAMES_BROWSER_PATH: exeOf(), CHROME_PATH: exeOf() } });
+  let up = false;
+  for (let i = 0; i < 60 && !up; i++) {
+    await new Promise((r) => setTimeout(r, 1000));
+    try { up = (await fetch(`http://127.0.0.1:${port}/api/version`, { signal: AbortSignal.timeout(2000) })).ok; } catch {}
+  }
+  p.kill();
+  if (!up) throw new Error('Máy chủ LumReels kèm theo không bật được');
+  log(`Phong cách dựng sẵn: LumReels ${LUM_REF.slice(0, 7)} chạy được (${sizeMB(dir)} MB, trình duyệt ${path.basename(path.dirname(exeOf()))})`);
+  return dir;
+}
+
+const lumStyles = (dir) => { try { return JSON.parse(fs.readFileSync(path.join(dir, 'templates', 'catalog.json'), 'utf8')).length; } catch { return 140; } };
+
 /** Thư viện Node trong stage: pnpm hoisted (phẳng, không symlink) + trình duyệt render Remotion. Trả bản Remotion. */
 async function nodeModules() {
   log('Thư viện Node (pnpm install --frozen-lockfile, node-linker=hoisted)…');
@@ -291,10 +356,11 @@ for (const [d, re] of [['assets/fonts', /\.woff2$|^fonts-inline\.json$/], ['asse
 if (fs.existsSync(path.join(APP, 'tools/tts-vi/config.env'))) die('config.env lọt vào stage — kiểm tra .gitignore');
 log(`Mã nguồn + font + SFX: ${n} file`);
 
-let rv, nd, pn, mg, ff, uvr, av, vdir, hf;
+let rv, nd, pn, mg, ff, uvr, av, vdir, hf, lum;
 try {
   rv = await nodeModules();
   nd = await nodeRuntime();
+  lum = await lumreels(nd.dir);
   pn = await pnpmRuntime(nd.dir);
   mg = await minGit();
   ff = await ffmpeg();
@@ -311,8 +377,9 @@ const defs = {
   FfmpegSrc: ff.dir, FfmpegVer: ff.ver, UvSrc: uvr.dir, UvVer: uvr.ver,
   AppVenvSrc: path.join(av, '.venv'), AppPySrc: path.join(av, '.python'),
   VieneuSrc: vdir, VieneuRef: VIENEU_REF.slice(0, 7), HfSrc: path.join(hf, 'hub'),
+  LumSrc: lum, StyleCount: `${Math.floor(lumStyles(lum) / 10) * 10}+`,
 };
-log(`Đóng gói bằng Inno Setup (nén lzma2, 10–25 phút)… stage ${sizeMB(APP)} MB + VieNeu ${sizeMB(vdir)} MB + model ${sizeMB(hf)} MB`);
+log(`Đóng gói bằng Inno Setup (nén lzma2, 10–25 phút)… stage ${sizeMB(APP)} MB + VieNeu ${sizeMB(vdir)} MB + model ${sizeMB(hf)} MB + phong cách ${sizeMB(lum)} MB`);
 const r = spawnSync(iscc, ['/Qp', ...Object.entries(defs).map(([k, v]) => `/D${k}=${v}`), path.join(ROOT, 'installer', 'xuong-phim-v2.iss')], { stdio: 'inherit' });
 if (r.status !== 0) die('ISCC lỗi.');
 fs.rmSync(STAGE, { recursive: true, force: true });

@@ -5,8 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { ROOT } from './lib.mjs';
 import { isMain } from './platform.mjs';
+import { lemoLibDir } from './output.mjs';
 
-export function buildLemoStyles(lib = process.env.LEMO_LIB || path.join(os.homedir(), 'lemo-opuscar')) {
+export function buildLemoStyles(lib = lemoLibDir()) {
   const dir = path.join(lib, 'styles');
   if (!fs.existsSync(dir)) throw new Error(`không thấy thư viện lemo-opuscar ở ${lib}`);
   const list = fs.readdirSync(dir)
