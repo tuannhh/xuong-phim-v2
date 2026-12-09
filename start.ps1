@@ -6,11 +6,19 @@ Set-Location $ROOT
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $port = if ($env:PORT) { $env:PORT } else { '4730' }
 $url = "http://localhost:$port"
+# hỏi thử máy chủ bằng 127.0.0.1, KHÔNG bằng localhost: máy chủ chỉ nghe IPv4, còn PowerShell 5.1 thử ::1 trước và hết giờ
+# (2 giây) → tưởng chưa mở, bật thêm bản thứ hai rồi treo (bẫy 42). Trình duyệt thì tự lùi về IPv4 nên mở $url vẫn được.
+$api = "http://127.0.0.1:$port"
 function Say($m) { Write-Host ""; Write-Host "> $m" -ForegroundColor Yellow }
 function Job-Status {
-  try { (Invoke-RestMethod "$url/api/job" -TimeoutSec 2).job.status } catch { $null }
+  try { (Invoke-RestMethod "$api/api/job" -TimeoutSec 3).job.status } catch { $null }
 }
-function Server-Up { try { $null = Invoke-RestMethod "$url/api/job" -TimeoutSec 2; $true } catch { $false } }
+function Server-Up { try { $null = Invoke-RestMethod "$api/api/job" -TimeoutSec 3; $true } catch { $false } }
+# lối tắt chạy cửa sổ thu nhỏ: báo lỗi bằng hộp thoại (chờ Enter trong cửa sổ thu nhỏ = người dùng không thấy gì)
+function Show-Error($m) {
+  try { Add-Type -AssemblyName System.Windows.Forms; [void][System.Windows.Forms.MessageBox]::Show($m, 'Xưởng phim v2', 'OK', 'Error') }
+  catch { Write-Host $m; Read-Host 'Enter để đóng' | Out-Null }
+}
 
 # Cổng đang bận: Xưởng phim đã mở sẵn (có thể đang dựng dở — không dừng nó)
 if (Server-Up) {
@@ -30,7 +38,11 @@ if (Test-Path $bundledNode) {
   Start-Process -FilePath $bundledNode -ArgumentList 'tools/web/server.mjs' -WorkingDirectory $ROOT -WindowStyle Hidden `
     -RedirectStandardOutput (Join-Path $logDir 'xuong-phim-v2.log') -RedirectStandardError (Join-Path $logDir 'xuong-phim-v2.err.log')
   for ($i = 0; $i -lt 60 -and -not (Server-Up); $i++) { Start-Sleep -Milliseconds 500 }
-  if (Server-Up) { Start-Process $url } else { Write-Host "Xưởng phim chưa mở được — xem $logDir\xuong-phim-v2.err.log"; Read-Host 'Enter để đóng' | Out-Null; exit 1 }
+  if (Server-Up) { Start-Process $url } else {
+    $why = (@(Get-Content (Join-Path $logDir 'xuong-phim-v2.err.log') -Tail 5 -Encoding UTF8 -ErrorAction SilentlyContinue) + @(Get-Content (Join-Path $logDir 'xuong-phim-v2.log') -Tail 3 -Encoding UTF8 -ErrorAction SilentlyContinue)) -join "`n"
+    Show-Error "Xưởng phim chưa mở được.`n`n$why`n`nNhật ký: $logDir"
+    exit 1
+  }
   exit 0
 }
 & node tools/doctor.mjs | Out-Null
