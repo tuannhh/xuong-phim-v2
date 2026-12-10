@@ -4,12 +4,16 @@
 // Phần cần sáng tác (kế hoạch, kịch bản, sửa theo góp ý) giao cho Claude Code chạy ngầm (`claude -p`, skill series — "Chế độ form").
 // Phần máy móc (voice → timing → trộn âm → render) chạy thẳng `tools/ep.mjs`, không cần Claude.
 // Nghe ở 127.0.0.1; mọi lệnh ghi yêu cầu header x-xuong để trang web khác không gọi lén được. Bot Telegram: telegram.mjs.
+import '../win-hide.mjs'; // Windows: tiến trình con mặc định ẩn cửa sổ (bẫy TW #44) — phải là import đầu tiên
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
-import { IS_WIN, isMain, spawnBin } from '../platform.mjs';
+import crypto from 'node:crypto';
+import { IS_WIN, isMain, spawnBin, ttsVi } from '../platform.mjs';
+import * as dict from '../dictionary.mjs';
+import * as updater from '../updater.mjs';
 import { FORMATS, PRESETS, ROOT, markBrief, readJSON, renderDrift, writeJSON } from '../lib.mjs';
 import { HAIRS, KINDS, MASCOTS, SETS, allHairs } from '../../shared/catalog.mjs';
 import { WM_DEFAULT, cleanWatermark } from '../../shared/watermark.mjs';
@@ -308,7 +312,7 @@ const cloneSeries = (from, f) => {
 // ───────── công việc chạy nền (mỗi lúc một việc)
 let job = null;
 let seq = 0;
-const LABEL = { plan: 'Lập kế hoạch', 'plan-add': 'Lập kế hoạch tập thêm', script: 'Viết kịch bản + storyboard', fix: 'Sửa theo góp ý', render: 'Dựng phim', voicefix: 'Chỉ sửa giọng', music: 'Đổi nhạc nền', characters: 'Vẽ bảng nhân vật', upload: 'Đẩy lên Google Drive', storyboard: 'Vẽ lại storyboard', 'try-lemo': 'Xem thử phong cách lemo', 'my-style': 'Viết phong cách của tôi', revise: 'Sửa video bằng lời' };
+const LABEL = { plan: 'Lập kế hoạch', 'plan-add': 'Lập kế hoạch tập thêm', script: 'Viết kịch bản + storyboard', fix: 'Sửa theo góp ý', render: 'Dựng phim', voicefix: 'Chỉ sửa giọng', music: 'Đổi nhạc nền', characters: 'Vẽ bảng nhân vật', upload: 'Đẩy lên Google Drive', storyboard: 'Vẽ lại storyboard', 'try-lemo': 'Xem thử phong cách lemo', 'my-style': 'Viết phong cách của tôi', revise: 'Sửa video bằng lời', update: 'Cập nhật Xưởng phim' };
 const logLine = (j, s) => {
   for (const part of String(s).split(/\r?\n|\r/)) {
     const t = part.replace(/\s+$/, '');
@@ -523,6 +527,65 @@ const approveScripts = (slug, nums, ok = true) => {
 };
 const hasScript = (slug, n) => (readJSON(path.join(seriesDir(slug), 'episodes', epId(n), 'episode.json'), null)?.scenes?.length ?? 0) > 0;
 const busyNow = () => job?.status === 'running' || job?.status === 'stopping';
+// bản đang CHẠY (đọc lúc mở máy chủ) — package.json có thể đã bị thay khi đang cập nhật; /api/health phải báo bản đang chạy
+const VERSION = updater.currentVersion();
+// ───── cập nhật: một việc như các việc khác (hiện nhật ký trên trang); chỉ khi không có việc chạy và hàng đợi trống
+const idleForUpdate = () => !busyNow() && queue.size === 0;
+const startUpdate = () => {
+  if (!idleForUpdate()) throw Object.assign(new Error('Đang có việc chạy hoặc còn tập trong hàng đợi — đợi xong rồi cập nhật.'), { code: 409 });
+  return startTask({ action: 'update' }, async (j) => {
+    const r = await updater.apply({ log: (t) => logLine(j, t), signal: j.abort.signal, idle: () => queue.size === 0 });
+    j.summary = `Đang chuyển sang bản ${r.to} — Xưởng phim tự mở lại sau 10–30 giây, rồi tải lại trang.`;
+  });
+};
+// tự kiểm tra 20 giây sau khi mở rồi 6 giờ một lần (nếu bật); có bản mới: báo Telegram một lần, hoặc tự cài khi xưởng rảnh 10 phút (nếu bật)
+let updNotified = '', updAsked = 0;
+const updateTick = async () => {
+  const st = updater.settings();
+  if (!st.auto || updater.mode() !== 'release') return;
+  // hỏi GitHub 6 giờ một lần; giữa các lần chỉ xem lại kết quả cũ (để tự cài khi xưởng vừa rảnh)
+  const ask = Date.now() - updAsked > 6 * 3600e3;
+  if (ask) updAsked = Date.now();
+  const s = ask ? await updater.check({ fresh: true }).catch(() => null) : updater.status();
+  if (!s?.available) return;
+  const quiet = idleForUpdate() && (!job?.ended || Date.now() - job.ended > 10 * 60e3);
+  // bản này đã cài hỏng (tự trả lại bản cũ) → không tự cài lại vòng lặp; người dùng vẫn bấm tay được
+  const failedBefore = s.last && !s.last.ok && s.last.to === s.latest;
+  if (st.autoApply && s.canApply && quiet && !failedBefore) { try { startUpdate(); return; } catch { /* lần sau */ } }
+  if (updNotified !== s.latest) { updNotified = s.latest; tg.send(`Xưởng phim có bản mới ${s.latest} (đang dùng ${s.current}).${s.canApply ? (st.autoApply ? ' Sẽ tự cài khi xưởng rảnh.' : ' Vào Thiết lập › Cập nhật để cài.') : ` ${s.reason ?? ''}`}`).catch(() => {}); }
+};
+// Nghe thử một câu (trang Từ điển): VieNeu đọc lời đã chuẩn hoá theo từ điển đang soạn → ~/.config/xuong-phim-v2/nghe-thu/<băm>/l.wav.
+// Mỗi lúc một câu, không chạy khi đang có việc (VieNeu dùng chung CPU/GPU với lần dựng).
+const LISTEN_DIR = path.join(output.CONF_DIR, 'nghe-thu');
+let listening = false;
+const listenLine = async ({ text, entries, voice }) => {
+  const { say } = dict.preview(text, entries ?? dict.entries());
+  if (!say) throw Object.assign(new Error('Nhập câu cần nghe thử.'), { code: 400 });
+  const v = typeof voice === 'string' && VIENEU[voice] ? voice : undefined;
+  const key = crypto.createHash('sha1').update(`${say}|${v ?? ''}`).digest('hex').slice(0, 16);
+  const dir = path.join(LISTEN_DIR, key), wav = path.join(dir, 'l.wav');
+  const out = { say, url: `/api/dictionary/audio/${key}.wav` };
+  if (fs.existsSync(wav)) return out;
+  if (busyNow()) throw Object.assign(new Error('Đang có việc chạy — nghe thử sau khi việc xong.'), { code: 409 });
+  if (listening) throw Object.assign(new Error('Đang đọc câu trước, đợi vài giây.'), { code: 409 });
+  const tts = ttsVi();
+  if (!tts) throw Object.assign(new Error('Máy chưa có bộ đọc giọng VieNeu (tts-vi).'), { code: 503 });
+  listening = true;
+  try {
+    // dọn bớt: giữ 40 câu gần nhất
+    try { const old = fs.readdirSync(LISTEN_DIR).map((n) => ({ n, t: fs.statSync(path.join(LISTEN_DIR, n)).mtimeMs })).sort((a, b) => b.t - a.t).slice(40); for (const o of old) fs.rmSync(path.join(LISTEN_DIR, o.n), { recursive: true, force: true }); } catch {}
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'lines.json'), JSON.stringify([{ id: 'l', text: say, ...(v ? { voice: v } : {}), gemini_voice: 'Kore' }]));
+    const code = await new Promise((ok) => {
+      const ch = spawn(tts.cmd, [...tts.pre, '--lines', path.join(dir, 'lines.json'), '-d', dir], { stdio: 'ignore', windowsHide: true });
+      const t = setTimeout(() => ch.kill(), 240000);
+      ch.on('error', () => { clearTimeout(t); ok(-1); });
+      ch.on('exit', (c) => { clearTimeout(t); ok(c); });
+    });
+    if (code !== 0 || !fs.existsSync(wav)) { fs.rmSync(dir, { recursive: true, force: true }); throw new Error('VieNeu không đọc được câu này (xem Thiết lập › Kiểm tra máy).'); }
+    return out;
+  } finally { listening = false; }
+};
 const renderDir = (slug, n) => path.join('series', slug, 'episodes', epId(n));
 const engineOfEp = (slug, n) => engines.engineOf(readJSON(path.join(seriesDir(slug), 'bible.json'), {}), readJSON(path.join(ROOT, renderDir(slug, n), 'episode.json'), {}));
 const startRender = (slug, n, queued = false) => {
@@ -771,6 +834,11 @@ const handler = async (req, res) => {
       if (!file.startsWith(seriesDir(slug) + path.sep)) return fail(res, 403, 'ngoài thư mục series');
       return serveFile(req, res, file);
     }
+    if (req.method === 'GET' && p === '/api/health') return send(res, 200, { ok: true, version: VERSION, pid: process.pid });
+    // ───── Tự cập nhật từ GitHub Release (tools/updater.mjs) — token không bao giờ trả về trang
+    if (p === '/api/update' && req.method === 'GET') return send(res, 200, await updater.check({ fresh: url.searchParams.get('fresh') === '1' }));
+    if (p === '/api/update/settings' && req.method === 'PUT') { try { const st = updater.saveSettings(await readBody(req)); return send(res, 200, { settings: st, ...(await updater.check({ fresh: true })) }); } catch (e) { return fail(res, typeof e.code === 'number' ? e.code : 500, e.message); } }
+    if (p === '/api/update/apply' && req.method === 'POST') { try { return send(res, 200, { job: jobView(startUpdate()) }); } catch (e) { return fail(res, e.code ?? 409, e.message); } }
     if (req.method === 'GET' && p === '/api/meta')
       return send(res, 200, {
         themes: Object.entries(PRESETS).map(([id, t]) => ({ id, bg: t.bg, fg: t.fg, accent: t.accent, accent2: t.accent2, card: t.card })),
@@ -853,6 +921,20 @@ const handler = async (req, res) => {
       if (job?.status === 'running') { job.status = 'stopping'; job.child?.kill('SIGTERM'); job.abort?.abort(); }
       return send(res, 200, { ok: true });
     }
+    // ───── Từ điển cách đọc dùng chung (tools/dictionary.mjs, trang #/tu-dien)
+    if (p.startsWith('/api/dictionary')) {
+      try {
+        if (p === '/api/dictionary' && req.method === 'GET') return send(res, 200, { ...dict.info(), builtin: dict.builtin() });
+        if (p === '/api/dictionary' && req.method === 'PUT') return send(res, 200, dict.save((await readBody(req)).entries));
+        if (p === '/api/dictionary/merge' && req.method === 'POST') return send(res, 200, dict.merge((await readBody(req)).entries));
+        if (p === '/api/dictionary/from-series' && req.method === 'GET') return send(res, 200, { entries: dict.fromSeries(SERIES) });
+        if (p === '/api/dictionary/preview' && req.method === 'POST') { const b = await readBody(req); return send(res, 200, dict.preview(b.text, b.entries ?? dict.entries())); }
+        if (p === '/api/dictionary/listen' && req.method === 'POST') { const b = await readBody(req); return send(res, 200, await listenLine(b)); }
+        const m = /^\/api\/dictionary\/audio\/([0-9a-f]{16})\.wav$/.exec(p);
+        if (m && req.method === 'GET') return serveFile(req, res, path.join(LISTEN_DIR, m[1], 'l.wav'));
+      } catch (e) { return fail(res, typeof e.code === 'number' ? e.code : 500, e.message); }
+      return fail(res, 404, 'không có');
+    }
     if (p === '/api/doctor' && req.method === 'GET') return send(res, 200, doctorChecks());
     if (p === '/api/brand/misa-logo.svg' && req.method === 'GET') return serveFile(req, res, path.join(ROOT, 'assets/brand/misa-logo.svg'));
     // Thiết lập AI: công cụ + model/effort từng vai trò (lưu theo máy, ngoài repo)
@@ -897,7 +979,7 @@ const handler = async (req, res) => {
       let dir = output.outputDir();
       if (b.slug && SLUG.test(b.slug)) { const bible = readJSON(path.join(seriesDir(b.slug), 'bible.json'), null); if (bible) dir = output.seriesOutputDir(bible.name || b.slug); }
       fs.mkdirSync(dir, { recursive: true });
-      spawn(IS_WIN ? 'explorer.exe' : process.platform === 'darwin' ? 'open' : 'xdg-open', [dir], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
+      spawn(IS_WIN ? 'explorer.exe' : process.platform === 'darwin' ? 'open' : 'xdg-open', [dir], { detached: true, stdio: 'ignore', windowsHide: false }).on('error', () => {}).unref();
       return send(res, 200, { ok: true, dir: output.displayPath(dir) });
     }
     // đăng phim lên mạng xã hội (social.mjs) — chỉ khi người dùng bấm Đăng / tự đặt lịch
@@ -1243,6 +1325,7 @@ export function main() {
     if (process.env.XUONG_BOOT) tg.bootNotice();
     // máy có LumReels mà chưa mở: bật sẵn để thư viện phong cách + dựng LumReels / video tự quay dùng được ngay
     if (!process.env.XUONG_SERIES_DIR) ensureLumreels().catch(() => {});
+    if (!process.env.XUONG_SERIES_DIR) { setTimeout(() => updateTick().catch(() => {}), 20000); setInterval(() => updateTick().catch(() => {}), 30 * 60e3).unref(); }
   });
   let waiting = false;
   server.on('error', (e) => {

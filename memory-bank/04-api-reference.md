@@ -106,3 +106,21 @@ tts-vi …                           xem tools/tts-vi/README.md
 | GET | `/api/try/video/:jobId` | phát clip thử (chuyển tiếp `Range` tới LumReels) — chỉ id có trong lượt đã lưu |
 | POST | `/api/series/:slug/jobs` `{ action: "music", episode, music }` | đổi nhạc nền tập LumReels: ghi `episodes/epNN/nhac.json` → `tools/ep.mjs <dir> music` (dùng lại hình, ~10 s) |
 Brief: `engine`, `look`, `voiceMode` (`style` mặc định / `narrator` / `dialogue` / `none`), `brandCard` (`none`/`outro`/`both`), `brandLogo` (`misa` mặc định hoặc tên logo riêng `logo-*` trong `series/<slug>/assets/`, tải qua `POST /api/series/:slug/asset?kind=logo`), `lumMusic`, `visualNotes`. Bible: `engine`, `style`, `voiceMode` / `voiceGender` / `voiceTone` / `voicePace` (giọng đã quy đổi theo phong cách — remotion luôn hội thoại), `brandCard`, `brandLogo`, `lumMusic`, `visualNotes`. Tập: `episode.style` (tuỳ chọn, cùng động cơ), `nhac.json`. Trước mỗi việc AI máy chủ ghi `series/<slug>/.studio/phong-cach.md` (LumReels: nguyên bản hướng dẫn mẫu; lemo: trỏ tới STYLE.md trên máy).
+
+## v2 — Từ điển đọc + tự cập nhật (2026-12-10)
+
+| Phương thức | Đường dẫn | Mô tả |
+|---|---|---|
+| GET | `/api/dictionary` | từ điển chung của máy (`~/.config/xuong-phim-v2/tu-dien.json`, `tools/dictionary.mjs`) + từ có sẵn (`tools/tts/lexicon.json`) |
+| PUT | `/api/dictionary` | `{ entries:[{src, say}] }` — thay cả danh sách (≤ 2000, src ≤ 60, say ≤ 120 ký tự, không trùng) |
+| POST | `/api/dictionary/merge` | gộp thêm (trùng thì mục mới thắng) |
+| GET | `/api/dictionary/from-series` | cách đọc riêng đang có trong bible/episode các series mà từ điển chưa có |
+| POST | `/api/dictionary/preview` | `{ text, entries? }` → `{ say, warnings }` (chuẩn hoá như lúc lồng tiếng, gồm cả dòng đang sửa chưa lưu) |
+| POST | `/api/dictionary/listen` | `{ text, entries?, voice? }` → đọc thử bằng tts-vi (một lượt một lúc, 409 khi máy đang có việc) → `{ say, url }` |
+| GET | `/api/dictionary/audio/<16 hex>.wav` | file nghe thử (giữ 40 file gần nhất ở `CONF_DIR/nghe-thu`) |
+| GET | `/api/health` | `{ ok, version, pid }` — số bản đọc LÚC MỞ máy chủ (bộ cập nhật dùng để biết bản mới đã chạy) |
+| GET | `/api/update?fresh=1` | tình trạng cập nhật (`tools/updater.mjs`): current, latest, available, canApply, reason, needModules, size, notes, settings (`hasToken`, không bao giờ trả token), last (kết quả lần cập nhật trước) |
+| PUT | `/api/update/settings` | `{ auto?, autoApply?, repo?, token? }` — token rỗng = xoá |
+| POST | `/api/update/apply` | việc máy chủ `update`: tải + kiểm SHA-256 + giải nén → mở `apply-update.mjs` ngoài cây tiến trình → máy chủ tắt; 409 khi đang có việc hoặc hàng đợi còn tập |
+
+Thứ tự ưu tiên cách đọc khi lồng tiếng: `pronounce` của tập › của series (bible) › từ điển chung › `lexicon.json`.

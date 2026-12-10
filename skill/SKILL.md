@@ -58,7 +58,7 @@ Với mỗi tập được duyệt (nhiều tập → có thể chia subagent/so
 ## 3. Sản xuất → DUYỆT 3
 
 `pnpm ep <dir> all` (= voice → timing → audio → render; chạy nền vì vài phút). Từng bước khi cần:
-- `voice` — tts-vi (VieNeu local → Gemini API key → Gemini Agent Platform tự chuyển). Chỉ đọc câu mới/đổi; `--force` đọc lại. Lời đọc tự chuẩn hoá (MISA → mi xa, số, ngày, viết tắt); đọc sai từ → thêm vào `bible.pronounce` hoặc `"say"` cho câu đó.
+- `voice` — tts-vi (VieNeu local → Gemini API key → Gemini Agent Platform tự chuyển). Chỉ đọc câu mới/đổi; `--force` đọc lại. Lời đọc tự chuẩn hoá (MISA → mi xa, số, ngày, viết tắt); đọc sai từ → thêm vào `bible.pronounce` hoặc `"say"` cho câu đó. Người dùng còn có **từ điển chung** (trang Từ điển, `~/.config/xuong-phim-v2/tu-dien.json`) áp cho mọi series: thứ tự ưu tiên `episode.pronounce` › `bible.pronounce` › từ điển chung › `tools/tts/lexicon.json`.
 - Muốn so giọng: `pnpm ep <dir> all --gemini` → `out/<id>-gemini.mp4`.
 - `timing` — thời gian thật theo voice, phụ đề, SFX tự động, `out/<id>.srt`.
 - `audio` — nhạc nền (tự sáng tác theo mood, hoặc nhạc người dùng tải lên / chỉ đường dẫn khi `bible.music.source = "file"` — mỗi tập một bài xoay vòng, tự lặp; âm lượng `bible.music.volume` 0–0,3) tự hạ khi có lời + SFX + voice → −14 LUFS; độ mở miệng nhân vật.

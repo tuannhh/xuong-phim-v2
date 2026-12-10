@@ -26,6 +26,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { ROOT, which, spawnBin, TAR, relocateVenv } from '../platform.mjs';
+import { lockHash } from '../updater.mjs';
 
 const OUT = path.resolve(process.env.XUONG_BUILD_DIR || 'D:\\xuong-phim-v2-build');
 const STAGE = path.join(OUT, 'stage');
@@ -354,6 +355,26 @@ for (const [d, re] of [['assets/fonts', /\.woff2$|^fonts-inline\.json$/], ['asse
   for (const f of fs.readdirSync(src).filter((x) => re.test(x))) { fs.mkdirSync(path.join(APP, d), { recursive: true }); fs.copyFileSync(path.join(src, f), path.join(APP, d, f)); n++; }
 }
 if (fs.existsSync(path.join(APP, 'tools/tts-vi/config.env'))) die('config.env lọt vào stage — kiểm tra .gitignore');
+// thư viện C++ mới của Microsoft cho VieNeu/onnxruntime (bẫy TW #58): bản được phép phân phối kèm ứng dụng trong Redist của
+// Visual Studio Build Tools → tools/py/vcrt (tts_vi.py nạp trước numpy/onnxruntime). Không có thì dừng: máy có VC++ cũ sẽ lỗi DLL.
+{
+  const pf86 = process.env['ProgramFiles(x86)'] ?? 'C:/Program Files (x86)';
+  const roots = [path.join(pf86, 'Microsoft Visual Studio'), path.join(process.env.ProgramFiles ?? 'C:/Program Files', 'Microsoft Visual Studio')];
+  const found = [];
+  for (const r of roots) for (const ver of (fs.existsSync(r) ? fs.readdirSync(r) : [])) for (const ed of (fs.existsSync(path.join(r, ver)) ? fs.readdirSync(path.join(r, ver)) : [])) {
+    const msvc = path.join(r, ver, ed, 'VC', 'Redist', 'MSVC');
+    for (const v of (fs.existsSync(msvc) ? fs.readdirSync(msvc) : [])) {
+      const crt = path.join(msvc, v, 'x64', 'Microsoft.VC143.CRT');
+      if (fs.existsSync(path.join(crt, 'msvcp140.dll'))) found.push({ v, crt });
+    }
+  }
+  const best = found.sort((a, b) => b.v.localeCompare(a.v, 'en', { numeric: true }))[0];
+  if (!best) die('Không thấy bộ DLL Visual C++ (VC\\Redist\\MSVC\\<bản>\\x64\\Microsoft.VC143.CRT) — cài Visual Studio Build Tools 2022 trên máy build.');
+  const dst = path.join(APP, 'tools', 'py', 'vcrt');
+  fs.mkdirSync(dst, { recursive: true });
+  for (const f of ['vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll', 'msvcp140_1.dll', 'msvcp140_2.dll']) fs.copyFileSync(path.join(best.crt, f), path.join(dst, f));
+  log(`Thư viện Visual C++ ${best.v}: 5 DLL → tools/py/vcrt`);
+}
 log(`Mã nguồn + font + SFX: ${n} file`);
 
 let rv, nd, pn, mg, ff, uvr, av, vdir, hf, lum;
@@ -369,6 +390,39 @@ try {
   vdir = await vieneu(uvr.uv);
   hf = await model(vdir);
 } catch (e) { die(e.message); }
+
+// 1b. gói tự cập nhật (tools/updater.mjs): mã nguồn + danh sách file; node_modules riêng (chỉ tải khi pnpm-lock đổi); update.json.
+// .xuong-build.json: bản Node / VieNeu / LumReels đi kèm — bản mới đổi những thứ này thì máy phải dùng bộ cài đầy đủ.
+const lock = lockHash(path.join(APP, 'pnpm-lock.yaml'));
+fs.writeFileSync(path.join(APP, '.xuong-build.json'), `${JSON.stringify({ version, node: nd.ver, vieneu: VIENEU_REF.slice(0, 7), lumreels: LUM_REF.slice(0, 7), lockHash: lock, builtAt: new Date().toISOString() }, null, 1)}\n`);
+const appFiles = [];
+(function walk(d, rel = '') {
+  for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    const r2 = rel ? `${rel}/${e.name}` : e.name;
+    if (!rel && ['node_modules', 'series'].includes(e.name)) continue; // series mẫu chỉ đi theo bộ cài (máy có thể đã sửa)
+    if (e.isDirectory()) walk(path.join(d, e.name), r2);
+    else if (e.isFile()) appFiles.push(r2);
+  }
+})(APP);
+appFiles.push('.app-files.txt');
+fs.writeFileSync(path.join(APP, '.app-files.txt'), `${appFiles.sort().join('\n')}\n`);
+const appTar = path.join(OUT, `XuongPhimV2-app-${version}.tar.gz`);
+const modTar = path.join(OUT, `XuongPhimV2-modules-${lock.slice(0, 12)}.tar.gz`);
+const tarRun = (args, what) => { const x = spawnSync(TAR, args, { stdio: 'inherit', windowsHide: true }); if (x.status !== 0) die(`Nén ${what} lỗi.`); };
+log('Gói cập nhật: mã nguồn…');
+fs.rmSync(appTar, { force: true });
+// nén cả thư mục (truyền danh sách file thì tar.exe của Windows hỏng tên tiếng Việt — bẫy TW #34)
+tarRun(['-czf', appTar, '-C', APP, '--exclude', './node_modules', '--exclude', './series', '.'], 'gói mã nguồn');
+if (!fs.existsSync(modTar)) {
+  log('Gói cập nhật: thư viện (vài phút)…');
+  tarRun(['-czf', `${modTar}.part`, '-C', APP, 'node_modules'], 'gói thư viện');
+  fs.renameSync(`${modTar}.part`, modTar);
+} else log(`Gói thư viện ${path.basename(modTar)}: đã có (pnpm-lock không đổi)`);
+const asset = async (f) => ({ name: path.basename(f), size: fs.statSync(f).size, sha256: await sha256(f) });
+const manifest = { format: 1, version, lockHash: lock, build: { node: nd.ver, vieneu: VIENEU_REF.slice(0, 7), lumreels: LUM_REF.slice(0, 7) }, remotion: rv, minFrom: '2.1.0',
+  app: await asset(appTar), modules: { ...(await asset(modTar)), lockHash: lock } };
+fs.writeFileSync(path.join(OUT, 'update.json'), `${JSON.stringify(manifest, null, 1)}\n`);
+log(`Gói cập nhật: ${manifest.app.name} (${(manifest.app.size / 2 ** 20).toFixed(1)} MB), ${manifest.modules.name} (${Math.round(manifest.modules.size / 2 ** 20)} MB), update.json`);
 
 // 2. Inno Setup
 const defs = {

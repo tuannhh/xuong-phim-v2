@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "xuong-phim", "runtimeExecutable": "node", "runtimeArgs": ["tools/web/server.mjs"], "port": 4730 }
+    { "name": "xuong-phim", "runtimeExecutable": "node", "runtimeArgs": ["tools/web/server.mjs"], "port": 4730 },
+    { "name": "xuong-phim-thu", "runtimeExecutable": "node", "runtimeArgs": ["tools/test/dev-server.mjs"], "port": 4739 }
   ]
 }

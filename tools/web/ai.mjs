@@ -135,9 +135,20 @@ export function status() {
 }
 
 // ───────── tham số dòng lệnh
+// Mỗi luật Bash(...) có thêm luật PowerShell(...) tương ứng: máy cài bằng bộ cài chỉ có MinGit (không bash.exe) nên Claude Code
+// trên Windows dùng công cụ PowerShell thay Bash — luật Bash không áp, ở chế độ -p mọi lệnh bị từ chối (bẫy TW #43).
+//   Bash(pnpm ep:*) → PowerShell(pnpm ep *) · Bash(node tools/:*) → PowerShell(node tools/*) + PowerShell(node tools\*)
+export const withPowerShell = (rules) => rules.flatMap((r) => {
+  const m = /^Bash\((.+?)(:\*)?\)$/.exec(r);
+  if (!m) return [r];
+  const ps = (x) => `PowerShell(${m[2] ? (x.endsWith('/') || x.endsWith('\\') ? `${x}*` : `${x} *`) : x})`;
+  const alt = m[1].includes('/') ? [ps(m[1].replaceAll('/', '\\'))] : [];
+  return [r, ps(m[1]), ...alt];
+});
+export const CLAUDE_TOOLS = ['Read', 'Write', 'Edit', 'Glob', 'Grep', 'Skill', 'Bash(pnpm ep:*)', 'Bash(pnpm series:*)', 'Bash(pnpm typecheck)', 'Bash(node tools/:*)', 'Bash(uv run tools/:*)', 'Bash(ffmpeg:*)', 'Bash(ffprobe:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(mkdir:*)', 'Bash(cp:*)'];
 // Claude: danh sách công cụ cho phép (không hỏi lại); model/effort theo vai trò
 export const claudeArgs = (prompt, { sourceMode = 'claude', addDirs = [], model = '', effort = '', extraTools = [] } = {}) => ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--permission-mode', 'acceptEdits',
-  '--allowedTools', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'Skill', 'Bash(pnpm ep:*)', 'Bash(pnpm series:*)', 'Bash(pnpm typecheck)', 'Bash(node tools/:*)', 'Bash(uv run tools/:*)', 'Bash(ffmpeg:*)', 'Bash(ffprobe:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(mkdir:*)', 'Bash(cp:*)', ...extraTools,
+  '--allowedTools', ...withPowerShell([...CLAUDE_TOOLS, ...extraTools]),
   ...(sourceMode === 'tu-lieu' ? [] : ['WebSearch', 'WebFetch']),
   ...addDirs.flatMap((d) => ['--add-dir', d]),
   ...((model || process.env.STUDIO_CLAUDE_MODEL) ? ['--model', model || process.env.STUDIO_CLAUDE_MODEL] : []),

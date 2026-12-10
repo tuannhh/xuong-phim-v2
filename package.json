@@ -1,6 +1,6 @@
 {
   "name": "social-series-studio",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "Xưởng sản xuất series phim ngắn cho mạng xã hội: kịch bản → storyboard → voice → chuyển động → SFX → MP4",

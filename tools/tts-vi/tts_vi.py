@@ -13,6 +13,32 @@ Mọi file ra là WAV mono 48 kHz (Gemini 24 kHz được nâng lên 48 kHz đ�
 import argparse, base64, json, os, re, ssl, subprocess, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
+
+def _preload_vcrt():
+    """Nạp sẵn thư viện C++ mới của Microsoft (msvcp140…) đi kèm bộ cài, TRƯỚC numpy/VieNeu/onnxruntime (bẫy TW #58).
+
+    onnxruntime 1.24 (VieNeu) cần msvcp140.dll đời mới; máy có Visual C++ Redistributable cũ (vd 14.29, cài theo phần mềm
+    khác) thì Windows lấy bản cũ trong System32 → "DLL load failed while importing onnxruntime_pybind11_state: A dynamic
+    link library (DLL) initialization routine failed". Nạp bản mới bằng đường dẫn đầy đủ thì các lần nạp sau theo tên dùng
+    lại bản đã nạp. Bộ DLL do tools/windows/build-installer.mjs chép từ Redist của Visual Studio vào tools/py/vcrt/ (không
+    có trong repo); chạy từ mã nguồn không có thư mục đó thì bỏ qua. Script chạy với -I nên viết thẳng ở đây, không import.
+    """
+    if os.name != "nt":
+        return
+    d = Path(__file__).resolve().parent.parent / "py" / "vcrt"
+    if not d.is_dir():
+        return
+    import ctypes
+    for name in ("vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll"):
+        if (d / name).is_file():
+            try:
+                ctypes.WinDLL(str(d / name))
+            except OSError:
+                pass
+
+
+_preload_vcrt()
+
 import numpy as np
 import soundfile as sf
 
@@ -59,7 +85,12 @@ class VieNeu:
         if self.tts is None:
             import warnings
             warnings.filterwarnings("ignore")
-            from vieneu import Vieneu
+            try:
+                from vieneu import Vieneu
+            except ImportError as e:
+                if "DLL" in str(e):  # thư viện C++ của Microsoft trên máy quá cũ (bẫy TW #58)
+                    log("[vieneu] Thiếu/cũ thư viện Microsoft Visual C++ — cài bản mới: https://aka.ms/vs/17/release/vc_redist.x64.exe rồi thử lại.")
+                raise
             t = time.time()
             self.tts = Vieneu()
             log(f"[vieneu] nạp model {time.time() - t:.1f}s")

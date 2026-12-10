@@ -236,17 +236,29 @@ const EXPORT = {
 const READABLE = /\.(pdf|docx?|pptx|xlsx|csv|txt|md|jpe?g|png|webp|gif|bmp)$/i;
 const MAX_FILES = 200, MAX_BYTES = 300 * 1024 * 1024;
 
-// Nhận các dạng link: /file/d/<id>, /drive/folders/<id>, open?id=<id>, docs.google.com/<loại>/d/<id>
+// Nhận các dạng link: /file/d/<id>, /drive/folders/<id>, /drive/u/0/folders/<id>, open?id=<id>, uc?id=<id>,
+// docs.google.com/<loại>[/u/<n>]/d/<id>, drive.usercontent.google.com/download?id=<id>; thiếu "https://" (chép từ thanh địa chỉ) vẫn nhận.
+// Kiểm host bằng URL.hostname, không regex trên cả chuỗi (bẫy TW #57: regex trên cả chuỗi làm MỌI link Drive bị từ chối).
+export const isDriveHost = (h) => /^(drive|docs|drive\.usercontent)\.google\.com$/i.test(h);
 export function parseLink(link) {
   let u;
-  try { u = new URL(String(link).trim()); } catch { return null; }
-  if (!/(^|\.)(drive|docs)\.google\.com$/.test(u.hostname)) return null;
+  const raw = String(link ?? '').trim();
+  try { u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`); } catch { return null; }
+  if (!isDriveHost(u.hostname)) return null;
   const m = /\/folders\/([\w-]{10,})/.exec(u.pathname);
   if (m) return { id: m[1], folder: true };
-  const d = /\/(document|presentation|spreadsheets)\/d\/([\w-]{10,})/.exec(u.pathname);
+  const d = /\/(document|presentation|spreadsheets)(?:\/u\/\d+)?\/d\/([\w-]{10,})/.exec(u.pathname);
   if (d) return { id: d[2], folder: false, kind: d[1] };
-  const f = /\/file\/d\/([\w-]{10,})/.exec(u.pathname) ?? /^([\w-]{10,})$/.exec(u.searchParams.get('id') ?? '');
+  const f = /\/file(?:\/u\/\d+)?\/d\/([\w-]{10,})/.exec(u.pathname) ?? /^([\w-]{10,})$/.exec(u.searchParams.get('id') ?? '');
   return f ? { id: f[1], folder: false } : null;
+}
+/** link không dùng được → câu báo lỗi dễ hiểu (link Drive nhưng không trỏ tới file/thư mục: chỉ cách lấy link đúng) */
+export function linkProblem(link) {
+  if (parseLink(link)) return '';
+  let host = '';
+  try { const raw = String(link ?? '').trim(); host = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`).hostname; } catch {}
+  if (isDriveHost(host) || /(^|\.)google\.com$/i.test(host)) return `Link này không trỏ tới file hay thư mục cụ thể: ${link}. Trên Google Drive bấm chuột phải vào file/thư mục › Chia sẻ › Sao chép đường liên kết, rồi dán lại.`;
+  return `Không phải link Google Drive: ${link}. Dán link dạng https://drive.google.com/… (file hoặc thư mục).`;
 }
 
 const toFile = async (res, dest) => {

@@ -49,3 +49,7 @@ thu-lemo/
 # kèm bộ cài / tải lúc cài vào thư mục ứng dụng (bản cài, không bao giờ commit)
 /lumreels/
 /lemo-opuscar/
+
+# DLL Visual C++ cho VieNeu (build-installer chép từ Visual Studio Build Tools)
+/tools/py/vcrt/
+/.cap-nhat/

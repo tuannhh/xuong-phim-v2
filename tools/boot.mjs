@@ -3,6 +3,7 @@
 // Đọc <thư mục cấu hình>/chay-nen.json (do tools/autostart.mjs ghi): { root, log, env } → đặt biến môi trường (PATH…),
 // ghi nhật ký ra file riêng rồi mở máy chủ ngay trong tiến trình này. Không chạy qua cmd.exe: Task Scheduler dừng/chạy lại
 // được đúng tiến trình node (tài khoản thường không tự tắt được tiến trình chạy nền kiểu S4U — bẫy 30).
+import './win-hide.mjs'; // Windows: tiến trình con mặc định ẩn cửa sổ (bẫy TW #44) — phải là import đầu tiên
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

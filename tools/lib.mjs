@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { castVoices } from './voices.mjs';
 import { normalize, seriesLexicon } from './tts/normalize.mjs';
+import { entries as dictEntries } from './dictionary.mjs';
 import crypto from 'node:crypto';
 import { watermarkProps } from '../shared/watermark.mjs';
 
@@ -19,9 +20,19 @@ export function copyDir(src, dst) {
   }
 }
 export const readJSON = (p, fb) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : fb);
+// ghi nguyên tử (.tmp rồi đổi tên). series/ nằm trong thư mục Google Drive đồng bộ: Drive / diệt virus có thể giữ file vài trăm ms
+// → EPERM/EBUSY khi đổi tên: thử lại tối đa 12 lần, vẫn không được thì ghi thẳng (bẫy TW #13).
 export const writeJSON = (p, v) => {
   fs.mkdirSync(path.dirname(p), { recursive: true });
-  fs.writeFileSync(p, JSON.stringify(v, null, 1));
+  const tmp = `${p}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(v, null, 1));
+  for (let i = 0; ; i++) {
+    try { fs.renameSync(tmp, p); return; } catch (e) {
+      if (i < 12 && ['EPERM', 'EBUSY', 'EACCES'].includes(e.code)) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * (i + 1)); continue; }
+      try { fs.writeFileSync(p, fs.readFileSync(tmp)); } finally { fs.rmSync(tmp, { force: true }); }
+      return;
+    }
+  }
 };
 export const die = (msg) => {
   console.error(`✗ ${msg}`);
@@ -130,7 +141,8 @@ export const episodeLines = (bible, episode, { engine = process.env.SERIES_ENGIN
   const out = [];
   const chars = castOf(bible, episode);
   const { voices } = castVoices(chars, bible);
-  const lex = [...seriesLexicon(bible), ...seriesLexicon(episode)];
+  // ưu tiên: tập › series › từ điển chung (trang Từ điển) › từ điển có sẵn (normalize tự thêm)
+  const lex = [...seriesLexicon(episode), ...seriesLexicon(bible), ...dictEntries()];
   for (const s of episode.scenes) {
     (s.lines ?? []).forEach((l, j) => {
       const line = typeof l === 'string' ? { text: l } : l;

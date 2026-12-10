@@ -89,7 +89,33 @@ const readViLetters = (s) => [...s.replace(/[^A-ZĐĂÂÊÔƠƯ]/g, '')].map((c)
 export const EN_LETTER = { A: 'ây', B: 'bi', C: 'xi', D: 'đi', E: 'i', F: 'ép', G: 'gi', H: 'ết', I: 'ai', J: 'giây', K: 'cây', L: 'eo', M: 'em', N: 'en', O: 'âu', P: 'pi', Q: 'kiu', R: 'a', S: 'ét', T: 'ti', U: 'diu', V: 'vi', W: 'đắp bồ diu', X: 'ếch', Y: 'oai', Z: 'dét' };
 export const readEnLetters = (s) => [...String(s).toUpperCase().replace(/[^A-Z]/g, '')].map((c) => EN_LETTER[c]).join(' ');
 // đuôi tên miền hay gặp
-const TLD = { vn: 'vi en', com: 'com', net: 'nét', org: 'o rờ gờ', info: 'in phô', io: 'ai âu', top: 'tóp', xyz: 'ếch oai dét', online: 'on lai', site: 'sai', link: 'linh', click: 'clích', shop: 'sóp', me: 'mi', co: 'cô', edu: 'e đu', gov: 'gâu', www: 'vê kép vê kép vê kép' };
+const TLD = { vn: 'vi en', com: 'com', net: 'nét', org: 'o rờ gờ', info: 'in phô', io: 'ai âu', top: 'tóp', xyz: 'ếch oai dét', online: 'on lai', site: 'sai', link: 'linh', click: 'clích', shop: 'sóp', me: 'mi', co: 'cô', edu: 'e đu', gov: 'gâu', www: 'vê kép vê kép vê kép',
+  ai: 'ây ai', ly: 'li', app: 'áp', dev: 'đép', tv: 'ti vi', asia: 'ây sia', biz: 'bít', store: 'sờ to', tech: 'téc', cloud: 'cờ lao', us: 'diu ét', uk: 'diu cây', cc: 'xi xi', ws: 'đắp bồ diu ét', pro: 'prô', live: 'lai', news: 'niu' };
+const TLD_RE = Object.keys(TLD).filter((k) => k !== 'www').sort((a, b) => b.length - a.length).join('|');
+// chữ tiếng Việt viết liền không dấu hay gặp trong tên miền / đường dẫn (dichvucong.gov.vn, /dang-ky)
+const VI_WORDS = {
+  dichvucong: 'dịch vụ công', thuedientu: 'thuế điện tử', canhbao: 'cảnh báo', khonggianmang: 'không gian mạng', tinnhiemmang: 'tín nhiệm mạng',
+  chongluadao: 'chống lừa đảo', hotro: 'hỗ trợ', dangky: 'đăng ký', dangnhap: 'đăng nhập', taikhoan: 'tài khoản', tracuu: 'tra cứu', hoadon: 'hoá đơn',
+  hoadondientu: 'hoá đơn điện tử', baohiemxahoi: 'bảo hiểm xã hội', nganhang: 'ngân hàng', tintuc: 'tin tức', lienhe: 'liên hệ', trangchu: 'trang chủ',
+  gioithieu: 'giới thiệu', xacthuc: 'xác thực', baomat: 'bảo mật', khuyenmai: 'khuyến mãi', quatang: 'quà tặng', nhanqua: 'nhận quà', thongbao: 'thông báo',
+  xacminh: 'xác minh', sanpham: 'sản phẩm', dichvu: 'dịch vụ', tuyendung: 'tuyển dụng', huongdan: 'hướng dẫn', baogia: 'báo giá', chinhphu: 'chính phủ', congan: 'công an',
+  dang: 'đăng', ky: 'ký', nhap: 'nhập', tai: 'tải', ve: 'về', tin: 'tin', tuc: 'tức', lien: 'liên', he: 'hệ', gioi: 'giới', thieu: 'thiệu',
+};
+// tách chữ tiếng Việt không dấu viết liền thành âm tiết (chongluadao → chong lua dao). Chỉ nhận khi tách trọn và ≥ 3 âm tiết
+// (2 âm tiết dễ nhầm với từ tiếng Anh: home, game).
+const VI_SYL = /^(ngh|ng|nh|ch|gh|gi|kh|ph|qu|th|tr|[bcdđghklmnprstvx])?(uye|uya|ươ|uô|iê|yê|oa|oe|uy|ua|ưa|ia|[aăâeêioôơuưy])(ng|nh|ch|[cmnpt]|[iyou])?$/;
+const viSplit = (w) => {
+  if (w.length < 8 || !/^[a-z]+$/.test(w)) return null;
+  const best = Array(w.length + 1).fill(null);
+  best[0] = [];
+  for (let i = 0; i < w.length; i++) {
+    if (!best[i]) continue;
+    for (let j = i + 1; j <= Math.min(w.length, i + 7); j++)
+      if (VI_SYL.test(w.slice(i, j)) && (!best[j] || best[j].length > best[i].length + 1)) best[j] = [...best[i], w.slice(i, j)];
+  }
+  const r = best[w.length];
+  return r && r.length >= 3 ? r.join(' ') : null;
+};
 // tên thương hiệu đọc riêng khi dính liền chữ khác (misavpn, MISAJSC) — phần còn lại ngắn thì đánh vần kiểu tiếng Anh
 const BRANDS = [['misa', 'mi xa']];
 const isSpellable = (w) => w.length <= 4 || !/[aeiouy]/i.test(w);
@@ -140,17 +166,27 @@ export function normalize(text, { engine = 'vieneu', lexicon = [] } = {}) {
     if ((last || lw === 'www') && TLD[lw]) return TLD[lw];
     const b = brandWord(lw);
     if (b) return b;
+    if (VI_WORDS[lw]) return VI_WORDS[lw];
     if (/^[a-z]{1,4}$/.test(lw) && !/[aeiouy]/.test(lw)) return readEnLetters(lw);
-    return w;
+    return viSplit(lw) ?? w;
+  };
+  // một chữ trong đường dẫn (/dang-ky, /hoadon): từ điển → chữ Việt không dấu → giữ nguyên
+  const pathWord = (w) => {
+    const lw = w.toLowerCase();
+    if (/\d/.test(lw)) return lw.replace(/[a-z]+|\d+/g, (x) => ` ${/\d/.test(x) ? readDigits(x) : x.length <= 4 ? readEnLetters(x) : x} `).trim(); // abc123 → ây bi xi một hai ba
+    return lexLower.get(lw) ?? VI_WORDS[lw] ?? viSplit(lw) ?? w;
   };
 
-  // 0. URL / email / tên miền: "chấm", "gạch ngang", "gạch chéo"; từng nhãn đọc theo domainLabel (misa.vn → mi xa chấm vi en)
-  rule('url', new RegExp(`${B0}(?:https?:\\/\\/)?[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.(?:com|vn|net|org|top|xyz|info|io|online|site|link|click|shop|me|co|edu|gov)(?:\\.vn)?(?:\\/[^\\s]*)?${B1}`, 'giu'), (m) => {
-    const [host, ...pathParts] = m.replace(/^https?:\/\//i, '').split('/');
+  // 0. URL / email / tên miền: "chấm", "gạch ngang", "gạch chéo", "a còng"; từng nhãn đọc theo domainLabel (misa.vn → mi xa chấm vi en)
+  rule('url', new RegExp(`${B0}(?:https?:\\/\\/)?(?:[a-z0-9._-]+@)?[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.(?:${TLD_RE})(?:\\.vn)?(?:\\/[^\\s]*?)?(?=[.,;:!?)]*(?:\\s|$))`, 'giu'), (m) => {
+    const at = m.replace(/^https?:\/\//i, '');
+    const [user, hostPath] = at.includes('@') ? at.split('@') : [null, at];
+    const [host, ...pathParts] = hostPath.split('/');
     const labels = host.split('.');
     const read = labels.map((lb, i) => lb.split('-').map((w) => domainLabel(w, i >= labels.length - 2)).join(' gạch ngang ')).join(' chấm ');
-    const tail = pathParts.filter(Boolean).map((p) => p.replace(/[-.]/g, ' ')).join(' gạch chéo ');
-    return (tail ? `${read} gạch chéo ${tail}` : read).replace(/\s+/g, ' ');
+    const tail = pathParts.filter(Boolean).map((p) => p.split(/[-._]+/).filter(Boolean).map(pathWord).join(' ')).join(' gạch chéo ');
+    const who = user ? `${user.split(/[._-]+/).filter(Boolean).map((w) => domainLabel(w, false)).join(' chấm ')} a còng ` : '';
+    return (who + (tail ? `${read} gạch chéo ${tail}` : read)).replace(/\s+/g, ' ');
   });
   // 0b. tên thương hiệu dính liền chữ khác ngoài tên miền (fanpage MISAJSC, misavpn)
   rule('brand-word', new RegExp(`${B0}(?:${BRANDS.map(([b]) => b).join('|')})[a-z]+${B1}`, 'giu'), (m) => (lexLower.has(m.toLowerCase()) ? null : brandWord(m)));

@@ -11,6 +11,7 @@
 //   voice-fix   chỉ sửa giọng: đọc lại câu đã đổi lời → trộn lại âm → thay tiếng vào MP4 cũ (không vẽ lại hình, ~30 giây).
 //               Hình/chữ trên màn hình đổi, hoặc câu mới không vừa chỗ cũ → tự dựng lại đầy đủ (báo lý do).
 //   studio      mở Remotion Studio để xem/chỉnh trực tiếp
+import './win-hide.mjs'; // Windows: tiến trình con mặc định ẩn cửa sổ (bẫy TW #44) — phải là import đầu tiên
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync, spawn } from 'node:child_process';
@@ -85,7 +86,7 @@ function check() {
   const cv = castVoices(castOf(bible, episode), bible);
   cv.errors.forEach((e) => errs.push(`giọng: ${e}`));
   for (const l of episodeLines(bible, episode)) {
-    for (const w of l.norm.warnings) warns.push(`${l.id}: ${w.code === 'UNKNOWN_ACRONYM' ? `chưa có cách đọc cho "${w.src}" (thêm vào bible.pronounce nếu máy đọc sai)` : `${w.code} ${w.src ?? ''}`}`);
+    for (const w of l.norm.warnings) warns.push(`${l.id}: ${w.code === 'UNKNOWN_ACRONYM' ? `chưa có cách đọc cho "${w.src}" (máy đọc sai thì thêm vào bible.pronounce, hoặc trang Từ điển để dùng cho mọi series)` : `${w.code} ${w.src ?? ''}`}`);
     const n = l.text.split(/\s+/).length;
     if (n > 32) warns.push(`${l.id}: câu dài ${n} chữ — nên tách để phụ đề và hình bám nhịp tốt hơn`);
     if (l.speaker && !chars.has(l.speaker)) errs.push(`${l.id}: người nói "${l.speaker}" chưa khai báo`);

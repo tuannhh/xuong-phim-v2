@@ -169,3 +169,12 @@ Người dùng muốn "đóng gói luôn" LumReels + lemo vào bộ cài và kh�
 
 ## 42. (v2) Bấm biểu tượng bản cài không thấy gì: start.ps1 hỏi máy chủ bằng "localhost"
 Máy chủ chỉ nghe 127.0.0.1 (IPv4). PowerShell 5.1 `Invoke-RestMethod http://localhost:4730` thử ::1 trước và hết giờ (2 s) → `start.ps1` tưởng chưa có máy chủ, bật thêm một bản (bản này thấy cổng bận thì tự thoát), chờ 30 s rồi dừng ở "Enter để đóng" trong cửa sổ THU NHỎ (lối tắt runminimized) — người dùng thấy "không động tĩnh gì", mỗi lần bấm thêm một cửa sổ treo. Gặp 09/12/2026 trên máy gốc (bản dev chạy từ lúc bật máy đã giữ cổng 4730). Kiểm thử bộ cài trước đó không lộ vì dùng cổng 4739 và tự hỏi bằng 127.0.0.1. Sửa: `start.ps1` hỏi bằng `http://127.0.0.1:<cổng>` (vẫn mở trình duyệt ở localhost — trình duyệt tự lùi về IPv4); lỗi thì hiện hộp thoại (`Show-Error`) kèm vài dòng nhật ký, không chờ Enter trong cửa sổ thu nhỏ. Quy tắc: mọi phép hỏi máy chủ nội bộ từ script dùng 127.0.0.1; lối tắt chạy thu nhỏ thì không bao giờ `Read-Host`.
+
+## 43. (v2) "website" đọc thành "oép sai" — VieNeu nghe như "OFSI"
+Kiểm bằng VieNeu + Whisper (faster-whisper medium, CPU): "oép sai" → "OFSI"; "quép sai" → "website". Cũng vậy: web → "quép", YouTube → "Diu túp", ".gov" → "gâu", email "a còng". "đáp bờ liu" cho www bị méo → giữ "vê kép". Tên miền tiếng Việt không dấu (dichvucong, khonggianmang…) tách âm tiết bằng `VI_WORDS` + quy hoạch động `viSplit` trong `tools/tts/normalize.mjs` (chỉ tách khi ≥ 8 ký tự và ≥ 3 âm tiết). Tập đã lồng tiếng với cách đọc cũ: bấm "Chỉ sửa giọng" để đọc lại câu đổi.
+
+## 44. (v2) Tự cập nhật: /api/health đọc package.json mỗi lần → máy chủ CŨ báo đã là bản mới
+Bộ thay file đặt package.json mới trong khi máy chủ cũ chưa tắt hẳn / máy chủ mới chưa lên → hỏi health tưởng thành công. Số bản phải đọc MỘT LẦN lúc mở máy chủ (`VERSION` trong server.mjs).
+
+## 45. (v2) PowerShell Start-Process -PassThru đọc qua ống dẫn treo tới khi hết giờ
+`spawnSync('powershell', …Start-Process … -RedirectStandardOutput …)` rồi đọc stdout lấy số tiến trình: tiến trình con thừa hưởng handle ống dẫn của PowerShell nên spawnSync chờ đủ timeout (30 s). Ghi số tiến trình ra file, `stdio: 'ignore'`.

@@ -121,6 +121,13 @@ input[type=color]{width:44px;height:36px;padding:2px;border:1px solid var(--mds-
 .seg button{border:1px solid var(--mds-border);background:var(--mds-bg);border-radius:var(--mds-radius-default);padding:7px 12px;cursor:pointer;font-weight:500;text-align:left}
 .seg button:hover{background:var(--mds-bg-hover-soft)}
 .seg button small{display:block;font-weight:400;color:var(--mds-text-secondary);font-size:12px;max-width:230px}
+.dl{border:1px solid var(--mds-border-light);border-radius:var(--mds-radius-default)}
+.dl .r{display:grid;grid-template-columns:minmax(160px,240px) 16px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 12px;border-top:1px solid var(--mds-border-light);min-height:44px}
+.dl .r:first-child{border-top:0}
+.dl .r>svg{color:var(--mds-text-muted, var(--mds-text-secondary))}
+.dl .r.ed{background:var(--mds-brand-50);align-items:start}.dl .r.ed>svg{margin-top:11px}
+.dl .r.empty{display:block;text-align:center;padding:16px}
+.dl .acts{display:flex;gap:6px;justify-content:flex-end;visibility:hidden}.dl .r:hover .acts,.dl .acts.on,.dl .acts:focus-within{visibility:visible}
 .seg button.on{border-color:var(--mds-brand-600);box-shadow:inset 0 0 0 1px var(--mds-brand-600);background:var(--mds-brand-50)}
 .drop{border:1px dashed var(--mds-border);border-radius:var(--mds-radius-default);padding:16px;text-align:center;cursor:pointer;color:var(--mds-text-secondary);transition:border-color .12s,background .12s}
 .drop:hover,.drop.on{border-color:var(--mds-brand-600);background:var(--mds-brand-50);color:var(--mds-text)}
@@ -279,6 +286,7 @@ details[open]>summary{margin-bottom:10px}
       <a href="#/new" id="nav-new" data-ic="plus"><span>Series mới</span></a>
       <a href="#/thu-nhanh" id="nav-try" data-ic="eye"><span>Thử nhanh</span></a>
       <a href="#/lich-dang" id="nav-lich" data-ic="calendar"><span>Lịch đăng</span></a>
+      <a href="#/tu-dien" id="nav-dict" data-ic="message"><span>Từ điển</span></a>
       <a href="#/settings" id="nav-settings" data-ic="settings"><span>Thiết lập</span></a>
     </nav>
     <div class="foot"><button type="button" class="tog" id="sbtog" data-ic="chevrons-left"><span>Thu gọn</span></button></div>
@@ -1933,6 +1941,58 @@ const aiCard = async () => {
   return box;
 };
 // ───────── Tự mở xưởng khi đăng nhập máy
+// thẻ "Cập nhật Xưởng phim" (tools/updater.mjs): bản đang dùng, bản mới trên GitHub, tự kiểm tra / tự cài khi rảnh, nguồn (repo + token)
+const updCard = async () => {
+  let U = await api('GET', '/api/update').catch((e) => ({ error: e.message, settings: {} }));
+  const box = h('div', { class: 'card grid', id: 'cap-nhat' });
+  const waitNew = (from) => {
+    // máy chủ tắt rồi mở lại bản mới: hỏi /api/health tới khi đổi bản → tải lại trang
+    const t0 = Date.now();
+    const tick = async () => {
+      try { const r = await (await fetch('/api/health', { cache: 'no-store' })).json(); if (r.version && r.version !== from) { toast(`Đã cập nhật lên bản ${r.version}.`); return setTimeout(() => location.reload(), 800); } } catch {}
+      if (Date.now() - t0 < 4 * 60e3) setTimeout(tick, 3000); else toast('Xưởng phim chưa mở lại sau 4 phút — mở lại bằng biểu tượng trên màn hình. Nhật ký: thư mục .cap-nhat trong thư mục cài.', true);
+    };
+    setTimeout(tick, 5000);
+  };
+  const setS = async (patch, msg) => { try { U = await api('PUT', '/api/update/settings', patch); if (msg) toast(msg); } catch (e) { toast(e.message, true); } draw(); };
+  const draw = () => {
+    const S = U.settings ?? {};
+    const repoIn = h('input', { type: 'text', value: S.repo ?? '', placeholder: 'tuannhh/xuong-phim-v2' });
+    const tokIn = h('input', { type: 'password', autocomplete: 'off', placeholder: S.hasToken ? 'Đã lưu token — dán token mới để thay' : 'github_pat_… (chỉ quyền đọc Contents của repo)' });
+    const last = U.last;
+    box.replaceChildren(...[
+      h('div', { class: 'row' }, h('h2', {}, 'Cập nhật Xưởng phim'), h('span', { class: 'sp' }), h('span', { class: 'pill' }, `Bản đang dùng ${U.current ?? '?'}`)),
+      h('p', { class: 'mut', style: { margin: 0 } }, 'Bản mới phát hành trên GitHub được tải về (chỉ phần đổi, vài MB), kiểm tra mã SHA-256 rồi thay file; Xưởng phim tự mở lại sau 10–30 giây. Phim, series, model giọng và thiết lập giữ nguyên. Bản mới không mở được thì tự trả lại bản cũ.'),
+      U.mode === 'git' ? h('div', { class: 'note small' }, 'Máy này chạy Xưởng phim từ mã nguồn (git) — cập nhật bằng git pull; tự cập nhật chỉ dùng cho bản cài bằng bộ cài.') : null,
+      last && !last.ok ? h('div', { class: 'note warn small' }, h('b', {}, `Lần cập nhật ${last.from} → ${last.to} không thành: `), last.error) : null,
+      last?.ok && last.to === U.current ? h('div', { class: 'note ok small' }, `Đã cập nhật lên bản ${last.to} lúc ${new Date(last.at).toLocaleString('vi-VN')}.`) : null,
+      U.error ? h('div', { class: 'note warn small' }, h('b', {}, 'Chưa kiểm tra được: '), U.error) : null,
+      U.available ? h('div', { class: 'grid', style: { gap: '8px' } },
+        h('div', { class: 'row' }, h('span', { class: 'pill info' }, `Có bản mới ${U.latest}`), U.publishedAt ? h('span', { class: 'mut small' }, `phát hành ${new Date(U.publishedAt).toLocaleDateString('vi-VN')}`) : null, U.size ? h('span', { class: 'mut small' }, `tải ${(U.size / 2 ** 20).toFixed(1)} MB`) : null),
+        U.notes ? h('details', {}, h('summary', {}, 'Có gì mới'), h('div', { class: 'sum small', style: { whiteSpace: 'pre-wrap', marginTop: '6px' } }, U.notes)) : null,
+        !U.canApply && U.reason ? h('div', { class: 'note small' }, U.reason, U.url && /^https:/.test(U.url) ? [' ', h('a', { href: U.url, target: '_blank', rel: 'noopener' }, 'Mở trang tải bộ cài')] : null) : null)
+        : !U.error && U.latest ? h('div', { class: 'note ok small' }, `Đang dùng bản mới nhất (${U.current}).`) : null,
+      h('label', { class: 'ck' }, h('input', { type: 'checkbox', checked: S.auto !== false, onchange: (e) => setS({ auto: e.target.checked }, e.target.checked ? 'Đã bật tự kiểm tra bản mới.' : 'Đã tắt tự kiểm tra bản mới.') }), 'Tự kiểm tra bản mới (6 giờ một lần; có bản mới thì báo qua Telegram)'),
+      h('label', { class: 'ck' }, h('input', { type: 'checkbox', checked: !!S.autoApply, disabled: S.auto === false, onchange: (e) => setS({ autoApply: e.target.checked }, e.target.checked ? 'Đã bật: bản mới tự cài khi xưởng rảnh.' : 'Đã tắt tự cài.') }), 'Tự cài bản mới khi xưởng rảnh (không có việc chạy, hàng đợi trống, 10 phút không dựng gì)'),
+      h('details', {}, h('summary', {}, 'Nguồn cập nhật (GitHub)'), h('div', { class: 'grid', style: { gap: '10px', marginTop: '10px' } },
+        lab2('Repo', 'nơi phát hành bản mới', repoIn),
+        lab2('GitHub token', S.hasToken ? 'đã lưu trên máy này' : 'cần khi repo để riêng tư', tokIn),
+        h('p', { class: 'mut small', style: { margin: 0 } }, 'Tạo token: GitHub › Settings › Developer settings › Fine-grained tokens › Generate new token → Repository access: chỉ chọn repo trên → Permissions › Contents: Read-only. Token lưu ở ~/.config/xuong-phim-v2/cap-nhat-cai-dat.json trên máy này, không hiện lại trên trang, không gửi đi đâu ngoài GitHub.'),
+        h('div', { class: 'row' }, S.hasToken ? h('button', { class: 'btn danger', onclick: () => confirm('Xoá GitHub token đã lưu trên máy này?') && setS({ token: '' }, 'Đã xoá token.') }, 'Xoá token') : null,
+          h('button', { class: 'btn pri', onclick: () => setS({ repo: repoIn.value, ...(tokIn.value.trim() ? { token: tokIn.value } : {}) }, 'Đã lưu nguồn cập nhật.') }, 'Lưu')))),
+      h('div', { class: 'row' },
+        U.checkedAt ? h('span', { class: 'mut small' }, `Kiểm tra lúc ${new Date(U.checkedAt).toLocaleString('vi-VN')}`) : null, h('span', { class: 'sp' }),
+        h('button', { class: 'btn', onclick: async (e) => { e.target.disabled = true; U = await api('GET', '/api/update?fresh=1').catch((x) => ({ ...U, error: x.message })); draw(); } }, 'Kiểm tra ngay'),
+        U.available && U.canApply ? h('button', { class: 'btn pri', 'data-job': 1, disabled: busy(), onclick: async () => {
+          if (!confirm(`Cập nhật lên bản ${U.latest}? Xưởng phim sẽ tắt rồi tự mở lại sau 10–30 giây.`)) return;
+          try { await api('POST', '/api/update/apply'); toast('Đang tải bản mới — xem tiến độ ở thanh việc.'); waitNew(U.current); }
+          catch (e) { toast(e.message, true); }
+        } }, `Cập nhật lên ${U.latest}`) : null),
+    ].filter((x) => x != null && x !== false));
+  };
+  draw();
+  return box;
+};
 const autoCard = async () => {
   let A = await api('GET', '/api/autostart');
   const box = h('div', { class: 'card grid' });
@@ -1999,7 +2059,7 @@ const settingsView = async () => {
   VIEW = 'settings'; CUR = null;
   const [D, S, SO] = await Promise.all([api('GET', '/api/drive'), api('GET', '/api/settings'), api('GET', '/api/social')]);
   SOCIAL = SO;
-  const [aiBox, autoBox, tgBox] = await Promise.all([aiCard(), autoCard(), tgCard()]);
+  const [aiBox, autoBox, tgBox, updBox] = await Promise.all([aiCard(), autoCard(), tgCard(), updCard()]);
   DRIVE = D;
   const dirBox = h('input', { type: 'text', value: S.outputDir, disabled: S.locked });
   const saveDir = async () => { try { const r = await api('PUT', '/api/settings', { outputDir: dirBox.value }); dirBox.value = r.outputDir; toast('Đã đổi thư mục xuất. Phim dựng từ giờ được chép vào đây; phim cũ: bấm "Dựng lại" hoặc chạy pnpm series export <series>.'); } catch (e) { toast(e.message, true); } };
@@ -2033,7 +2093,7 @@ const settingsView = async () => {
       : [h('p', { class: 'mut', style: { margin: 0 } }, D.configured ? 'Bấm nút, đăng nhập Google và cho phép quyền Google Drive. Xong trình duyệt tự quay lại trang này.' : 'Làm bước 1 trước.'),
          h('div', { class: 'row' }, h('button', { class: 'btn pri', disabled: !D.configured, onclick: () => driveConnect('#/settings') }, 'Kết nối Google Drive'), h('button', { class: 'btn', disabled: !D.configured, onclick: () => driveConnect('#/settings', true) }, 'Kết nối + cho phép đọc tư liệu'))]);
   app.replaceChildren(h('h1', {}, 'Thiết lập'), h('p', { class: 'lead' }, 'AI viết kịch bản, tự mở xưởng, điều khiển từ điện thoại, nơi lưu phim trên máy, kết nối mạng xã hội và Google Drive.'),
-    h('div', { class: 'grid', style: { maxWidth: '820px' } }, aiBox, autoBox, tgBox, outCard, socialCard(SOCIAL), h('h2', { style: { margin: '10px 0 0' } }, 'Google Drive'), D.configured ? [connect, h('details', { class: 'card' }, h('summary', {}, 'OAuth client'), setup)] : [setup, connect]));
+    h('div', { class: 'grid', style: { maxWidth: '820px' } }, aiBox, autoBox, updBox, tgBox, outCard, socialCard(SOCIAL), h('h2', { style: { margin: '10px 0 0' } }, 'Google Drive'), D.configured ? [connect, h('details', { class: 'card' }, h('summary', {}, 'OAuth client'), setup)] : [setup, connect]));
 };
 
 // thẻ "Nguồn nội dung" ở cột phải trang series
@@ -2323,6 +2383,178 @@ const openSeries = async (slug, keepScroll) => {
   if (GOTO) { document.getElementById(GOTO)?.scrollIntoView({ block: 'start' }); GOTO = null; }
 };
 
+// ───────── Từ điển cách đọc dùng chung (#/tu-dien — theo TW Film Agent): MỘT danh sách = từ có sẵn của ứng dụng + từ tự thêm.
+// Sửa / thêm / xoá / khôi phục lưu ngay vào ~/.config/xuong-phim-v2/tu-dien.json (PUT /api/dictionary), không có nút Lưu chung.
+// Ưu tiên khi đọc lời: cách đọc riêng của tập › của series (bible.pronounce) › từ điển chung › từ có sẵn.
+// Từ có sẵn có nhiều dạng hoa/thường đọc như nhau (website/Website) gộp một dòng: sửa một lần áp cho mọi dạng (khớp phân biệt hoa thường — bẫy TW #37).
+const DICT = { saved: { entries: [], updatedAt: null, max: 2000 }, builtin: [], tab: 'all', q: '', editing: null, errors: {}, saving: false, test: '', testOut: null, voice: '', limit: 200 };
+const dFold = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
+const dClean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+const dIsUp = (s) => !!s && s.charAt(0) !== s.charAt(0).toLowerCase();
+const dCaseLike = (say, def) => (dIsUp(def) ? say.charAt(0).toUpperCase() + say.slice(1) : say.charAt(0).toLowerCase() + say.slice(1));
+// nhóm từ có sẵn: các dạng hoa/thường có cách đọc giống nhau (không kể hoa thường) là một nhóm
+const dGroups = () => {
+  const by = new Map();
+  for (const e of DICT.builtin) { const k = `${e.src.toLowerCase()}\u0000${e.say.toLowerCase()}`; if (!by.has(k)) by.set(k, []); by.get(k).push(e); }
+  return [...by.values()].map((vs) => vs.sort((a, b) => Number(dIsUp(a.src)) - Number(dIsUp(b.src))));
+};
+const dRows = () => {
+  const bsrc = new Set(DICT.builtin.map((e) => e.src));
+  const over = new Map(DICT.saved.entries.map((e) => [e.src, e.say]));
+  const out = DICT.saved.entries.filter((e) => !bsrc.has(e.src)).map((e) => ({ key: `c:${e.src}`, kind: 'custom', srcs: [e.src], say: e.say }));
+  for (const g of dGroups()) {
+    const by = new Map();
+    for (const e of g) { const say = over.get(e.src) ?? e.say; const k = say.toLowerCase(); if (!by.has(k)) by.set(k, { say, vs: [] }); by.get(k).vs.push(e); }
+    for (const { say, vs } of by.values()) out.push({ key: `b:${vs.map((v) => v.src).join('|')}`, kind: 'builtin', srcs: vs.map((v) => v.src), say, def: vs[0].say, changed: say !== vs[0].say, group: g });
+  }
+  return out;
+};
+const dTouched = (r) => r.kind === 'custom' || r.changed;
+/** danh sách từ điển chung sau khi áp một thay đổi; group = mọi dạng hoa/thường của từ có sẵn; say rỗng hoặc trùng mặc định = bỏ */
+const dApply = (list, { src, say, group }) => {
+  const vs = group ?? [{ src, say: null }];
+  const drop = new Set(vs.map((v) => v.src));
+  const keep = list.filter((e) => !drop.has(e.src));
+  if (!say) return keep;
+  const add = vs.map((v) => ({ src: v.src, say: v.say ? dCaseLike(say, v.say) : say })).filter((e) => e.say !== vs.find((v) => v.src === e.src).say);
+  const at = list.findIndex((e) => drop.has(e.src));
+  if (at < 0) return [...add, ...keep];
+  const before = list.slice(0, at).filter((e) => !drop.has(e.src));
+  return [...before, ...add, ...keep.slice(before.length)];
+};
+/** dòng đang sửa → thay đổi cần lưu, hoặc null (đặt lỗi) */
+const dPending = (silent = false) => {
+  const ed = DICT.editing;
+  if (!ed) return null;
+  const src = dClean(ed.src), say = dClean(ed.say);
+  const bsrc = new Set(DICT.builtin.map((e) => e.src));
+  const err = {};
+  if (ed.isNew) {
+    if (!src) err.src = 'Nhập từ';
+    else if (src.length > 60) err.src = 'Từ tối đa 60 ký tự';
+    else if (DICT.saved.entries.some((e) => e.src === src) && !bsrc.has(src)) err.src = 'Từ này đã có trong danh sách — bấm Sửa ở dòng đó';
+  }
+  if (!say) err.say = 'Nhập cách đọc';
+  else if (say.length > 120) err.say = 'Cách đọc tối đa 120 ký tự';
+  if (!silent) DICT.errors = err;
+  if (err.src || err.say) return null;
+  const group = ed.kind === 'builtin' ? ed.group : ed.isNew && bsrc.has(src) ? dGroups().find((g) => g.some((e) => e.src === src)) : null;
+  return { src, say, group };
+};
+const dCommit = async (next, msg) => {
+  DICT.saving = true;
+  try { DICT.saved = { ...DICT.saved, ...(await api('PUT', '/api/dictionary', { entries: next })) }; toast(msg); return true; }
+  catch (e) { toast(e.message, true); return false; }
+  finally { DICT.saving = false; }
+};
+const dictView = async () => {
+  VIEW = 'tu-dien'; CUR = null;
+  const d = await api('GET', '/api/dictionary');
+  DICT.saved = { entries: d.entries, updatedAt: d.updatedAt, max: d.max }; DICT.builtin = d.builtin; DICT.editing = null; DICT.limit = 200;
+  // ── thử đọc: theo từ điển đã lưu + dòng đang sửa (chưa cần Lưu)
+  const testIn = h('input', { type: 'text', value: DICT.test, placeholder: 'Ví dụ: Truy cập dichvucong.gov.vn hoặc website misa.vn để đăng ký' });
+  const voiceSel = h('select', { style: { width: '200px' }, onchange: (e) => (DICT.voice = e.target.value) }, h('option', { value: '' }, 'Giọng mặc định'),
+    Object.entries(META?.voices ?? {}).map(([n, g]) => h('option', { value: n, selected: n === DICT.voice }, `${n} (${g === 'nu' ? 'nữ' : 'nam'})`)));
+  const outBox = h('div');
+  const audio = h('audio', { controls: true, style: { display: 'none', width: '100%', marginTop: '8px' } });
+  const previewEntries = () => { const p = dPending(true); return p ? dApply(DICT.saved.entries, p) : DICT.saved.entries; };
+  let tt = null;
+  const runTest = async () => {
+    DICT.test = testIn.value;
+    if (!testIn.value.trim()) { outBox.replaceChildren(); return; }
+    try {
+      const r = await api('POST', '/api/dictionary/preview', { text: testIn.value, entries: previewEntries() });
+      const unknown = [...new Set(r.warnings.filter((w) => w.code === 'UNKNOWN_ACRONYM' && w.src).map((w) => w.src))];
+      outBox.replaceChildren(h('div', { class: 'note', style: { marginTop: '12px' } },
+        h('div', { class: 'mut small' }, 'Máy sẽ đọc'), h('div', { style: { fontWeight: 500, marginTop: '4px' } }, r.say),
+        unknown.length ? h('div', { class: 'row small', style: { marginTop: '8px', gap: '6px', flexWrap: 'wrap' } }, h('span', { class: 'mut' }, 'Chưa rõ cách đọc:'), unknown.map((w) => h('span', { class: 'pill run' }, w)),
+          h('button', { class: 'btn sm', onclick: () => startAdd(unknown[0]) }, `Thêm "${unknown[0]}" vào từ điển`)) : null));
+    } catch (e) { outBox.replaceChildren(h('div', { class: 'note bad', style: { marginTop: '12px' } }, e.message)); }
+  };
+  const queueTest = () => { clearTimeout(tt); tt = setTimeout(runTest, 350); };
+  testIn.oninput = queueTest;
+  const listenBtn = h('button', { class: 'btn', onclick: async () => {
+    if (!testIn.value.trim()) return toast('Gõ một câu để nghe thử.', true);
+    listenBtn.disabled = true; listenBtn.textContent = 'Đang đọc… (lần đầu ~30 giây)';
+    try { const r = await api('POST', '/api/dictionary/listen', { text: testIn.value, entries: previewEntries(), voice: DICT.voice || undefined }); audio.src = `${r.url}?t=${Date.now()}`; audio.style.display = ''; audio.play().catch(() => {}); }
+    catch (e) { toast(e.message, true); }
+    finally { listenBtn.disabled = false; listenBtn.textContent = 'Nghe thử'; }
+  } }, 'Nghe thử');
+  const testCard = h('div', { class: 'card grid', style: { gap: '8px' } }, h('h2', {}, 'Thử cách đọc'),
+    h('p', { class: 'mut', style: { margin: 0 } }, 'Gõ một câu để xem giọng đọc VieNeu sẽ đọc thế nào (theo từ điển, kể cả dòng đang sửa chưa lưu). Bấm "Nghe thử" để nghe thật.'),
+    h('div', { class: 'row', style: { gap: '8px' } }, h('div', { style: { flex: 1 } }, testIn), voiceSel, listenBtn), outBox, audio);
+  // ── danh sách
+  const qIn = h('input', { type: 'search', value: DICT.q, placeholder: 'Tìm từ hoặc cách đọc', style: { width: '240px' }, oninput: (e) => { DICT.q = e.target.value; DICT.limit = 200; draw(); } });
+  const tabs = h('div', { class: 'seg' });
+  const meta = h('p', { class: 'mut small', style: { margin: 0 } });
+  const list = h('div', { class: 'dl' });
+  const fromBtn = h('button', { class: 'btn', title: 'Lấy các từ đã ghi ở "cách đọc riêng" (bible.pronounce) của từng series mà từ điển chưa có', onclick: async () => {
+    fromBtn.disabled = true;
+    try {
+      const { entries } = await api('GET', '/api/dictionary/from-series');
+      if (!entries.length) return toast('Các series không có cách đọc riêng nào chưa có trong từ điển.');
+      if (!confirm(`Thêm ${entries.length} từ từ các series vào từ điển chung?\n\n${entries.slice(0, 15).map((e) => `${e.src} → ${e.say}`).join('\n')}${entries.length > 15 ? `\n… và ${entries.length - 15} từ nữa` : ''}`)) return;
+      if (await dCommit([...entries.map(({ src, say }) => ({ src, say })), ...DICT.saved.entries], `Đã thêm ${entries.length} từ từ các series vào từ điển.`)) draw();
+    } catch (e) { toast(e.message, true); }
+    finally { fromBtn.disabled = false; }
+  } }, icon('file-import', 16), 'Lấy từ các series');
+  const focusEd = (which) => setTimeout(() => { const el = list.querySelector(`[data-edit="${which}"]`); el?.focus(); if (which === 'say') el?.select(); }, 0);
+  const startEdit = (r) => { DICT.editing = { key: r.key, kind: r.kind, src: r.srcs[0], say: r.say, group: r.group }; DICT.errors = {}; draw(); focusEd('say'); };
+  const startAdd = (src = '') => { DICT.tab = 'all'; DICT.q = ''; qIn.value = ''; DICT.editing = { key: 'new', kind: 'new', src, say: '', isNew: true }; DICT.errors = {}; draw(); focusEd(src ? 'say' : 'src'); list.scrollIntoView({ block: 'start' }); };
+  const cancel = () => { DICT.editing = null; draw(); queueTest(); };
+  const saveEdit = async () => {
+    const p = dPending();
+    if (!p) { draw(); return focusEd(DICT.errors.src ? 'src' : 'say'); }
+    const def = p.group?.[0]?.say;
+    const restore = def && p.say.toLowerCase() === def.toLowerCase();
+    if (await dCommit(dApply(DICT.saved.entries, restore ? { ...p, say: '' } : p), restore ? `"${p.src}" đọc theo mặc định: ${def}.` : `Đã lưu: "${p.src}" đọc là "${p.say}".`)) { DICT.editing = null; queueTest(); }
+    draw();
+  };
+  const keys = (ev) => { if (ev.key === 'Enter') saveEdit(); else if (ev.key === 'Escape') cancel(); };
+  const editRow = (srcFixed) => {
+    const ed = DICT.editing;
+    const src = srcFixed ?? h('div', { class: 'f' }, h('input', { type: 'text', 'data-edit': 'src', value: ed.src, placeholder: 'Từ trong lời thoại', disabled: DICT.saving, oninput: (e) => { ed.src = e.target.value; queueTest(); }, onkeydown: keys }), DICT.errors.src ? h('span', { class: 'h', style: { color: 'var(--mds-danger)' } }, DICT.errors.src) : null);
+    return h('div', { class: 'r ed' }, src, icon('arrow-right', 14),
+      h('div', { class: 'f' }, h('input', { type: 'text', 'data-edit': 'say', value: ed.say, placeholder: 'Đọc là', disabled: DICT.saving, oninput: (e) => { ed.say = e.target.value; queueTest(); }, onkeydown: keys }), DICT.errors.say ? h('span', { class: 'h', style: { color: 'var(--mds-danger)' } }, DICT.errors.say) : null),
+      h('div', { class: 'acts on' }, h('button', { class: 'btn sm', onclick: cancel }, 'Hủy'), h('button', { class: 'btn sm pri', disabled: DICT.saving, onclick: saveEdit }, 'Lưu')));
+  };
+  const draw = () => {
+    const rows = dRows();
+    const n = rows.filter(dTouched).length;
+    tabs.replaceChildren(...[['all', `Tất cả (${rows.length})`], ['mine', `Đã thêm hoặc sửa (${n})`]].map(([k, l]) => h('button', { type: 'button', class: DICT.tab === k ? 'on' : '', onclick: () => { DICT.tab = k; DICT.limit = 200; draw(); } }, l)));
+    meta.replaceChildren(`${DICT.saved.entries.length} từ đã thêm hoặc sửa${DICT.saved.updatedAt ? ` · lưu lúc ${new Date(DICT.saved.updatedAt).toLocaleString('vi-VN')}` : ''}. Phim đã dựng: bấm "Chỉ sửa giọng" ở tập đó để đọc lại những câu có từ vừa đổi.`);
+    const q = dFold(DICT.q.trim());
+    const shown0 = rows.filter((r) => (DICT.tab === 'all' || dTouched(r)) && (!q || r.srcs.some((s) => dFold(s).includes(q)) || dFold(r.say).includes(q)));
+    const shown = [...shown0.filter(dTouched), ...shown0.filter((r) => !dTouched(r))];
+    const ed = DICT.editing;
+    const items = [];
+    if (ed?.isNew) items.push(editRow());
+    for (const r of shown.slice(0, DICT.limit)) {
+      if (ed && !ed.isNew && ed.key === r.key) { items.push(editRow(h('div', {}, h('b', {}, r.srcs.join(' · ')), r.kind === 'builtin' ? h('div', { class: 'mut small' }, `Mặc định: ${r.def}`) : null))); continue; }
+      items.push(h('div', { class: 'r' },
+        h('div', {}, h('b', {}, r.srcs.join(' · ')), ' ', r.kind === 'custom' ? h('span', { class: 'pill info' }, 'Tự thêm') : r.changed ? h('span', { class: 'pill run' }, 'Đã sửa') : null),
+        icon('arrow-right', 14),
+        h('div', {}, r.say, r.changed ? h('div', { class: 'mut small' }, `Mặc định: ${r.def}`) : null),
+        h('div', { class: 'acts' },
+          h('button', { class: 'btn sm', disabled: DICT.saving, onclick: () => startEdit(r) }, icon('pencil', 14), 'Sửa'),
+          r.changed ? h('button', { class: 'btn sm', disabled: DICT.saving, onclick: async () => { if (await dCommit(dApply(DICT.saved.entries, { src: r.srcs[0], say: '', group: r.group }), `"${r.srcs[0]}" đọc theo mặc định: ${r.def}.`)) { draw(); queueTest(); } } }, 'Khôi phục') : null,
+          r.kind === 'custom' ? h('button', { class: 'btn sm danger', disabled: DICT.saving, onclick: async () => { if (!confirm(`Xoá "${r.srcs[0]}" khỏi từ điển chung?`)) return; if (await dCommit(dApply(DICT.saved.entries, { src: r.srcs[0], say: '' }), `Đã xoá "${r.srcs[0]}" khỏi từ điển.`)) { draw(); queueTest(); } } }, icon('trash', 14), 'Xoá') : null)));
+    }
+    if (!items.length) items.push(h('div', { class: 'r empty mut' }, DICT.tab === 'mine' && !q ? 'Chưa thêm hoặc sửa từ nào. Bấm "Thêm từ" hoặc "Sửa" ở một từ có sẵn.' : 'Không có từ nào khớp.'));
+    if (shown.length > DICT.limit) items.push(h('div', { class: 'r empty' }, h('button', { class: 'btn sm', onclick: () => { DICT.limit += 400; draw(); } }, `Xem thêm (còn ${shown.length - DICT.limit} từ)`)));
+    list.replaceChildren(...items);
+  };
+  app.replaceChildren(h('h1', {}, 'Từ điển cách đọc'), h('p', { class: 'lead' }, 'Dùng chung cho mọi series: từ, tên tiếng Anh, viết tắt, tên website mà giọng đọc hay đọc sai.'),
+    h('div', { class: 'grid', style: { maxWidth: '980px' } }, testCard,
+      h('div', { class: 'card grid', style: { gap: '12px' } }, h('h2', {}, 'Danh sách từ'),
+        h('p', { class: 'mut', style: { margin: 0 } }, 'Gồm các từ có sẵn của Xưởng phim và từ anh chị tự thêm. Bấm "Sửa", nhập cách đọc rồi "Lưu" (hoặc Enter): lưu ngay, mọi series đọc theo, sửa lại được nhiều lần. Cách đọc riêng của từng series (AI ghi trong kịch bản) vẫn được ưu tiên hơn. Viết cách đọc đúng chính tả tiếng Việt ("cây" chứ không "kây"), ví dụ website → "quép sai".'),
+        meta,
+        h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap' } }, qIn, tabs, h('span', { class: 'sp' }), fromBtn, h('button', { class: 'btn pri', onclick: () => startAdd() }, icon('plus', 16), 'Thêm từ')),
+        list)));
+  draw();
+  if (DICT.test) runTest();
+};
+
 // ───────── điều hướng
 const route = async () => {
   const [hpath, hq] = location.hash.split('?');
@@ -2338,12 +2570,14 @@ const route = async () => {
   document.getElementById('nav-settings').className = a === 'settings' || a === 'drive' ? 'on' : '';
   document.getElementById('nav-lich').className = a === 'lich-dang' ? 'on' : '';
   document.getElementById('nav-try').className = a === 'thu-nhanh' ? 'on' : '';
+  document.getElementById('nav-dict').className = a === 'tu-dien' ? 'on' : '';
   document.getElementById('hb-settings').classList.toggle('on', a === 'settings' || a === 'drive');
   try {
     if (!META) META = await api('GET', '/api/meta');
     [DRIVE, SOCIAL] = await Promise.all([api('GET', '/api/drive'), api('GET', '/api/social').catch(() => null)]);
     if (a === 'settings' || a === 'drive') { await settingsView(); if (qs.get('muc') === 'social' || qs.get('social') || qs.get('social_err')) setTimeout(() => document.getElementById('social')?.scrollIntoView({ block: 'start' }), 300); }
     else if (a === 'lich-dang') await scheduleView();
+    else if (a === 'tu-dien') await dictView();
     else if (a === 'new' && b && c) await formView(undefined, { engine: b, look: decodeURIComponent(c) });
     else if (a === 'new') await galleryView();
     else if (a === 'cua-toi') await myStyleView(b && /^[a-z0-9-]+$/.test(b) ? b : undefined, qs.get('base') ?? '');

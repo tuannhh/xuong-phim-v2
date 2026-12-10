@@ -91,6 +91,48 @@ export function probe(name, args = []) {
   return r.status === 0 ? (r.stdout || r.stderr || '').trim().split('\n')[0] : null;
 }
 
+// ───────── Windows: tiến trình mở từ biểu tượng / tác vụ cũ mang PATH cũ → phần mềm vừa cài (winget ffmpeg, Node, Claude Code
+// bằng npm -g) chưa thấy tới khi khởi động lại máy (bẫy TW #26, #39). Bổ sung PATH đang lưu trong registry (máy + người dùng),
+// thư mục Links/Packages của winget, nơi npm -g và bộ cài riêng của Anthropic đặt claude. Chỉ THÊM vào cuối, không bỏ gì.
+// Khoá registry viết bằng String.raw (chuỗi thường làm mất dấu \ → đọc sai khoá: lỗi thật của TW 1.0.1). Tắt: XUONG_NO_PATH_FIX=1.
+function regPath(key) {
+  const reg = path.join(process.env.SystemRoot ?? 'C:/Windows', 'System32', 'reg.exe');
+  const r = spawnSync(reg, ['query', key, '/v', 'Path'], { encoding: 'utf8', windowsHide: true, timeout: 5000 });
+  const m = /^\s*Path\s+REG_(?:EXPAND_)?SZ\s+(.*)$/im.exec(r.stdout || '');
+  return m ? m[1].trim().replace(/%([^%]+)%/g, (all, v) => process.env[v] ?? all) : '';
+}
+function wingetBins() {
+  const pk = path.join(process.env.LOCALAPPDATA ?? path.join(os.homedir(), 'AppData/Local'), 'Microsoft/WinGet/Packages');
+  const out = [];
+  let dirs = [];
+  try { dirs = fs.readdirSync(pk).filter((d) => /^Gyan\.FFmpeg/i.test(d)); } catch { return out; }
+  for (const d of dirs) {
+    let subs = [];
+    try { subs = fs.readdirSync(path.join(pk, d)); } catch { continue; }
+    for (const s of subs) { const b = path.join(pk, d, s, 'bin'); if (isFile(path.join(b, 'ffmpeg.exe'))) out.push(b); }
+  }
+  return out;
+}
+export function fixWinPath() {
+  if (!IS_WIN) return [];
+  const cur = (process.env.PATH ?? process.env.Path ?? '').split(';').filter(Boolean);
+  const key = (p) => p.toLowerCase().replace(/[\\/]+$/, '');
+  const seen = new Set(cur.map(key));
+  const local = process.env.LOCALAPPDATA ?? path.join(os.homedir(), 'AppData/Local');
+  const extra = [
+    ...regPath(String.raw`HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment`).split(';'),
+    ...regPath(String.raw`HKCU\Environment`).split(';'),
+    path.join(local, 'Microsoft/WinGet/Links'), path.join(process.env.ProgramFiles ?? 'C:/Program Files', 'nodejs'), ...wingetBins(),
+    path.join(process.env.APPDATA ?? path.join(os.homedir(), 'AppData/Roaming'), 'npm'), path.join(os.homedir(), '.local', 'bin'),
+    // thư mục hệ thống: nhiều chỗ gọi thẳng powershell.exe, reg.exe, schtasks.exe
+    path.join(process.env.SystemRoot ?? 'C:/Windows', 'System32'), path.join(process.env.SystemRoot ?? 'C:/Windows', 'System32', 'WindowsPowerShell', 'v1.0'),
+  ].map((p) => p.trim()).filter((p) => p && !p.includes('%') && !seen.has(key(p)) && fs.existsSync(p));
+  const add = [...new Set(extra)];
+  if (add.length) process.env.PATH = [...cur, ...add].join(';');
+  return add;
+}
+if (IS_WIN && process.env.XUONG_NO_PATH_FIX !== '1') fixWinPath();
+
 // ───────── Bản cài bằng bộ cài .exe (tools/windows/build-installer.mjs): phần mềm đi kèm nằm trong thư mục ứng dụng.
 // Đứng ĐẦU PATH, thắng bản cài ngoài (kể cả link winget hỏng — bẫy TW #27): bin (ffmpeg, ffprobe, uv), runtime\node (Node + npm),
 // runtime\git\cmd (MinGit), runtime\pnpm, runtime\claude (Claude Code cài lúc cài đặt bằng npm đi kèm).

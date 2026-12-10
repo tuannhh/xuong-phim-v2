@@ -467,11 +467,11 @@
  },
  {
   "src": "website",
-  "say": "oép sai",
+  "say": "quép sai",
   "engines": [
    "vieneu"
   ],
-  "note": "đề xuất cho VieNeu (đọc tiếng Anh kém) — Gemini tự đọc đúng nên không áp"
+  "note": "VieNeu đọc \"oép\" thành \"o ép\"; \"quép\" nghe đúng \"web\" (thử VieNeu + Whisper 10/12/2026)"
  },
  {
   "src": "hacker",
@@ -708,5 +708,109 @@
    "vieneu"
   ],
   "note": "2026-11-27 (lua-dao-o-quanh-ta tập 22): \"bản mod\" (app bị sửa mã) — đọc như tiếng lóng quen dùng"
+ },
+ {
+  "src": "Website",
+  "say": "Quép sai",
+  "engines": [
+   "vieneu"
+  ],
+  "note": "VieNeu đọc \"oép\" thành \"o ép\"; \"quép\" nghe đúng \"web\" (thử VieNeu + Whisper 10/12/2026)"
+ },
+ {
+  "src": "web",
+  "say": "quép",
+  "engines": [
+   "vieneu"
+  ],
+  "note": "VieNeu đọc \"oép\" thành \"o ép\"; \"quép\" nghe đúng \"web\" (thử VieNeu + Whisper 10/12/2026)"
+ },
+ {
+  "src": "Web",
+  "say": "Quép",
+  "engines": [
+   "vieneu"
+  ],
+  "note": "VieNeu đọc \"oép\" thành \"o ép\"; \"quép\" nghe đúng \"web\" (thử VieNeu + Whisper 10/12/2026)"
+ },
+ {
+  "src": "webinar",
+  "say": "quép bi na",
+  "engines": [
+   "vieneu"
+  ],
+  "note": "VieNeu đọc \"oép\" thành \"o ép\"; \"quép\" nghe đúng \"web\" (thử VieNeu + Whisper 10/12/2026)"
+ },
+ {
+  "src": "Webinar",
+  "say": "Quép bi na",
+  "engines": [
+   "vieneu"
+  ],
+  "note": "VieNeu đọc \"oép\" thành \"o ép\"; \"quép\" nghe đúng \"web\" (thử VieNeu + Whisper 10/12/2026)"
+ },
+ {
+  "src": "YouTube",
+  "say": "Diu túp",
+  "engines": [
+   "vieneu"
+  ],
+  "note": "tên thương hiệu web — thử VieNeu + Whisper 10/12/2026"
+ },
+ {
+  "src": "Youtube",
+  "say": "Diu túp",
+  "engines": [
+   "vieneu"
+  ],
+  "note": "tên thương hiệu web — thử VieNeu + Whisper 10/12/2026"
+ },
+ {
+  "src": "youtube",
+  "say": "diu túp",
+  "engines": [
+   "vieneu"
+  ],
+  "note": "tên thương hiệu web — thử VieNeu + Whisper 10/12/2026"
+ },
+ {
+  "src": "ChatGPT",
+  "say": "Chát gi pi ti",
+  "engines": [
+   "vieneu"
+  ],
+  "note": "tên thương hiệu web — thử VieNeu + Whisper 10/12/2026"
+ },
+ {
+  "src": "Tiki",
+  "say": "Ti ki",
+  "engines": [
+   "vieneu"
+  ],
+  "note": "tên thương hiệu web — thử VieNeu + Whisper 10/12/2026"
+ },
+ {
+  "src": "Lazada",
+  "say": "La da đa",
+  "engines": [
+   "vieneu"
+  ],
+  "note": "tên thương hiệu web — thử VieNeu + Whisper 10/12/2026"
+ },
+ {
+  "src": "VnExpress",
+  "say": "Vi en ếch prét",
+  "engines": [
+   "vieneu"
+  ],
+  "note": "tên thương hiệu web — thử VieNeu + Whisper 10/12/2026"
+ },
+ {
+  "src": "meInvoice",
+  "say": "mi in voi",
+  "engines": [
+   "vieneu"
+  ],
+  "note": "MISA meInvoice — theo cách đọc series đã duyệt"
  }
 ]

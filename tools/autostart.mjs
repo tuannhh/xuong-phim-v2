@@ -46,6 +46,13 @@ function killServer() {
   const ps = `$ids = @(Get-NetTCPConnection -LocalPort ${port} -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess); Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.ProcessId -ne ${process.pid} -and (($ids -contains $_.ProcessId) -or ($_.CommandLine -and $_.CommandLine.IndexOf('${me}', [StringComparison]::OrdinalIgnoreCase) -ge 0)) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
   run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps]);
 }
+// chờ tới khi không còn tiến trình nghe cổng (tối đa 15 giây): bản cũ cần vài giây mới nhả cổng; chạy lại ngay thì bản mới
+// gặp EADDRINUSE và thoát (bẫy TW #31: "restarted: true" nhưng ứng dụng tắt hẳn)
+function waitPortFree(ms = 15000) {
+  const port = +(process.env.PORT || 4730);
+  const ps = `$t = (Get-Date).AddMilliseconds(${ms}); while ((Get-Date) -lt $t) { if (-not (Get-NetTCPConnection -LocalPort ${port} -State Listen -ErrorAction SilentlyContinue)) { exit 0 }; Start-Sleep -Milliseconds 400 }; exit 1`;
+  return run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps]).status === 0;
+}
 // ───────── Windows: chạy khi bật máy (Task Scheduler) + tường lửa cho truy cập từ xa — cần quyền quản trị
 // PATH cho máy chủ chạy nền khi chưa đăng nhập: gom thư mục của các lệnh cần dùng + PATH hiện tại
 function winPath() {
@@ -193,8 +200,10 @@ export function restart() {
     // nhưng được bảo Task Scheduler dừng/chạy tác vụ của mình); không thì mở như lúc đăng nhập
     if (bootStatus().on) {
       run('schtasks.exe', ['/end', '/tn', TASK]);
+      waitPortFree();
       if (run('schtasks.exe', ['/run', '/tn', TASK]).status === 0) return true;
     }
+    waitPortFree();
     if (fs.existsSync(STARTUP_VBS)) { spawnSync('wscript.exe', [STARTUP_VBS], { windowsHide: true }); return true; }
     return false;
   }

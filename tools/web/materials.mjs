@@ -42,7 +42,7 @@ export function cleanMaterials(list) {
     const type = m?.type === 'local' ? 'local' : 'drive';
     const ref = String(m?.ref ?? '').trim().slice(0, 500);
     if (!ref) return null;
-    if (type === 'drive' && !drive.parseLink(ref)) throw Object.assign(new Error(`Link Google Drive không hợp lệ: ${ref}`), { code: 400 });
+    if (type === 'drive' && !drive.parseLink(ref)) throw Object.assign(new Error(drive.linkProblem(ref)), { code: 400 });
     if (type === 'local' && !path.isAbsolute(expand(ref))) throw Object.assign(new Error(`Cần đường dẫn đầy đủ trên máy (vd /Users/ten/Documents/tu-lieu): ${ref}`), { code: 400 });
     return { type, ref, note: String(m?.note ?? '').slice(0, 200) };
   }).filter(Boolean);

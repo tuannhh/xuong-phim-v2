@@ -13,7 +13,7 @@
 ; File này lưu UTF-8 có BOM (Inno đọc đúng tiếng Việt).
 
 #ifndef AppVersion
-  #define AppVersion "2.0.0"
+  #define AppVersion "2.1.0"
 #endif
 #ifndef Stage
   #define Stage "D:\xuong-phim-v2-build\stage"
@@ -115,6 +115,7 @@ Name: "tuquay"; Description: "Cài thêm phần sửa video tự quay (tải th�
 ; phần mềm kèm bộ cài thay hẳn bản cũ khi cài đè (giữ series, phim, model, Claude Code đã cài)
 Type: filesandordirs; Name: "{app}\node_modules"
 Type: filesandordirs; Name: "{app}\VieNeu-TTS"
+Type: filesandordirs; Name: "{app}\.cap-nhat"
 Type: filesandordirs; Name: "{app}\.venv"
 Type: filesandordirs; Name: "{app}\bin"
 Type: filesandordirs; Name: "{app}\runtime\node"
@@ -182,6 +183,7 @@ Type: filesandordirs; Name: "{app}\bin"
 Type: filesandordirs; Name: "{app}\runtime"
 Type: filesandordirs; Name: "{app}\.build"
 Type: filesandordirs; Name: "{app}\lumreels"
+Type: filesandordirs; Name: "{app}\.cap-nhat"
 Type: filesandordirs; Name: "{app}\lemo-opuscar"
 Type: files; Name: "{app}\tools\tts-vi\config.env"
 
