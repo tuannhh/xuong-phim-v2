@@ -214,6 +214,14 @@ function GlobalMemoryStatusEx(var lpBuffer: TMemoryStatusEx): BOOL;
   external 'GlobalMemoryStatusEx@kernel32.dll stdcall';
 function GetPhysicallyInstalledSystemMemory(var TotalKB: Int64): BOOL;
   external 'GetPhysicallyInstalledSystemMemory@kernel32.dll stdcall';
+function GetDriveType(lpRootPathName: String): UINT;
+  external 'GetDriveTypeW@kernel32.dll stdcall';
+
+// chỉ ổ cứng gắn trong máy (DRIVE_FIXED = 3): thẻ nhớ / USB (2), ổ mạng (4), CD (5) rút ra hoặc đổi là xưởng mất (bẫy 46)
+function IsFixedDrive(Dir: String): Boolean;
+begin
+  Result := GetDriveType(AddBackslash(ExtractFileDrive(Dir))) = 3;
+end;
 
 // RAM lắp trên máy (GB): đọc dung lượng thanh RAM — RAM "dùng được" ít hơn nên máy 16 GB bị báo nhầm thiếu (bẫy TW #38).
 // Không viết "BOOL and (KB > 0)": Inno báo Type mismatch — tách hai if lồng nhau.
@@ -385,12 +393,14 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := DiskError(ExpandConstant('{app}'));
+  if (Result = '') and not IsFixedDrive(ExpandConstant('{app}')) then
+    Result := 'Ổ ' + ExtractFileDrive(ExpandConstant('{app}')) + ' là thẻ nhớ, USB hoặc ổ mạng — rút ra hay đổi thẻ là Xưởng phim không mở được. Quay lại và chọn thư mục trên ổ cứng của máy (ví dụ C:\XuongPhimV2 hoặc D:\XuongPhimV2).';
   if Result = '' then
     if WizardIsTaskSelected('tuquay') then
       if not HasNvidiaGpu() then Result := NoNvidiaMsg();
 end;
 
-// Thư mục mặc định: ổ (không phải ổ hệ thống) còn nhiều chỗ trống nhất, tối thiểu MIN_DISK_GB; không có thì ổ hệ thống.
+// Thư mục mặc định: ổ cứng gắn trong (không phải ổ hệ thống, không phải thẻ nhớ / USB / ổ mạng) còn nhiều chỗ trống nhất, tối thiểu MIN_DISK_GB; không có thì ổ hệ thống.
 function DefaultDir(Param: String): String;
 var
   I: Integer;
@@ -403,7 +413,7 @@ begin
   for I := Ord('C') to Ord('Z') do
   begin
     Drive := Chr(I);
-    if (Drive <> Sys) and DirExists(Drive + ':\') then
+    if (Drive <> Sys) and DirExists(Drive + ':\') and IsFixedDrive(Drive + ':\') then
       if GetSpaceOnDisk64(Drive + ':\', Free, Total) and (Free > Best) then
       begin
         Best := Free;

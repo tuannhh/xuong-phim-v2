@@ -128,7 +128,7 @@ export function enable() {
     const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
     const line = `cmd /c ""${process.execPath}" "${server}" >> "${LOG}" 2>&1"`;
     fs.mkdirSync(path.dirname(STARTUP_VBS), { recursive: true });
-    fs.writeFileSync(STARTUP_VBS, `' Xuong phim: tu mo khi dang nhap - tao boi tools/autostart.mjs (tat: node tools/autostart.mjs off)\r\nSet sh = CreateObject("WScript.Shell")\r\nsh.CurrentDirectory = ${q(ROOT)}\r\nsh.Environment("Process")("XUONG_AUTOSTART") = "1"\r\nsh.Run ${q(line)}, 0, False\r\n`, 'utf8');
+    fs.writeFileSync(STARTUP_VBS, `' Xuong phim: tu mo khi dang nhap - tao boi tools/autostart.mjs (tat: node tools/autostart.mjs off)\r\nIf Not CreateObject("Scripting.FileSystemObject").FileExists(${q(server)}) Then WScript.Quit\r\nSet sh = CreateObject("WScript.Shell")\r\nsh.CurrentDirectory = ${q(ROOT)}\r\nsh.Environment("Process")("XUONG_AUTOSTART") = "1"\r\nsh.Run ${q(line)}, 0, False\r\n`, 'utf8');
     if (!status().self && !serverAlive()) spawnSync('wscript.exe', [STARTUP_VBS], { windowsHide: true });
   } else if (process.platform === 'darwin') {
     fs.mkdirSync(path.dirname(PLIST), { recursive: true });

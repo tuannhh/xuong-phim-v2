@@ -73,3 +73,4 @@
 | 2026-12-10 | Sửa đọc website/tên miền: website "quép sai", YouTube, tên miền tiếng Việt không dấu tách âm tiết, email "a còng", đường dẫn có số (bẫy 43); 274 ca đọc | Chủ dự án báo "website" bị đọc sai |
 | 2026-12-10 | Mang sửa lỗi từ TW: DLL Visual C++ kèm bộ cài, sửa PATH, ẩn cửa sổ lệnh con, luật PowerShell cho Claude Code, link Drive, restart chờ cổng, ghi JSON nguyên tử | Tránh lỗi TW đã gặp trên máy người dùng |
 | 2026-12-10 | Tự cập nhật từ GitHub Release (`tools/updater.mjs`, `tools/apply-update.mjs`, thẻ Thiết lập › Cập nhật); bản 2.1.0; kiểm chứng đầu-cuối + trả lại bản cũ (bẫy 44–45) | Chủ dự án yêu cầu "tự động cập nhật từ github" |
+| 2026-12-11 | Bộ cài không chọn / chặn thẻ nhớ, USB, ổ mạng; file .vbs tự mở thoát êm khi thư mục xưởng không còn (bẫy 46); dọn .vbs cũ trỏ vào thẻ nhớ E: | Người dùng báo hộp lỗi Windows Script Host mỗi lần bật máy |

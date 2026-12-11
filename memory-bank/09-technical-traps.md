@@ -178,3 +178,6 @@ Bộ thay file đặt package.json mới trong khi máy chủ cũ chưa tắt h�
 
 ## 45. (v2) PowerShell Start-Process -PassThru đọc qua ống dẫn treo tới khi hết giờ
 `spawnSync('powershell', …Start-Process … -RedirectStandardOutput …)` rồi đọc stdout lấy số tiến trình: tiến trình con thừa hưởng handle ống dẫn của PowerShell nên spawnSync chờ đủ timeout (30 s). Ghi số tiến trình ra file, `stdio: 'ignore'`.
+
+## 46. (v2) Bộ cài chọn thẻ nhớ làm thư mục cài → mỗi lần đăng nhập hiện lỗi Windows Script Host
+`DefaultDir` chọn ổ trống nhiều nhất nên máy có thẻ nhớ máy ảnh ở E: được cài vào `E:\XuongPhimV2`; đổi/rút thẻ là mất xưởng, file `Startup\xuong-phim-v2.vbs` báo "The system cannot find the file specified" (dòng `sh.CurrentDirectory`). Sửa: chỉ chọn ổ `GetDriveType = 3` (ổ cứng gắn trong), chặn cài vào thẻ nhớ / USB / ổ mạng ở `PrepareToInstall`; file .vbs kiểm `server.mjs` còn không rồi mới chạy (thiếu thì thoát êm).
